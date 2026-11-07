@@ -56,12 +56,17 @@
                         <div class="text-[11px] text-gray-500 font-medium">Laporan Tuntas</div>
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-gray-100 shadow-xs">
-                        <div class="text-xl font-black text-indigo-600">{{ $stats['total_moda'] ?? 5 }}</div>
+                        <div class="text-xl font-black text-indigo-600">{{ $stats['total_moda'] }}</div>
                         <div class="text-[11px] text-gray-500 font-medium">Rute Transportasi</div>
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-gray-100 shadow-xs">
-                        <div class="text-xl font-black text-blue-600">{{ $stats['moda_normal'] ?? 4 }}</div>
-                        <div class="text-[11px] text-gray-500 font-medium">Armada Normal</div>
+                        <div class="text-xl font-black text-blue-600">{{ $stats['moda_normal'] }}</div>
+                        <div class="text-[11px] text-gray-500 font-medium">
+                            Armada Normal
+                            @if($stats['moda_terkendala'] > 0)
+                                <span class="text-amber-600 font-semibold">· {{ $stats['moda_terkendala'] }} terkendala</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
@@ -80,40 +85,43 @@
                             <span class="text-emerald-400 font-bold text-[10px] bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800">TERHUBUNG</span>
                         </div>
 
-                        {{-- Simulated Live Transport & Problem Status --}}
+                        {{-- Status terkini: transportasi & laporan (data asli dari database) --}}
                         <div class="py-4 space-y-3">
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🚌</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Trans Metro Bandung (K-1)</p>
-                                        <p class="text-[11px] text-gray-400">Cicaheum ⇄ Leuwipanjang</p>
+                            @if($liveTransport)
+                                @php $trNormal = $liveTransport->status_operasional === 'normal'; @endphp
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xl">🚌</span>
+                                        <div>
+                                            <p class="text-xs font-bold text-white">{{ $liveTransport->nama_moda }}</p>
+                                            <p class="text-[11px] text-gray-400">{{ $liveTransport->rute_asal }} ⇄ {{ $liveTransport->rute_tujuan }}</p>
+                                        </div>
                                     </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border {{ $trNormal ? 'text-emerald-400 bg-emerald-950 border-emerald-800' : 'text-amber-400 bg-amber-950 border-amber-800' }}">
+                                        {{ strtoupper(str_replace('_', ' ', $liveTransport->status_operasional)) }}
+                                    </span>
                                 </div>
-                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">NORMAL</span>
-                            </div>
+                            @endif
 
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🌊</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Banjir Dayeuhkolot / Bojongsoang</p>
-                                        <p class="text-[11px] text-gray-400">Pompa SDA Aktif • Surut</p>
+                            @forelse($liveLaporan as $lv)
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xl">{{ $lv->kategori?->ikon ?? '📍' }}</span>
+                                        <div>
+                                            <p class="text-xs font-bold text-white line-clamp-1">{{ $lv->judul ?? $lv->kategori?->nama_kategori ?? 'Laporan #' . $lv->id }}</p>
+                                            <p class="text-[11px] text-gray-400">{{ $lv->wilayah }}</p>
+                                        </div>
                                     </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border
+                                        {{ $lv->status === 'selesai' ? 'text-emerald-400 bg-emerald-950 border-emerald-800' : 'text-purple-400 bg-purple-950 border-purple-800' }}">
+                                        {{ strtoupper($lv->status === 'selesai' ? 'selesai' : ($lv->status === 'diproses' ? 'diproses' : 'terverifikasi')) }}
+                                    </span>
                                 </div>
-                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">SELESAI</span>
-                            </div>
-
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🕳️</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Jalan Rusak Kiaracondong</p>
-                                        <p class="text-[11px] text-gray-400">Unit Reaksi Cepat Menambal</p>
-                                    </div>
+                            @empty
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 text-center text-[11px] text-gray-400">
+                                    Belum ada laporan terverifikasi.
                                 </div>
-                                <span class="text-[10px] font-bold text-purple-400 bg-purple-950 px-2 py-0.5 rounded border border-purple-800">DIPROSES</span>
-                            </div>
+                            @endforelse
                         </div>
 
                         <div class="pt-3 border-t border-gray-800 flex items-center justify-between text-[11px] text-gray-400">
@@ -212,7 +220,7 @@
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                                {{ $lap->kategori->ikon }} {{ $lap->kategori->nama_kategori }}
+                                {{ $lap->kategori?->ikon }} {{ $lap->kategori?->nama_kategori ?? 'Tanpa Kategori' }}
                             </span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold
                                 {{ $lap->status == 'diverifikasi' ? 'bg-blue-100 text-blue-800' : '' }}
@@ -221,7 +229,7 @@
                                 {{ $lap->status_label }}
                             </span>
                         </div>
-                        <h3 class="font-bold text-gray-900 text-sm mb-1 line-clamp-1">{{ $lap->judul ?? $lap->kategori->nama_kategori }}</h3>
+                        <h3 class="font-bold text-gray-900 text-sm mb-1 line-clamp-1">{{ $lap->judul ?? $lap->kategori?->nama_kategori ?? 'Laporan #' . $lap->id }}</h3>
                         <p class="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-3">{{ $lap->deskripsi }}</p>
                     </div>
                     <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
@@ -246,12 +254,12 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach($transportasiUtama as $tr)
+            @forelse($transportasiUtama as $tr)
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-4 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">{{ $tr->tipe }}</span>
-                            <span class="text-[10px] font-bold text-emerald-600">{{ ucfirst($tr->status_operasional) }}</span>
+                            <span class="text-[10px] font-bold {{ $tr->status_operasional === 'normal' ? 'text-emerald-600' : ($tr->status_operasional === 'tidak_beroperasi' ? 'text-rose-600' : 'text-amber-600') }}">{{ ucfirst(str_replace('_', ' ', $tr->status_operasional)) }}</span>
                         </div>
                         <h4 class="font-bold text-gray-900 text-sm mb-1">{{ $tr->nama_moda }}</h4>
                         <p class="text-xs text-gray-500 line-clamp-1 mb-2">{{ $tr->rute_asal }} ⇄ {{ $tr->rute_tujuan }}</p>
@@ -261,7 +269,9 @@
                         <a href="{{ route('transportasi.show', $tr->id) }}" class="text-indigo-600 hover:underline font-semibold">Halte →</a>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-span-full text-center py-8 text-gray-400 text-sm">Belum ada data transportasi aktif.</div>
+            @endforelse
         </div>
     </div>
 </section>

@@ -14,6 +14,8 @@ class HomeController extends Controller
      */
     public function index()
     {
+        $modaAktif = Transportasi::where('is_active', true);
+
         $stats = [
             'total_laporan' => Laporan::count(),
             'terverifikasi' => Laporan::whereIn('status', ['diverifikasi', 'diproses', 'selesai'])->count(),
@@ -21,8 +23,9 @@ class HomeController extends Controller
             'selesai'       => Laporan::where('status', 'selesai')->count(),
             'pending'       => Laporan::where('status', 'pending')->count(),
             'total_warga'   => User::where('role', 'warga')->count(),
-            'total_moda'    => Transportasi::where('is_active', true)->count(),
-            'moda_normal'   => Transportasi::where('is_active', true)->where('status_operasional', 'normal')->count(),
+            'total_moda'    => (clone $modaAktif)->count(),
+            'moda_normal'   => (clone $modaAktif)->where('status_operasional', 'normal')->count(),
+            'moda_terkendala' => (clone $modaAktif)->where('status_operasional', '!=', 'normal')->count(),
         ];
 
         $laporanTerbaru = Laporan::with(['user', 'kategori'])
@@ -31,12 +34,18 @@ class HomeController extends Controller
             ->take(6)
             ->get();
 
-        $transportasiUtama = Transportasi::where('is_active', true)
+        $transportasiUtama = (clone $modaAktif)
+            ->orderByRaw("CASE WHEN status_operasional = 'normal' THEN 1 ELSE 0 END")
+            ->latest()
             ->take(4)
             ->get();
 
+        // Data untuk kartu "live" di hero (FR-5): diambil dari data asli, bukan teks statis
+        $liveLaporan   = $laporanTerbaru->take(2);
+        $liveTransport = $transportasiUtama->first();
+
         $kategoris = Kategori::all();
 
-        return view('welcome', compact('stats', 'laporanTerbaru', 'transportasiUtama', 'kategoris'));
+        return view('welcome', compact('stats', 'laporanTerbaru', 'transportasiUtama', 'kategoris', 'liveLaporan', 'liveTransport'));
     }
 }
