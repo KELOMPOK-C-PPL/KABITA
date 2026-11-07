@@ -56,12 +56,17 @@
                         <div class="text-[11px] text-gray-500 font-medium">Laporan Tuntas</div>
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-gray-100 shadow-xs">
-                        <div class="text-xl font-black text-indigo-600">{{ $stats['total_moda'] ?? 5 }}</div>
+                        <div class="text-xl font-black text-indigo-600">{{ $stats['total_moda'] }}</div>
                         <div class="text-[11px] text-gray-500 font-medium">Rute Transportasi</div>
                     </div>
                     <div class="p-3 bg-white rounded-xl border border-gray-100 shadow-xs">
-                        <div class="text-xl font-black text-blue-600">{{ $stats['moda_normal'] ?? 4 }}</div>
-                        <div class="text-[11px] text-gray-500 font-medium">Armada Normal</div>
+                        <div class="text-xl font-black text-blue-600">{{ $stats['moda_normal'] }}</div>
+                        <div class="text-[11px] text-gray-500 font-medium">
+                            Armada Normal
+                            @if($stats['moda_terkendala'] > 0)
+                                <span class="text-amber-600 font-semibold">· {{ $stats['moda_terkendala'] }} terkendala</span>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>
@@ -80,40 +85,43 @@
                             <span class="text-emerald-400 font-bold text-[10px] bg-emerald-950 px-2 py-0.5 rounded-full border border-emerald-800">TERHUBUNG</span>
                         </div>
 
-                        {{-- Simulated Live Transport & Problem Status --}}
+                        {{-- Status terkini: transportasi & laporan (data asli dari database) --}}
                         <div class="py-4 space-y-3">
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🚌</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Trans Metro Bandung (K-1)</p>
-                                        <p class="text-[11px] text-gray-400">Cicaheum ⇄ Leuwipanjang</p>
+                            @if($liveTransport)
+                                @php $trNormal = $liveTransport->status_operasional === 'normal'; @endphp
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xl">🚌</span>
+                                        <div>
+                                            <p class="text-xs font-bold text-white">{{ $liveTransport->nama_moda }}</p>
+                                            <p class="text-[11px] text-gray-400">{{ $liveTransport->rute_asal }} ⇄ {{ $liveTransport->rute_tujuan }}</p>
+                                        </div>
                                     </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border {{ $trNormal ? 'text-emerald-400 bg-emerald-950 border-emerald-800' : 'text-amber-400 bg-amber-950 border-amber-800' }}">
+                                        {{ strtoupper(str_replace('_', ' ', $liveTransport->status_operasional)) }}
+                                    </span>
                                 </div>
-                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">NORMAL</span>
-                            </div>
+                            @endif
 
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🌊</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Banjir Dayeuhkolot / Bojongsoang</p>
-                                        <p class="text-[11px] text-gray-400">Pompa SDA Aktif • Surut</p>
+                            @forelse($liveLaporan as $lv)
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
+                                    <div class="flex items-center gap-2.5">
+                                        <span class="text-xl">{{ $lv->kategori?->ikon ?? '📍' }}</span>
+                                        <div>
+                                            <p class="text-xs font-bold text-white line-clamp-1">{{ $lv->judul ?? $lv->kategori?->nama_kategori ?? 'Laporan #' . $lv->id }}</p>
+                                            <p class="text-[11px] text-gray-400">{{ $lv->wilayah }}</p>
+                                        </div>
                                     </div>
+                                    <span class="text-[10px] font-bold px-2 py-0.5 rounded border
+                                        {{ $lv->status === 'selesai' ? 'text-emerald-400 bg-emerald-950 border-emerald-800' : 'text-purple-400 bg-purple-950 border-purple-800' }}">
+                                        {{ strtoupper($lv->status === 'selesai' ? 'selesai' : ($lv->status === 'diproses' ? 'diproses' : 'terverifikasi')) }}
+                                    </span>
                                 </div>
-                                <span class="text-[10px] font-bold text-emerald-400 bg-emerald-950 px-2 py-0.5 rounded border border-emerald-800">SELESAI</span>
-                            </div>
-
-                            <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 flex items-center justify-between">
-                                <div class="flex items-center gap-2.5">
-                                    <span class="text-xl">🕳️</span>
-                                    <div>
-                                        <p class="text-xs font-bold text-white">Jalan Rusak Kiaracondong</p>
-                                        <p class="text-[11px] text-gray-400">Unit Reaksi Cepat Menambal</p>
-                                    </div>
+                            @empty
+                                <div class="bg-gray-900/90 rounded-xl p-3 border border-gray-800 text-center text-[11px] text-gray-400">
+                                    Belum ada laporan terverifikasi.
                                 </div>
-                                <span class="text-[10px] font-bold text-purple-400 bg-purple-950 px-2 py-0.5 rounded border border-purple-800">DIPROSES</span>
-                            </div>
+                            @endforelse
                         </div>
 
                         <div class="pt-3 border-t border-gray-800 flex items-center justify-between text-[11px] text-gray-400">
