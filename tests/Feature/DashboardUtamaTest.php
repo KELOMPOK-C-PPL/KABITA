@@ -1,0 +1,132 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kategori;
+use App\Models\Laporan;
+use App\Models\Transportasi;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Tests\TestCase;
+
+/**
+ * SCRUM-14: Melihat Dashboard Utama (FR-5)
+ */
+class DashboardUtamaTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    private function buatKategori(): Kategori
+    {
+        return Kategori::create([
+            'nama_kategori' => 'Jalan Rusak',
+            'ikon' => '🕳️',
+            'warna' => '#EF4444',
+            'slug' => 'jalan-rusak',
+        ]);
+    }
+
+    private function buatWarga(): User
+    {
+        return User::create([
+            'name' => 'Warga Uji',
+            'email' => 'warga_dashboard@sigap.id',
+            'password' => bcrypt('password'),
+            'role' => 'warga',
+            'is_active' => true,
+        ]);
+    }
+
+    private function buatTransportasi(string $nama, string $status = 'normal'): Transportasi
+    {
+        return Transportasi::create([
+            'nama_moda' => $nama,
+            'tipe' => 'Bus',
+            'kode_trayek' => 'T-' . strtoupper(substr(md5($nama), 0, 4)),
+            'rute_asal' => 'Terminal A',
+            'rute_tujuan' => 'Terminal B',
+            'titik_pemberhentian' => 'Halte 1 - Halte 2',
+            'jadwal_operasional' => '06:00 - 20:00 WIB',
+            'tarif' => 'Rp 4.000',
+            'status_operasional' => $status,
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_dashboard_tampil_tanpa_data_dan_menampilkan_empty_state(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Belum ada laporan terverifikasi.');
+        $response->assertSee('Belum ada data transportasi aktif.');
+    }
+
+    public function test_dashboard_tidak_menampilkan_data_palsu_statis(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertDontSee('Trans Metro Bandung (K-1)');
+        $response->assertDontSee('Banjir Dayeuhkolot');
+        $response->assertDontSee('Jalan Rusak Kiaracondong');
+    }
+
+    public function test_dashboard_menampilkan_laporan_terverifikasi_asli(): void
+    {
+        $kategori = $this->buatKategori();
+        $warga = $this->buatWarga();
+
+        Laporan::create([
+            'user_id' => $warga->id,
+            'kategori_id' => $kategori->id,
+            'judul' => 'Lubang Besar Jalan Soekarno Hatta',
+            'latitude' => -6.9,
+            'longitude' => 107.6,
+            'wilayah' => 'Coblong',
+            'deskripsi' => 'Lubang besar membahayakan pengendara.',
+            'tingkat_keparahan' => 'tinggi',
+            'status' => 'diproses',
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Lubang Besar Jalan Soekarno Hatta');
+        $response->assertDontSee('Belum ada laporan terverifikasi.');
+    }
+
+    public function test_laporan_pending_tidak_tampil_di_dashboard_publik(): void
+    {
+        $kategori = $this->buatKategori();
+        $warga = $this->buatWarga();
+
+        Laporan::create([
+            'user_id' => $warga->id,
+            'kategori_id' => $kategori->id,
+            'judul' => 'Laporan Belum Diverifikasi',
+            'latitude' => -6.9,
+            'longitude' => 107.6,
+            'wilayah' => 'Coblong',
+            'deskripsi' => 'Masih menunggu verifikasi admin.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'pending',
+        ]);
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertDontSee('Laporan Belum Diverifikasi');
+    }
+
+    public function test_dashboard_menampilkan_status_transportasi_terkendala(): void
+    {
+        $this->buatTransportasi('Bus Normal 1', 'normal');
+        $this->buatTransportasi('Bus Terkendala 2', 'terkendala');
+
+        $response = $this->get(route('home'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Bus Terkendala 2');
+        $response->assertSee('1 terkendala');
+    }
+}
