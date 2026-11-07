@@ -220,7 +220,7 @@
                     <div>
                         <div class="flex items-start justify-between gap-2 mb-2">
                             <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-700">
-                                {{ $lap->kategori->ikon }} {{ $lap->kategori->nama_kategori }}
+                                {{ $lap->kategori?->ikon }} {{ $lap->kategori?->nama_kategori ?? 'Tanpa Kategori' }}
                             </span>
                             <span class="px-2 py-0.5 rounded-full text-[11px] font-bold
                                 {{ $lap->status == 'diverifikasi' ? 'bg-blue-100 text-blue-800' : '' }}
@@ -229,7 +229,7 @@
                                 {{ $lap->status_label }}
                             </span>
                         </div>
-                        <h3 class="font-bold text-gray-900 text-sm mb-1 line-clamp-1">{{ $lap->judul ?? $lap->kategori->nama_kategori }}</h3>
+                        <h3 class="font-bold text-gray-900 text-sm mb-1 line-clamp-1">{{ $lap->judul ?? $lap->kategori?->nama_kategori ?? 'Laporan #' . $lap->id }}</h3>
                         <p class="text-xs text-gray-600 line-clamp-2 leading-relaxed mb-3">{{ $lap->deskripsi }}</p>
                     </div>
                     <div class="pt-3 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-400">
@@ -254,12 +254,12 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-            @foreach($transportasiUtama as $tr)
+            @forelse($transportasiUtama as $tr)
                 <div class="bg-white rounded-2xl border border-gray-200 shadow-xs p-4 flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-2">
                             <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">{{ $tr->tipe }}</span>
-                            <span class="text-[10px] font-bold text-emerald-600">{{ ucfirst($tr->status_operasional) }}</span>
+                            <span class="text-[10px] font-bold {{ $tr->status_operasional === 'normal' ? 'text-emerald-600' : ($tr->status_operasional === 'tidak_beroperasi' ? 'text-rose-600' : 'text-amber-600') }}">{{ ucfirst(str_replace('_', ' ', $tr->status_operasional)) }}</span>
                         </div>
                         <h4 class="font-bold text-gray-900 text-sm mb-1">{{ $tr->nama_moda }}</h4>
                         <p class="text-xs text-gray-500 line-clamp-1 mb-2">{{ $tr->rute_asal }} ⇄ {{ $tr->rute_tujuan }}</p>
@@ -269,7 +269,9 @@
                         <a href="{{ route('transportasi.show', $tr->id) }}" class="text-indigo-600 hover:underline font-semibold">Halte →</a>
                     </div>
                 </div>
-            @endforeach
+            @empty
+                <div class="col-span-full text-center py-8 text-gray-400 text-sm">Belum ada data transportasi aktif.</div>
+            @endforelse
         </div>
     </div>
 </section>
