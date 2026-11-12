@@ -1,126 +1,136 @@
-# SIGAP — Sistem Informasi Geospasial Aman & Peduli (Kota Bandung)
+# KABITA (CIVIC TRACK) — Sistem Informasi Pelaporan Masalah Wilayah & Pemantauan Transportasi Umum
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![SDG 11](https://img.shields.io/badge/SDG_11-Sustainable_Cities-FD9D24?style=for-the-badge)](https://sdgs.un.org/goals/goal11)
 
-Aplikasi web geospasial partisipatif untuk memetakan risiko perkotaan (Kemacetan Lalu Lintas, Banjir & Genangan Air, serta Kawasan Permukiman Padat/Kumuh) di seluruh 30 kecamatan Kota Bandung secara terpusat, dengan fitur andalan **"Cari Kos Aman"** berbasis formula geospasial Haversine untuk mahasiswa dan warga.
-
-Dibangun dengan **Laravel Native (MVC murni — tanpa package admin panel otomatis seperti Filament/Nova/Backpack)** sesuai standar rekrutmen Asisten Laboratorium EISD.
+Aplikasi web terintegrasi untuk **pelaporan masalah fasilitas & lingkungan wilayah** secara geospasial serta **pemantauan rute, jadwal, dan status operasional transportasi umum** di wilayah Bandung. Dikembangkan oleh **Kelompok C — Proyek Perangkat Lunak (PPL) SI-48-09** menggunakan **Laravel 12 (MVC Native)**, **Tailwind CSS**, **Leaflet.js**, dan **Chart.js**.
 
 ---
 
-## 🌟 Fitur Utama
+## 🌟 Fitur Utama (34 Kebutuhan Fungsional / FR)
 
-### A. Fitur Publik (Tanpa Login)
-1. **Peta Interaktif Geospasial**: Menampilkan seluruh laporan berstatus *terverifikasi* dengan marker warna & ikon spesifik per kategori isu.
-2. **Filter Peta Real-time**: Filter berdasarkan kategori dan transparansi status (terverifikasi vs belum terverifikasi dengan visual pudar).
-3. **Detail Laporan & Lokasi**: Menampilkan foto bukti riil, tingkat keparahan, tanggal kejadian, titik peta, dan riwayat update komentar warga.
-4. **Cari Kos Aman (Fitur Andalan)**: Form input koordinat atau klik peta calon kos → menghitung radius (1–5 km) menggunakan formula Haversine dan mendeteksi riwayat banjir/macet terdekat beserta skor keamanan lingkungan.
+### A. Publik / Pengunjung (Tanpa Login)
+- **Dashboard Utama Terintegrasi (FR-5)**: Ringkasan langsung laporan masuk, laporan tuntas, jumlah rute transportasi, status armada normal/terkendala, serta cuplikan laporan dan moda transportasi terbaru.
+- **Peta Persebaran Masalah Interaktif (FR-19)**: Visualisasi titik laporan terverifikasi pada peta Leaflet lengkap dengan marker warna/ikon per kategori, pencarian, dan filter wilayah/kategori.
+- **Pemantauan Transportasi Umum (FR-21, FR-22, FR-23, FR-26)**: Daftar moda transportasi (Bus, Angkot, Kereta/Feeder), pencarian rute asal–tujuan, detail urutan halte/titik pemberhentian, tarif, jadwal, dan status operasional (*Normal*, *Terkendala*, *Perbaikan*, *Tidak Beroperasi*).
+- **Panduan & Informasi Layanan (FR-32)**: Halaman panduan alur pelaporan warga, daftar kategori permasalahan yang dilayani, dan cara memantau transportasi umum.
 
-### B. Fitur Warga / Mahasiswa (Role: `warga`)
-5. **Autentikasi & Registrasi**: Role default saat pendaftaran adalah `warga`.
-6. **Submit Laporan Partisipatif**: Form pelaporan dengan pin lokasi interaktif Leaflet, dropdown 30 kecamatan Bandung, upload foto bukti, dan tingkat keparahan (rendah/sedang/tinggi).
-7. **Riwayat Laporan Saya**: Daftar laporan milik sendiri dengan status badge (`pending`, `diverifikasi`, `ditolak`).
-8. **Edit & Hapus Laporan (Strict Policy & Controller Check)**: Hanya diizinkan selama status masih `pending`. Dilengkapi dialog konfirmasi hapus.
-9. **Komentar & Update Laporan**: Warga dapat memberikan komentar konfirmasi lapangan (misal: "air sudah surut", "petugas sudah di lokasi").
+### B. Autentikasi & Profil Pengguna
+- **Registrasi, Login, & Logout (FR-1, FR-2, FR-3)**: Pendaftaran akun warga baru serta autentikasi multi-role (`warga`, `admin`, `dinas`) dengan validasi input (FR-33) dan pembatasan hak akses rute via `RoleMiddleware` (FR-28).
+- **Manajemen Profil (FR-4)**: Pembaruan nama, email, dan kata sandi pengguna terautentikasi.
 
-### C. Fitur Administrator (Role: `admin`)
-10. **Dashboard Admin & Statistik Geospasial**: Chart ringkas distribusi laporan per kategori (Doughnut Chart) dan tren laporan 6 bulan (Line Chart via Chart.js).
-11. **Antrian Verifikasi Laporan**: Daftar laporan berstatus `pending` yang perlu ditinjau administrator.
-12. **Aksi Verifikasi / Tolak**: Approve untuk mempublikasikan laporan ke peta publik; Tolak dengan kewajiban mengisi alasan penolakan.
-13. **Riwayat Verifikasi Pribadi**: Riwayat seluruh laporan yang diproses oleh administrator yang sedang login.
-14. **Kelola Data Master Lokasi**: CRUD titik referensi/landmark kota (contoh: Gerbang Telkom University, Bojongsoang, Dago) dengan relasi Many-to-Many ke kategori.
-15. **Kelola Pengguna (User Management)**: CRUD pengguna, aktivasi/nonaktifkan akun (`is_active`), serta assign role warga/admin.
-16. **Kelola Kategori**: CRUD kategori isu perkotaan lengkap dengan nama, emoji ikon, dan kode warna hex.
+### C. Warga (`role: warga`)
+- **Membuat Laporan Masalah & Laporan Cepat (FR-6, FR-7, FR-8)**: Formulir pelaporan masalah dengan penentuan titik koordinat peta, pilihan wilayah & kategori, tingkat keparahan (`rendah`, `sedang`, `tinggi`), serta unggah foto dokumentasi. Tersedia juga mode **Laporan Cepat 1 Menit**.
+- **Riwayat, Detail, & Pantau Status Laporan (FR-9, FR-10, FR-11)**: Memantau progres laporan milik sendiri (`Menunggu Verifikasi`, `Terverifikasi`, `Sedang Ditindaklanjuti`, `Selesai Ditangani`, `Ditolak`), mengajukan permohonan hapus laporan, serta berdiskusi melalui komentar.
+- **Notifikasi Laporan (FR-29)**: Notifikasi otomatis saat laporan diverifikasi, diproses, atau diselesaikan oleh admin/dinas.
+
+### D. Administrator & Instansi Dinas (`role: admin, dinas`)
+- **Dashboard Analitik & Statistik Laporan (FR-20)**: Kartu ringkasan statistik, grafik laporan per kategori (*Doughnut Chart*), dan tren laporan 6 bulan terakhir (*Line Chart* Chart.js). Untuk akun **Dinas**, data otomatis difilter sesuai cakupan instansinya.
+- **Kelola, Cari, & Filter Laporan Masuk (FR-12, FR-17, FR-18)**: Daftar seluruh laporan dengan pencarian kata kunci serta filter status, kategori, dan wilayah.
+- **Verifikasi, Pembaruan Status, & Tindak Lanjut (FR-13, FR-14, FR-15, FR-30)**: Antrean verifikasi laporan `pending` (setujui/tolak beserta alasan), pembaruan status penanganan, pencatatan tindak lanjut petugas, persetujuan permohonan hapus, dan riwayat verifikasi.
+- **Ekspor Data Laporan (FR-31)**: Unduh rekap data laporan dalam format CSV.
+- **Kelola Data Master (FR-16, FR-24, FR-25, FR-27, FR-34)**:
+  - **Pengguna (`users`)**: CRUD akun, pengaturan role (`warga`/`admin`/`dinas`), instansi dinas, dan status aktif.
+  - **Kategori Masalah (`kategori`)**: CRUD kategori, ikon, warna badge, dan pemetaan dinas terkait.
+  - **Transportasi & Jadwal (`transportasi`)**: CRUD moda transportasi, trayek, halte, jadwal, tarif, dan status operasional.
+  - **Wilayah (`wilayah`)**: CRUD data master kecamatan/wilayah.
+
+---
+
+## 👥 Pembagian Modul Tim (Kelompok C)
+
+| Anggota | Modul | Cakupan Fitur (FR) |
+|---------|-------|--------------------|
+| **Japar** | Autentikasi, Profil, Hak Akses & Validasi | FR-1, FR-2, FR-3, FR-4, FR-28, FR-33 |
+| **Fadhil** | Pelaporan Sisi Warga | FR-6, FR-7, FR-8, FR-9, FR-10, FR-11 |
+| **Kharisma** | Pengelolaan & Verifikasi Laporan Admin | FR-12, FR-13, FR-14, FR-15, FR-29, FR-30 |
+| **Tikta** | Data Master, Pencarian & Filter | FR-16, FR-17, FR-18, FR-27, FR-34 |
+| **Neta** | Dashboard, Analitik, Ekspor & Informasi | FR-5, FR-19, FR-20, FR-31, FR-32 |
+| **Paris** | Transportasi Umum | FR-21, FR-22, FR-23, FR-24, FR-25, FR-26 |
 
 ---
 
 ## 🔑 Akun Demo (Seeder)
 
-Aplikasi telah dilengkapi seeder akun dengan password default: `password`
+ Seluruh akun seeder menggunakan password default: `password`
 
-| Role | Email | Password | Keterangan |
-|------|-------|----------|------------|
-| **Admin** | `admin@sigap.id` | `password` | Administrator Utama SIGAP |
-| **Warga** | `warga@sigap.id` | `password` | Ahmad Fauzi (Mahasiswa Telkom U) |
-| **Warga** | `siti@sigap.id` | `password` | Siti Nurhaliza (Warga Coblong) |
-| **Warga** | `budi@sigap.id` | `password` | Budi Santoso (Warga Sukajadi) |
+| Role | Email | Instansi / Keterangan |
+|------|-------|-----------------------|
+| **Admin** | `admin@sigap.id` | Administrator Utama |
+| **Dinas** | `dlh@bandung.go.id` | Dinas Lingkungan Hidup Kabupaten Bandung |
+| **Dinas** | `dputr@bandung.go.id` | Dinas Pekerjaan Umum dan Tata Ruang (DPUTR) |
+| **Dinas** | `bpbd@bandung.go.id` | Badan Penanggulangan Bencana Daerah (BPBD) |
+| **Dinas** | `dishub@bandung.go.id` | Dinas Perhubungan Kabupaten Bandung |
+| **Warga** | `warga@sigap.id` | Ahmad Fauzi (Mahasiswa) |
+| **Warga** | `siti@sigap.id` | Siti Nurhaliza |
+| **Warga** | `budi@sigap.id` | Budi Santoso |
 
 ---
 
 ## ⚙️ Persyaratan Sistem
 
-- **PHP**: >= 8.2
-- **Composer**: >= 2.x
-- **Database Server**: MySQL / MariaDB (XAMPP / Laragon / Standalone)
-- **Ekstensi PHP Aktif**: `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`
+- **PHP** >= 8.2 (dengan ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`)
+- **Composer** >= 2.x
+- **Node.js & NPM** (opsional, untuk kompilasi aset Vite)
+- **Database**: MySQL / MariaDB (XAMPP / Laragon)
 
 ---
 
 ## 🚀 Panduan Instalasi & Menjalankan
 
-### 1. Masuk ke Direktori Project
+### 1. Clone Repository
 ```bash
-cd c:/Coding/EISD/sigap
+git clone https://github.com/KELOMPOK-C-PPL/KABITA.git
+cd KABITA
 ```
 
-### 2. Install Dependensi PHP
+### 2. Install Dependensi
 ```bash
 composer install
 ```
 
 ### 3. Konfigurasi Environment (`.env`)
-Salin file `.env.example` menjadi `.env` jika belum ada:
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
-Pastikan pengaturan database di `.env` sudah mengarah ke MySQL lokal:
+Sesuaikan konfigurasi database di file `.env` (default `.env.example` menggunakan database `sigap_bandung`):
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=sigap_db
+DB_DATABASE=sigap_bandung
 DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-### 4. Migrasi & Seeding Database
-Jalankan migrasi database beserta data dummy lengkap:
+### 4. Migrasi, Seeding, & Storage Link
 ```bash
 php artisan migrate:fresh --seed
-```
-
-### 5. Hubungkan Storage Publik (Untuk Upload Foto)
-```bash
 php artisan storage:link
 ```
 
-### 6. Jalankan Server Lokal
+### 5. Jalankan Server Lokal
 ```bash
 php artisan serve
 ```
-Akses aplikasi melalui peramban: **[http://127.0.0.1:8000](http://127.0.0.1:8000)**
+Buka **[http://127.0.0.1:8000](http://127.0.0.1:8000)** di browser.
+
+### 6. Menjalankan Pengujian Otomatis (PHPUnit)
+Pengujian berjalan menggunakan SQLite *in-memory* sesuai konfigurasi `phpunit.xml`:
+```bash
+php artisan test
+```
 
 ---
 
-## 📐 Skema Relasi Database (Eloquent ORM)
+## 📐 Ringkasan Model & Relasi Utama
 
-- **`User`** hasMany **`Laporan`** (1-to-Many: Pelapor)
-- **`User`** hasMany **`Verifikasi`** (1-to-Many: Administrator)
-- **`User`** hasMany **`Komentar`** (1-to-Many)
-- **`Kategori`** hasMany **`Laporan`** (1-to-Many)
-- **`Lokasi`** belongsToMany **`Kategori`** via pivot **`kategori_lokasi`** (Many-to-Many Wajib)
-- **`Laporan`** hasMany **`Komentar`** (1-to-Many)
-- **`Laporan`** hasOne **`Verifikasi`** (1-to-1)
-
----
-
-## 🎨 Desain & UI/UX
-
-Mengadopsi referensi *Outcrowd UI*:
-- **Palet Warna**: Gradien modern Deep Purple ke Vivid Blue (`#6C3DE6` to `#3B82F6`).
-- **Tipografi**: Inter (Google Fonts) dengan *weight* tebal dan hirarki visual tegas.
-- **Komponen**: Card `rounded-2xl` dan `rounded-3xl`, glassmorphism halus, micro-interaction hover, serta penanda status berbasis warna dinamis.
+- **`User`** (`warga` | `admin` | `dinas`) → `hasMany` **`Laporan`**, **`Komentar`**, **`Notifikasi`**, **`Verifikasi`**
+- **`Kategori`** (termasuk `dinas_terkait`) → `hasMany` **`Laporan`**
+- **`Laporan`** → `belongsTo` **`User`** & **`Kategori`**; `hasMany` **`Komentar`** & **`Notifikasi`**; `hasOne` **`Verifikasi`**
+- **`Transportasi`** → data master moda, trayek, halte, jadwal, tarif, dan `status_operasional`
+- **`Wilayah`** → data master kecamatan/wilayah pelaporan
+- **`Lokasi`** → titik referensi/landmark (`belongsToMany` **`Kategori`**)
