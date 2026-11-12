@@ -1,4 +1,4 @@
-# KABITA (CIVIC TRACK) — Sistem Informasi Pelaporan Masalah Wilayah & Pemantauan Transportasi Umum
+# KABITA — Sistem Informasi Pelaporan Masalah Wilayah & Pemantauan Transportasi Umum
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
