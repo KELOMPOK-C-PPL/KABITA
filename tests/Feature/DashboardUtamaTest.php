@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 
 /**
- * SCRUM-14: Melihat Dashboard Utama (FR-5)
+ * KABITA - Melihat Dashboard Utama (FR-5)
  */
 class DashboardUtamaTest extends TestCase
 {

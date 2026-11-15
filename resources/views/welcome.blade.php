@@ -3,7 +3,7 @@
 @section('title', 'Dasbor Pelaporan Masalah Kota & Desa serta Pemantauan Transportasi Umum')
 
 @section('content')
-{{-- 1. Hero Section --}}
+{{-- 1. Hero Section KABITA --}}
 <section class="relative overflow-hidden pt-12 pb-20 lg:pt-16 lg:pb-28 bg-gradient-to-b from-indigo-50/70 via-white to-white">
     <div class="absolute inset-0 -z-10 overflow-hidden">
         <div class="absolute top-10 left-1/2 -translate-x-1/2 w-[900px] h-[400px] bg-gradient-to-r from-purple-300/25 via-blue-200/25 to-indigo-200/20 blur-3xl rounded-full"></div>

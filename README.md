@@ -1,11 +1,11 @@
-# KABITA — Sistem Informasi Pelaporan Masalah Wilayah & Pemantauan Transportasi Umum
+# KABITA — Kabupaten Bandung Informasi Transformasi dan Aspirasi
 
 [![Laravel](https://img.shields.io/badge/Laravel-12.x-FF2D20?style=for-the-badge&logo=laravel)](https://laravel.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet-1.9.4-199900?style=for-the-badge&logo=leaflet)](https://leafletjs.com)
 [![SDG 11](https://img.shields.io/badge/SDG_11-Sustainable_Cities-FD9D24?style=for-the-badge)](https://sdgs.un.org/goals/goal11)
 
-Aplikasi web terintegrasi untuk **pelaporan masalah fasilitas & lingkungan wilayah** secara geospasial serta **pemantauan rute, jadwal, dan status operasional transportasi umum** di wilayah Bandung. Dikembangkan oleh **Kelompok C — Proyek Perangkat Lunak (PPL) SI-48-09** menggunakan **Laravel 12 (MVC Native)**, **Tailwind CSS**, **Leaflet.js**, dan **Chart.js**.
+**KABITA (Kabupaten Bandung Informasi Transformasi dan Aspirasi)** adalah aplikasi web terintegrasi untuk **pelaporan masalah fasilitas & lingkungan wilayah** secara geospasial serta **pemantauan rute, jadwal, dan status operasional transportasi umum** di wilayah Kabupaten Bandung. Dikembangkan oleh **Kelompok C — Proyek Perangkat Lunak (PPL) SI-48-09** menggunakan **Laravel 12 (MVC Native)**, **Tailwind CSS**, **Leaflet.js**, dan **Chart.js**.
 
 ---
 

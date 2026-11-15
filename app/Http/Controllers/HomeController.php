@@ -10,7 +10,7 @@ use App\Models\User;
 class HomeController extends Controller
 {
     /**
-     * Halaman Dashboard Utama Terintegrasi (FR-5)
+     * Halaman Dashboard Utama Terintegrasi KABITA (FR-5)
      */
     public function index()
     {
