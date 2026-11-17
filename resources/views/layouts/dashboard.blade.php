@@ -71,7 +71,7 @@
                     <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
                 </svg>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-xl tracking-tight text-[#0057D8]">kabita</span>
+                    <span class="font-bold text-xl tracking-tight text-[#0057D8]">Kabita</span>
                     <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF3FF] text-[#0057D8] capitalize">{{ auth()->user()->role }}</span>
                 </div>
             </a>

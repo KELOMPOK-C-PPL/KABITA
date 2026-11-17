@@ -75,7 +75,7 @@
                 <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
             </svg>
             <div>
-                <span class="font-bold text-lg text-[#0057D8] tracking-normal block leading-none">kabita</span>
+                <span class="font-bold text-lg text-[#0057D8] tracking-normal block leading-none">Kabita</span>
                 <span class="text-[11px] text-slate-500 block mt-0.5">Kabupaten Bandung</span>
             </div>
         </a>
@@ -175,9 +175,9 @@
                         <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
                     </svg>
-                    <div class="flex items-baseline gap-2">
-                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">kabita</span>
-                        <span class="hidden lg:inline-block text-xs text-slate-400 font-normal">
+                    <div class="flex items-baseline gap-2.5">
+                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">Kabita</span>
+                        <span class="hidden lg:inline-block text-xs text-slate-400 font-normal border-l border-slate-200 pl-2.5">
                             Kabupaten Bandung
                         </span>
                     </div>
@@ -316,7 +316,7 @@
                             <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                             <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
                         </svg>
-                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">kabita</span>
+                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">Kabita</span>
                     </div>
                     <p class="text-sm font-medium text-slate-800 mb-1">
                         Kabupaten Bandung Informasi Transformasi dan Aspirasi
