@@ -126,7 +126,7 @@
 
                         <div class="pt-3 border-t border-gray-800 flex items-center justify-between text-[11px] text-gray-400">
                             <span>Sistem Transparansi Pelayanan Publik</span>
-                            <span class="text-indigo-400 font-semibold">CIVIC TRACK</span>
+                            <span class="text-indigo-400 font-semibold">KABITA</span>
                         </div>
                     </div>
                 </div>

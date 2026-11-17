@@ -10,7 +10,7 @@
             <div class="text-center mb-8">
                 <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">S</div>
                 <h1 class="text-2xl font-bold text-gray-900">Selamat Datang</h1>
-                <p class="text-gray-500 text-sm mt-1">Masuk ke akun CIVIC TRACK Anda</p>
+                <p class="text-gray-500 text-sm mt-1">Masuk ke akun KABITA Anda</p>
             </div>
 
             @if($errors->any())

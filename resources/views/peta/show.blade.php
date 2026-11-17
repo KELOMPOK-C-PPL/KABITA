@@ -135,7 +135,7 @@
                 <div class="rounded-2xl border-2 border-dashed border-[#6C3DE6]/30 bg-[#6C3DE6]/5 p-5 text-center">
                     <p class="text-2xl mb-2">💬</p>
                     <p class="text-sm font-semibold text-gray-700 mb-1">Ingin ikut berkomentar?</p>
-                    <p class="text-xs text-gray-500 mb-4">Bergabunglah dengan komunitas SIGAP untuk memberikan informasi terkini seputar kejadian di lapangan.</p>
+                    <p class="text-xs text-gray-500 mb-4">Bergabunglah dengan komunitas KABITA untuk memberikan informasi terkini seputar kejadian di lapangan.</p>
                     <div class="flex items-center justify-center gap-3">
                         <a href="{{ route('register') }}"
                            class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all">

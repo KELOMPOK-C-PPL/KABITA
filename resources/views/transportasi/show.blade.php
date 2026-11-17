@@ -84,7 +84,7 @@
                 </div>
 
                 <div class="border-t border-gray-100 pt-6 flex items-center justify-between">
-                    <p class="text-xs text-gray-400">Data terintegrasi Dasbor Pemantauan Transportasi Umum SIGAP.</p>
+                    <p class="text-xs text-gray-400">Data terintegrasi Dasbor Pemantauan Transportasi Umum KABITA.</p>
                     <a href="{{ route('transportasi.index') }}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
                         Kembali ke Rute Lain
                     </a>

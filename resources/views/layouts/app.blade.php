@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="SIGAP - Sistem Informasi Geospasial Aman & Peduli Kota Bandung">
-    <title>@yield('title', 'SIGAP') — CIVIC TRACK</title>
+    <meta name="description" content="KABITA - Kabupaten Bandung Informasi Transformasi dan Aspirasi">
+    <title>@yield('title', 'KABITA') — KABITA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
@@ -78,7 +78,7 @@
     <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5">
             <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow-md">S</div>
-            <span class="font-bold text-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent">CIVIC TRACK</span>
+            <span class="font-bold text-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent">KABITA</span>
             @auth
                 <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-[#6C3DE6] capitalize">{{ auth()->user()->role }}</span>
             @endauth
@@ -226,7 +226,7 @@
                 </button>
                 <a href="{{ route('home') }}" class="flex items-center gap-2">
                     <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow-md">S</div>
-                    <span class="font-bold text-lg bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent hidden sm:block">CIVIC TRACK</span>
+                    <span class="font-bold text-lg bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent hidden sm:block">KABITA</span>
                 </a>
             </div>
 
@@ -309,7 +309,7 @@
                             @endif
                             <a href="{{ route('home') }}"
                                class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                <span>🏠</span> Beranda CIVIC TRACK
+                                <span>🏠</span> Beranda KABITA
                             </a>
                             <div class="border-t border-gray-100 my-1"></div>
                             <form method="POST" action="{{ route('logout') }}">
@@ -365,7 +365,7 @@
                 <div>
                     <div class="flex items-center gap-2 mb-3">
                         <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm">S</div>
-                        <span class="font-bold text-white text-lg">CIVIC TRACK</span>
+                        <span class="font-bold text-white text-lg">KABITA</span>
                     </div>
                     <p class="text-sm leading-relaxed">Sistem Informasi Geospasial Aman & Peduli — platform partisipasi warga untuk kota Bandung yang lebih baik.</p>
                 </div>
@@ -385,7 +385,7 @@
                 </div>
             </div>
             <div class="border-t border-gray-800 mt-8 pt-6 text-center text-xs">
-                &copy; {{ date('Y') }} CIVIC TRACK. Dibuat dengan &#10084;&#65039; untuk warga.
+                &copy; {{ date('Y') }} KABITA. Dibuat dengan &#10084;&#65039; untuk warga.
             </div>
         </div>
     </footer>
