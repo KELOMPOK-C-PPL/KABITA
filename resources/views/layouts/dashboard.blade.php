@@ -3,18 +3,19 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') — KABITA</title>
+    <title>@yield('title', 'Dashboard') | KABITA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
+                    fontFamily: { sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
                     colors: {
-                        primary: { DEFAULT: '#0F766E', dark: '#115E59', light: '#14B8A6' },
-                        secondary: { DEFAULT: '#1E40AF', dark: '#1E3A8A' },
+                        primary: { DEFAULT: '#0057D8', dark: '#0044AA', light: '#EBF3FF' },
+                        secondary: { DEFAULT: '#00875A', dark: '#006644' },
                     }
                 }
             }
@@ -64,12 +65,14 @@
         {{-- Sidebar Header --}}
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center text-white font-bold text-sm">
-                    K
-                </div>
+                <svg class="w-8 h-8 text-[#0057D8]" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="9" fill="#0057D8"/>
+                    <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+                </svg>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-lg tracking-tight text-slate-900">KABITA</span>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 capitalize">{{ auth()->user()->role }}</span>
+                    <span class="font-bold text-xl tracking-tight text-[#0057D8]">kabita</span>
+                    <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#EBF3FF] text-[#0057D8] capitalize">{{ auth()->user()->role }}</span>
                 </div>
             </a>
             {{-- Mobile Close Button --}}

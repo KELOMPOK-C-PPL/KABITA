@@ -5,9 +5,13 @@
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-[#F8F8FF] via-white to-[#EEF2FF] flex items-center justify-center px-4 py-20">
     <div class="w-full max-w-md">
-        <div class="bg-white rounded-2xl shadow-sm p-8 border border-slate-200/90">
+        <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xs">
             <div class="text-center mb-7">
-                <div class="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center text-white text-lg font-bold mx-auto mb-3">K</div>
+                <svg class="w-11 h-11 text-[#0057D8] mx-auto mb-3" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="9" fill="#0057D8"/>
+                    <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+                </svg>
                 <h1 class="text-xl font-bold text-slate-900">Registrasi Akun Warga</h1>
                 <p class="text-slate-500 text-xs mt-1">KABITA · Kabupaten Bandung Informasi Transformasi dan Aspirasi</p>
             </div>
@@ -83,14 +87,14 @@
                 </div>
 
                 <button type="submit"
-                        class="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold transition-colors text-sm">
+                        class="w-full py-2.5 rounded-full bg-[#0057D8] hover:bg-[#0044AA] text-white font-semibold transition-colors text-sm">
                     Daftar Sekarang
                 </button>
             </form>
 
             <p class="text-center text-xs text-slate-500 mt-6">
                 Sudah punya akun?
-                <a href="{{ route('login') }}" class="text-teal-700 font-semibold hover:underline">Masuk di sini</a>
+                <a href="{{ route('login') }}" class="text-[#0057D8] font-semibold hover:underline">Masuk di sini</a>
             </p>
         </div>
     </div>
