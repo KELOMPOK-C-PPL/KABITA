@@ -6,11 +6,11 @@
 <div class="min-h-screen bg-gradient-to-br from-[#F8F8FF] via-white to-[#EEF2FF] flex items-center justify-center px-4 py-20">
     <div class="w-full max-w-md">
         {{-- Card --}}
-        <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
-            <div class="text-center mb-8">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4">S</div>
-                <h1 class="text-2xl font-bold text-gray-900">Selamat Datang</h1>
-                <p class="text-gray-500 text-sm mt-1">Masuk ke akun CIVIC TRACK Anda</p>
+        <div class="bg-white rounded-2xl shadow-sm p-8 border border-slate-200/90">
+            <div class="text-center mb-7">
+                <div class="w-12 h-12 rounded-xl bg-teal-700 flex items-center justify-center text-white text-lg font-bold mx-auto mb-3">K</div>
+                <h1 class="text-xl font-bold text-slate-900">Masuk ke Akun KABITA</h1>
+                <p class="text-slate-500 text-xs mt-1">Kabupaten Bandung Informasi Transformasi dan Aspirasi</p>
             </div>
 
             @if($errors->any())
@@ -57,14 +57,14 @@
                     </label>
                 </div>
                 <button type="submit"
-                        class="w-full py-3 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white font-semibold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 text-sm">
+                        class="w-full py-2.5 rounded-lg bg-teal-700 hover:bg-teal-800 text-white font-semibold transition-colors text-sm">
                     Masuk
                 </button>
             </form>
 
-            <p class="text-center text-sm text-gray-500 mt-6">
+            <p class="text-center text-xs text-slate-500 mt-6">
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="text-[#6C3DE6] font-semibold hover:underline">Daftar sekarang</a>
+                <a href="{{ route('register') }}" class="text-teal-700 font-semibold hover:underline">Daftar sekarang</a>
             </p>
         </div>
     </div>

@@ -3,18 +3,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Dashboard') — CIVIC TRACK</title>
+    <title>@yield('title', 'Dashboard') — KABITA</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: { sans: ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'] },
                     colors: {
-                        primary: { DEFAULT: '#6C3DE6', dark: '#5529C5', light: '#8B5CF6' },
-                        secondary: { DEFAULT: '#3B82F6', dark: '#2563EB' },
+                        primary: { DEFAULT: '#0F766E', dark: '#115E59', light: '#14B8A6' },
+                        secondary: { DEFAULT: '#1E40AF', dark: '#1E3A8A' },
                     }
                 }
             }
@@ -64,12 +64,12 @@
         {{-- Sidebar Header --}}
         <div class="px-5 py-4 border-b border-gray-100 flex items-center justify-between">
             <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow-md">
-                    S
+                <div class="w-8 h-8 rounded-lg bg-teal-700 flex items-center justify-center text-white font-bold text-sm">
+                    K
                 </div>
                 <div class="flex items-baseline gap-2">
-                    <span class="font-bold text-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent">CIVIC TRACK</span>
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-[#6C3DE6] capitalize">{{ auth()->user()->role }}</span>
+                    <span class="font-bold text-lg tracking-tight text-slate-900">KABITA</span>
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-teal-50 text-teal-700 capitalize">{{ auth()->user()->role }}</span>
                 </div>
             </a>
             {{-- Mobile Close Button --}}
@@ -257,8 +257,8 @@
                             </a>
                         @endif
                         <a href="{{ route('home') }}"
-                           class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                            <span>🏠</span> Beranda CIVIC TRACK
+                           class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-teal-700 transition-colors">
+                            <span>🏠</span> Beranda KABITA
                         </a>
                         <div class="border-t border-gray-100 my-1"></div>
                         <form method="POST" action="{{ route('logout') }}">

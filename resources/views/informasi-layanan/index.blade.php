@@ -7,14 +7,14 @@
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Header --}}
         <div class="text-center max-w-3xl mx-auto mb-12">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-3">
-                📖 Panduan Layanan Sistem
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-teal-50 text-teal-800 border border-teal-200/70 mb-3">
+                Panduan Layanan Publik
             </span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-                Panduan Penggunaan Layanan CIVIC TRACK
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                Panduan Penggunaan Layanan KABITA
             </h1>
-            <p class="mt-3 text-base text-gray-600">
-                Informasi komprehensif mengenai tata cara pelaporan masalah lingkungan dan fasilitas publik di wilayah kota dan desa, serta panduan pemantauan transportasi umum terpadu.
+            <p class="mt-3 text-sm sm:text-base text-slate-600">
+                Kabupaten Bandung Informasi Transformasi dan Aspirasi — informasi tata cara pelaporan masalah lingkungan dan fasilitas publik serta panduan pemantauan transportasi umum.
             </p>
         </div>
 

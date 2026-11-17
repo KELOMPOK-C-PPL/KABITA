@@ -89,7 +89,7 @@ class ProposalFunctionalRequirementsTest extends TestCase
     {
         $response = $this->get(route('informasi-layanan.index'));
         $response->assertStatus(200);
-        $response->assertSee('Panduan Penggunaan Layanan SIGAP');
+        $response->assertSee('Panduan Penggunaan Layanan KABITA');
     }
 
     /** FR-4: Manajemen Profil (Warga & Admin) */
