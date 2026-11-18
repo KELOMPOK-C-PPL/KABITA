@@ -78,6 +78,7 @@
                         <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>Normal</option>
                         <option value="terkendala" {{ request('status') == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
                         <option value="perbaikan" {{ request('status') == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
+                        <option value="tidak_beroperasi" @selected(request('status') === 'tidak_beroperasi')>Tidak Beroperasi</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 flex items-center justify-end gap-3 pt-2">

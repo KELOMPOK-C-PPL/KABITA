@@ -71,10 +71,10 @@
 
 ## ⚙️ Persyaratan Sistem
 
-- **PHP** >= 8.2 (dengan ekstensi `pdo_mysql`, `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`)
+- **PHP** >= 8.2 (dengan ekstensi `pdo_sqlite`, `mbstring`, `openssl`, `fileinfo`, `curl`, serta `pdo_mysql` jika memakai MySQL / MariaDB)
 - **Composer** >= 2.x
 - **Node.js & NPM** (opsional, untuk kompilasi aset Vite)
-- **Database**: MySQL / MariaDB (XAMPP / Laragon)
+- **Database**: SQLite (bawaan) atau MySQL / MariaDB (XAMPP / Laragon)
 
 ---
 
@@ -96,7 +96,15 @@ composer install
 cp .env.example .env
 php artisan key:generate
 ```
-Sesuaikan konfigurasi database di file `.env` (default `.env.example` menggunakan database `sigap_bandung`):
+
+Konfigurasi `.env.example` menggunakan SQLite. Buat file database lokal jika belum ada.
+
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
+```
+
+Untuk MySQL / MariaDB, buat database `sigap_bandung` terlebih dahulu, lalu sesuaikan konfigurasi di `.env` dengan server dan kredensial database yang digunakan.
+
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -108,7 +116,7 @@ DB_PASSWORD=
 
 ### 4. Migrasi, Seeding, & Storage Link
 ```bash
-php artisan migrate:fresh --seed
+php artisan migrate --seed
 php artisan storage:link
 ```
 

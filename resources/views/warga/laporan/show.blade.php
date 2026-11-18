@@ -54,7 +54,7 @@
                 <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 mb-4">
                     <p class="text-xs font-bold text-indigo-900 uppercase tracking-wider mb-1">📢 Tindak Lanjut Petugas Lapangan:</p>
                     <p class="text-sm text-indigo-950 leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
-                    @if($laporan->tanggal_selesai)
+                    @if($laporan->isSelesai() && $laporan->tanggal_selesai)
                         <p class="text-xs text-emerald-700 font-semibold mt-2">✓ Ditandai selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB</p>
                     @endif
                 </div>

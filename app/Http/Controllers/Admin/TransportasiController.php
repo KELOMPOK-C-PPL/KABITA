@@ -58,8 +58,6 @@ class TransportasiController extends Controller
             'is_active' => 'boolean',
         ]);
 
-        $validated['is_active'] = $request->has('is_active');
-
         Transportasi::create($validated);
 
         return redirect()->route('admin.transportasi.index')->with('success', 'Data transportasi berhasil ditambahkan!');
@@ -88,8 +86,6 @@ class TransportasiController extends Controller
             'keterangan_operasional' => 'nullable|string',
             'is_active' => 'boolean',
         ]);
-
-        $validated['is_active'] = $request->has('is_active');
 
         $transportasi->update($validated);
 
