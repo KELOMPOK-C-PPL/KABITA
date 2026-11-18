@@ -58,7 +58,7 @@
                         <span>📢</span> Catatan & Tindak Lanjut Penanganan:
                     </div>
                     <p class="text-indigo-950 text-sm leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
-                    @if($laporan->tanggal_selesai)
+                    @if($laporan->isSelesai() && $laporan->tanggal_selesai)
                         <div class="mt-2 text-xs text-emerald-700 font-semibold flex items-center gap-1">
                             <span>✓</span> Selesai ditangani pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
                         </div>

@@ -88,24 +88,27 @@ class VerifikasiController extends Controller
             'tindak_lanjut' => 'nullable|string|max:1000',
         ]);
 
-        $updates = [
-            'status' => $validated['status'],
-            'tindak_lanjut' => $validated['tindak_lanjut'],
-        ];
+        $status = $validated['status'];
+        $tindakLanjut = $validated['tindak_lanjut'] ?? null;
+        $tanggalSelesai = null;
 
-        if ($validated['status'] === 'selesai' && !$laporan->tanggal_selesai) {
-            $updates['tanggal_selesai'] = now();
+        if ($status === 'selesai') {
+            $tanggalSelesai = ($laporan->isSelesai() ? $laporan->tanggal_selesai : null) ?? now();
         }
 
-        $laporan->update($updates);
+        $laporan->update([
+            'status' => $status,
+            'tindak_lanjut' => $tindakLanjut,
+            'tanggal_selesai' => $tanggalSelesai,
+        ]);
 
         // Buat atau perbarui catatan verifikasi
         Verifikasi::updateOrCreate(
             ['laporan_id' => $laporan->id],
             [
                 Verifikasi::administratorColumn() => Auth::id(),
-                'status' => $validated['status'] === 'ditolak' ? 'ditolak' : 'diverifikasi',
-                'alasan_penolakan' => $validated['status'] === 'ditolak' ? $validated['tindak_lanjut'] : null,
+                'status' => $status === 'ditolak' ? 'ditolak' : 'diverifikasi',
+                'alasan_penolakan' => $status === 'ditolak' ? $tindakLanjut : null,
                 'tanggal_verifikasi' => now(),
             ]
         );
@@ -122,8 +125,8 @@ class VerifikasiController extends Controller
         Notifikasi::create([
             'user_id' => $laporan->user_id,
             'laporan_id' => $laporan->id,
-            'judul' => 'Status Laporan: ' . ($statusLabels[$validated['status']] ?? $validated['status']),
-            'pesan' => 'Laporan "' . ($laporan->judul ?? 'Laporan #' . $laporan->id) . '" statusnya kini ' . ($statusLabels[$validated['status']] ?? $validated['status']) . ($validated['tindak_lanjut'] ? '. Catatan: ' . $validated['tindak_lanjut'] : ''),
+            'judul' => 'Status Laporan: ' . $statusLabels[$status],
+            'pesan' => 'Laporan "' . ($laporan->judul ?? 'Laporan #' . $laporan->id) . '" statusnya kini ' . $statusLabels[$status] . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : ''),
         ]);
 
         if ($request->filled('redirect_to')) {
