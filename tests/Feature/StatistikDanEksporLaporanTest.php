@@ -9,7 +9,8 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 
 /**
- * KABITA - Statistik Laporan (FR-20) & Ekspor Data Laporan (FR-31)
+ * SCRUM-37: Melihat Statistik Laporan (FR-20)
+ * SCRUM-38: Mengekspor Data Laporan (FR-31)
  */
 class StatistikDanEksporLaporanTest extends TestCase
 {
@@ -111,7 +112,7 @@ class StatistikDanEksporLaporanTest extends TestCase
         $response->assertDontSee('Jalan Berlubang Raya Kopo');
     }
 
-    /** FR-31: Ekspor CSV oleh Dinas otomatis terfilter sesuai instansi */
+    /** SCRUM-38 / FR-31: Ekspor CSV oleh Dinas otomatis terfilter sesuai instansi */
     public function test_ekspor_csv_oleh_dinas_hanya_memuat_laporan_instansinya(): void
     {
         $response = $this->actingAs($this->dinasDlh)->get(route('admin.laporan.export'));
@@ -121,5 +122,21 @@ class StatistikDanEksporLaporanTest extends TestCase
 
         $this->assertStringContainsString('Tumpukan Sampah Pasar Baleendah', $content);
         $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+    }
+
+    /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
+    public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.laporan.export', [
+            'status' => 'selesai',
+            'wilayah' => 'Coblong',
+        ]));
+
+        $response->assertStatus(200);
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('ID Laporan', $content);
+        $this->assertStringContainsString('Jalan Berlubang Raya Kopo', $content);
+        $this->assertStringNotContainsString('Tumpukan Sampah Pasar Baleendah', $content);
     }
 }

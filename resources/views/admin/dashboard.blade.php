@@ -59,11 +59,16 @@
 
 {{-- Recent Reports Table --}}
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
+    <div class="px-6 py-4 border-b border-gray-100 flex flex-wrap items-center justify-between gap-3">
         <h3 class="font-bold text-gray-800">Laporan Masuk Terbaru</h3>
-        <a href="{{ route('admin.laporan.index') }}" class="text-xs font-bold text-primary hover:underline">
-            Lihat Semua Laporan →
-        </a>
+        <div class="flex items-center gap-3">
+            <a href="{{ route('admin.laporan.export') }}" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors">
+                <span>Ekspor CSV</span>
+            </a>
+            <a href="{{ route('admin.laporan.index') }}" class="text-xs font-bold text-primary hover:underline">
+                Lihat Semua Laporan →
+            </a>
+        </div>
     </div>
     <table class="w-full text-sm">
         <thead>
@@ -80,9 +85,9 @@
             <tr class="hover:bg-gray-50 transition-colors">
                 <td class="px-5 py-3.5">
                     <div class="font-bold text-gray-900 text-sm">{{ $l->judul ?? 'Laporan #' . $l->id }}</div>
-                    <span class="text-xs text-gray-500">{{ $l->kategori->ikon }} {{ $l->kategori->nama_kategori }}</span>
+                    <span class="text-xs text-gray-500">{{ $l->kategori?->ikon }} {{ $l->kategori?->nama_kategori ?? 'Umum' }}</span>
                 </td>
-                <td class="px-5 py-3.5 font-medium text-gray-800">{{ $l->user->name }}</td>
+                <td class="px-5 py-3.5 font-medium text-gray-800">{{ $l->user?->name ?? 'Warga' }}</td>
                 <td class="px-5 py-3.5 text-gray-500">{{ $l->wilayah }}</td>
                 <td class="px-5 py-3.5">
                     <span class="px-2.5 py-1 rounded-full text-xs font-bold
