@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class PetaController extends Controller
 {
     /**
-     * Menampilkan peta persebaran laporan masalah (FR-19)
+     * Menampilkan peta persebaran laporan masalah (FR-19 / SCRUM-36)
      */
     public function index()
     {
@@ -20,13 +20,14 @@ class PetaController extends Controller
     }
 
     /**
-     * API data laporan untuk peta interaktif Leaflet (FR-17, FR-18, FR-19)
+     * API data laporan untuk peta interaktif Leaflet (FR-17, FR-18, FR-19 / SCRUM-36)
      */
     public function data(Request $request)
     {
-        // Tampilkan hanya laporan aktif di peta (diverifikasi dan diproses). Laporan selesai dihilangkan.
+        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+
         $query = Laporan::with(['kategori', 'user'])
-            ->whereIn('status', ['diverifikasi', 'diproses']);
+            ->whereIn('status', $allowedStatuses);
 
         if ($request->filled('q')) {
             $q = $request->q;
@@ -37,7 +38,7 @@ class PetaController extends Controller
             });
         }
 
-        if ($request->filled('status')) {
+        if ($request->filled('status') && in_array($request->status, $allowedStatuses, true)) {
             $query->where('status', $request->status);
         }
 
@@ -53,7 +54,7 @@ class PetaController extends Controller
             $query->where('tingkat_keparahan', $request->keparahan);
         }
 
-        $laporans = $query->get()->map(function ($laporan) {
+        $laporans = $query->latest()->get()->map(function ($laporan) {
             return [
                 'id'               => $laporan->id,
                 'judul'            => $laporan->judul ?? 'Laporan Masalah #' . $laporan->id,
@@ -61,15 +62,15 @@ class PetaController extends Controller
                 'longitude'        => $laporan->longitude,
                 'kategori'         => $laporan->kategori->nama_kategori ?? 'Umum',
                 'dinas'            => $laporan->kategori->dinas_terkait ?? null,
-                'warna'            => $laporan->kategori->warna ?? '#6C3DE6',
+                'warna'            => $laporan->kategori->warna ?? '#0052CC',
                 'ikon'             => $laporan->kategori->ikon ?? '📍',
                 'wilayah'          => $laporan->wilayah,
-                'deskripsi'        => substr($laporan->deskripsi, 0, 120) . '...',
+                'deskripsi'        => mb_strlen($laporan->deskripsi) > 120 ? mb_substr($laporan->deskripsi, 0, 120) . '...' : $laporan->deskripsi,
                 'status'           => $laporan->status,
                 'status_label'     => $laporan->status_label,
                 'tindak_lanjut'    => $laporan->tindak_lanjut,
                 'tingkat_keparahan'=> $laporan->tingkat_keparahan,
-                'tanggal'          => $laporan->created_at->format('d M Y'),
+                'tanggal'          => $laporan->created_at?->format('d M Y') ?? '-',
                 'pelapor'          => $laporan->user->name ?? 'Warga',
                 'foto'             => $laporan->foto ? asset('storage/' . $laporan->foto) : null,
                 'url'              => route('peta.show', $laporan->id),
