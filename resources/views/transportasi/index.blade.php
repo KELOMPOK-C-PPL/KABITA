@@ -3,18 +3,18 @@
 @section('title', 'Pemantauan Transportasi Umum')
 
 @section('content')
-<div class="bg-gradient-to-b from-indigo-50/60 to-white py-12">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+<div class="bg-white py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Header Section --}}
-        <div class="text-center max-w-3xl mx-auto mb-10">
-            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-100/80 text-indigo-700 text-xs font-semibold mb-3">
-                🚌 Pemantauan Transportasi Terpadu
-            </div>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
-                Informasi & Pemantauan Transportasi Umum
+        <div class="bg-[#EEF5FF] rounded-[28px] px-6 py-9 sm:px-10 mb-8">
+            <p class="text-sm font-medium text-[#0057D8] mb-1">
+                Mobilitas Warga · KABITA
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
+                Informasi &amp; Pemantauan Transportasi Umum
             </h1>
-            <p class="mt-3 text-base text-gray-600">
-                Akses informasi rute, jadwal operasional, titik pemberhentian, tarif, serta kondisi operasional moda transportasi kota dan desa secara terpusat.
+            <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
+                Akses informasi rute, jadwal operasional, titik pemberhentian halte, tarif, serta kondisi operasional moda transportasi di wilayah Kabupaten Bandung.
             </p>
         </div>
 
@@ -78,6 +78,7 @@
                         <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>Normal</option>
                         <option value="terkendala" {{ request('status') == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
                         <option value="perbaikan" {{ request('status') == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
+                        <option value="tidak_beroperasi" @selected(request('status') === 'tidak_beroperasi')>Tidak Beroperasi</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 flex items-center justify-end gap-3 pt-2">

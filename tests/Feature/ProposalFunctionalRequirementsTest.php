@@ -56,18 +56,7 @@ class ProposalFunctionalRequirementsTest extends TestCase
     /** FR-21, FR-22, FR-26: Informasi & Pencarian Transportasi (Publik) */
     public function test_pengunjung_bisa_melihat_dan_mencari_transportasi(): void
     {
-        $transport = Transportasi::create([
-            'nama_moda' => 'Bus Uji Coba K-1',
-            'tipe' => 'Bus',
-            'kode_trayek' => 'BUS-01',
-            'rute_asal' => 'Terminal A',
-            'rute_tujuan' => 'Terminal B',
-            'titik_pemberhentian' => 'Halte 1 - Halte 2 - Halte 3',
-            'jadwal_operasional' => '06:00 - 20:00 WIB',
-            'tarif' => 'Rp 4.000',
-            'status_operasional' => 'normal',
-            'is_active' => true,
-        ]);
+        $transport = Transportasi::create($this->dataTransportasi());
 
         $response = $this->get(route('transportasi.index'));
         $response->assertStatus(200);
@@ -84,12 +73,72 @@ class ProposalFunctionalRequirementsTest extends TestCase
         $detailResponse->assertSee('Halte 1');
     }
 
+    public function test_admin_bisa_mengatur_visibilitas_transportasi_di_daftar_publik(): void
+    {
+        $data = $this->dataTransportasi();
+        $kontrolAktif = 'type="checkbox" name="is_active" value="1" checked';
+
+        $this->actingAs($this->admin)->get(route('admin.transportasi.create'))
+            ->assertOk()->assertSee($kontrolAktif, false);
+        $this->post(route('admin.transportasi.store'), $data + ['is_active' => '1'])
+            ->assertRedirect(route('admin.transportasi.index'));
+
+        $transport = Transportasi::sole();
+        $edit = route('admin.transportasi.edit', $transport);
+        $update = route('admin.transportasi.update', $transport);
+        $daftarPublik = route('transportasi.index');
+        $this->get($daftarPublik)->assertSee($transport->nama_moda);
+        $this->get($edit)->assertOk()->assertSee($kontrolAktif, false);
+        $this->put($update, $data)->assertRedirect(route('admin.transportasi.index'));
+        $this->get($daftarPublik)->assertSee($transport->nama_moda);
+
+        $this->put($update, $data + ['is_active' => '0'])
+            ->assertRedirect(route('admin.transportasi.index'));
+        $this->get($daftarPublik)->assertDontSee($transport->nama_moda);
+        $this->get($edit)->assertOk()->assertDontSee($kontrolAktif, false);
+
+        $this->put($update, $data + ['is_active' => '1'])
+            ->assertRedirect(route('admin.transportasi.index'));
+        $this->get($daftarPublik)->assertSee($transport->nama_moda);
+    }
+
+    public function test_pengunjung_bisa_memfilter_transportasi_yang_tidak_beroperasi(): void
+    {
+        $normal = Transportasi::create($this->dataTransportasi());
+        $tidakBeroperasi = Transportasi::create(array_replace($this->dataTransportasi(), [
+            'nama_moda' => 'Bus Uji Coba K-2',
+            'kode_trayek' => 'BUS-02',
+            'status_operasional' => 'tidak_beroperasi',
+        ]));
+
+        $this->get(route('transportasi.index', ['status' => 'tidak_beroperasi']))
+            ->assertOk()
+            ->assertSee('<option value="tidak_beroperasi" selected>', false)
+            ->assertSee($tidakBeroperasi->nama_moda)
+            ->assertDontSee($normal->nama_moda);
+    }
+
+    private function dataTransportasi(): array
+    {
+        return [
+            'nama_moda' => 'Bus Uji Coba K-1',
+            'tipe' => 'Bus',
+            'kode_trayek' => 'BUS-01',
+            'rute_asal' => 'Terminal A',
+            'rute_tujuan' => 'Terminal B',
+            'titik_pemberhentian' => 'Halte 1 - Halte 2 - Halte 3',
+            'jadwal_operasional' => '06:00 - 20:00 WIB',
+            'tarif' => 'Rp 4.000',
+            'status_operasional' => 'normal',
+        ];
+    }
+
     /** FR-32: Menampilkan Informasi Layanan (Publik) */
     public function test_pengunjung_bisa_melihat_informasi_layanan(): void
     {
         $response = $this->get(route('informasi-layanan.index'));
         $response->assertStatus(200);
-        $response->assertSee('Panduan Penggunaan Layanan SIGAP');
+        $response->assertSee('Panduan Penggunaan Layanan KABITA');
     }
 
     /** FR-4: Manajemen Profil (Warga & Admin) */
@@ -159,6 +208,51 @@ class ProposalFunctionalRequirementsTest extends TestCase
             'user_id' => $this->warga->id,
             'laporan_id' => $laporan->id,
         ]);
+    }
+
+    public function test_tanggal_selesai_mengikuti_status_laporan(): void
+    {
+        $tanggalLama = now()->subWeek()->startOfSecond();
+        $laporan = Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->kategori->id,
+            'judul' => 'Saluran Air Tersumbat',
+            'latitude' => -6.9123,
+            'longitude' => 107.6123,
+            'wilayah' => 'Coblong',
+            'deskripsi' => 'Saluran air perlu diperiksa kembali.',
+            'tingkat_keparahan' => 'sedang',
+            'status' => 'diproses',
+            'tindak_lanjut' => 'Petugas sedang memeriksa saluran.',
+            'tanggal_selesai' => $tanggalLama,
+        ]);
+
+        $this->get(route('peta.show', $laporan))->assertOk()->assertDontSee('Selesai ditangani pada');
+        $this->actingAs($this->warga)->get(route('warga.laporan.show', $laporan))
+            ->assertOk()->assertDontSee('Ditandai selesai pada');
+        $this->actingAs($this->admin)->get(route('admin.laporan.show', $laporan))
+            ->assertOk()->assertDontSee('Penanganan dinyatakan selesai pada');
+        $ekspor = $this->get(route('admin.laporan.export'))->assertOk()->streamedContent();
+        $this->assertStringNotContainsString($tanggalLama->format('Y-m-d H:i:s'), $ekspor);
+
+        $update = route('admin.laporan.update-status', $laporan);
+        $this->put($update, ['status' => 'selesai', 'tindak_lanjut' => 'Saluran dibersihkan.'])
+            ->assertSessionHas('success');
+        $tanggalSelesai = $laporan->refresh()->tanggal_selesai;
+        $this->assertTrue($tanggalSelesai->gt($tanggalLama));
+
+        $this->travel(1)->day();
+        $this->put($update, ['status' => 'selesai', 'tindak_lanjut' => 'Catatan diperbarui.'])
+            ->assertSessionHas('success');
+        $this->assertEquals($tanggalSelesai, $laporan->refresh()->tanggal_selesai);
+
+        $this->put($update, ['status' => 'diproses', 'tindak_lanjut' => 'Saluran tersumbat lagi.'])
+            ->assertSessionHas('success');
+        $this->assertNull($laporan->refresh()->tanggal_selesai);
+
+        $this->put($update, ['status' => 'selesai', 'tindak_lanjut' => 'Saluran dibersihkan kembali.'])
+            ->assertSessionHas('success');
+        $this->assertTrue($laporan->refresh()->tanggal_selesai->gt($tanggalSelesai));
     }
 
     /** FR-31: Ekspor Data Laporan (Admin) */

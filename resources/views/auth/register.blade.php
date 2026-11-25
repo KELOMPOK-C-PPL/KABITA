@@ -5,11 +5,15 @@
 @section('content')
 <div class="min-h-screen bg-gradient-to-br from-[#F8F8FF] via-white to-[#EEF2FF] flex items-center justify-center px-4 py-20">
     <div class="w-full max-w-md">
-        <div class="bg-white rounded-3xl shadow-2xl p-8 border border-gray-100">
-            <div class="text-center mb-8">
-                <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white text-2xl font-bold mx-auto mb-4 shadow-lg shadow-[#6C3DE6]/20">S</div>
-                <h1 class="text-2xl font-bold text-gray-900">Buat Akun</h1>
-                <p class="text-gray-500 text-sm mt-1">Bergabung sebagai warga KABITA</p>
+        <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xs">
+            <div class="text-center mb-7">
+                <svg class="w-11 h-11 text-[#0057D8] mx-auto mb-3" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="32" height="32" rx="9" fill="#0057D8"/>
+                    <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+                </svg>
+                <h1 class="text-xl font-bold text-slate-900">Registrasi Akun Warga</h1>
+                <p class="text-slate-500 text-xs mt-1">KABITA · Kabupaten Bandung Informasi Transformasi dan Aspirasi</p>
             </div>
 
             @if($errors->any())
@@ -83,14 +87,14 @@
                 </div>
 
                 <button type="submit"
-                        class="w-full py-3 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white font-semibold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 text-sm shadow-md shadow-[#6C3DE6]/20">
+                        class="w-full py-2.5 rounded-full bg-[#0057D8] hover:bg-[#0044AA] text-white font-semibold transition-colors text-sm">
                     Daftar Sekarang
                 </button>
             </form>
 
-            <p class="text-center text-sm text-gray-500 mt-6">
+            <p class="text-center text-xs text-slate-500 mt-6">
                 Sudah punya akun?
-                <a href="{{ route('login') }}" class="text-[#6C3DE6] font-semibold hover:underline">Masuk di sini</a>
+                <a href="{{ route('login') }}" class="text-[#0057D8] font-semibold hover:underline">Masuk di sini</a>
             </p>
         </div>
     </div>

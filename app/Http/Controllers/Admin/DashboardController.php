@@ -47,15 +47,19 @@ class DashboardController extends Controller
                 'warna' => $l->kategori->warna ?? '#6C3DE6',
             ]);
 
-        // Chart data: laporan per bulan (6 bulan terakhir)
+        // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
         $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6));
         if ($isDinas) {
             $bulanQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
         }
-        $perBulan = $bulanQuery->selectRaw("DATE_FORMAT(created_at, '%Y-%m') as bulan, count(*) as total")
-            ->groupBy('bulan')
-            ->orderBy('bulan')
-            ->get();
+        $perBulan = $bulanQuery->get(['created_at'])
+            ->groupBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'))
+            ->map(fn($group, $bulan) => (object) [
+                'bulan' => $bulan,
+                'total' => $group->count(),
+            ])
+            ->sortKeys()
+            ->values();
 
         $lapQuery = Laporan::with(['user', 'kategori'])->latest();
         if ($isDinas) {

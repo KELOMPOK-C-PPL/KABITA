@@ -1,0 +1,142 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Kategori;
+use App\Models\Laporan;
+use App\Models\User;
+use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Tests\TestCase;
+
+/**
+ * SCRUM-37: Melihat Statistik Laporan (FR-20)
+ * SCRUM-38: Mengekspor Data Laporan (FR-31)
+ */
+class StatistikDanEksporLaporanTest extends TestCase
+{
+    use DatabaseMigrations;
+
+    private User $admin;
+    private User $dinasDlh;
+    private User $warga;
+    private Kategori $katSampah;
+    private Kategori $katJalan;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->admin = User::create([
+            'name' => 'Admin KABITA',
+            'email' => 'admin_stat@kabita.id',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+            'is_active' => true,
+        ]);
+
+        $this->dinasDlh = User::create([
+            'name' => 'Petugas DLH',
+            'email' => 'dlh_stat@kabita.id',
+            'password' => bcrypt('password'),
+            'role' => 'dinas',
+            'instansi' => 'Dinas Lingkungan Hidup Kabupaten Bandung',
+            'is_active' => true,
+        ]);
+
+        $this->warga = User::create([
+            'name' => 'Warga Pelapor',
+            'email' => 'warga_stat@kabita.id',
+            'password' => bcrypt('password'),
+            'role' => 'warga',
+            'is_active' => true,
+        ]);
+
+        $this->katSampah = Kategori::create([
+            'nama_kategori' => 'Sampah Liar',
+            'dinas_terkait' => 'Dinas Lingkungan Hidup Kabupaten Bandung',
+            'ikon' => '🗑️',
+            'warna' => '#F59E0B',
+        ]);
+
+        $this->katJalan = Kategori::create([
+            'nama_kategori' => 'Jalan Rusak',
+            'dinas_terkait' => 'Dinas Pekerjaan Umum dan Tata Ruang (DPUTR) Kabupaten Bandung',
+            'ikon' => '🕳️',
+            'warna' => '#EF4444',
+        ]);
+
+        Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->katSampah->id,
+            'judul' => 'Tumpukan Sampah Pasar Baleendah',
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Sampah menumpuk di pinggir jalan pasar.',
+            'tingkat_keparahan' => 'sedang',
+            'status' => 'diproses',
+        ]);
+
+        Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->katJalan->id,
+            'judul' => 'Jalan Berlubang Raya Kopo',
+            'latitude' => -6.95,
+            'longitude' => 107.58,
+            'wilayah' => 'Coblong',
+            'deskripsi' => 'Lubang dalam di jalan utama.',
+            'tingkat_keparahan' => 'tinggi',
+            'status' => 'selesai',
+        ]);
+    }
+
+    /** FR-20: Admin dapat melihat halaman statistik laporan (kompatibel SQLite & MySQL) */
+    public function test_admin_bisa_melihat_statistik_laporan_di_dashboard(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Laporan per Kategori');
+        $response->assertSee('Tren Laporan 6 Bulan Terakhir');
+        $response->assertSee('Tumpukan Sampah Pasar Baleendah');
+        $response->assertSee('Jalan Berlubang Raya Kopo');
+    }
+
+    /** FR-20: Akun Dinas hanya melihat statistik sesuai instansinya */
+    public function test_dinas_hanya_melihat_statistik_sesuai_instansi(): void
+    {
+        $response = $this->actingAs($this->dinasDlh)->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Tumpukan Sampah Pasar Baleendah');
+        $response->assertDontSee('Jalan Berlubang Raya Kopo');
+    }
+
+    /** SCRUM-38 / FR-31: Ekspor CSV oleh Dinas otomatis terfilter sesuai instansi */
+    public function test_ekspor_csv_oleh_dinas_hanya_memuat_laporan_instansinya(): void
+    {
+        $response = $this->actingAs($this->dinasDlh)->get(route('admin.laporan.export'));
+
+        $response->assertStatus(200);
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('Tumpukan Sampah Pasar Baleendah', $content);
+        $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+    }
+
+    /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
+    public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.laporan.export', [
+            'status' => 'selesai',
+            'wilayah' => 'Coblong',
+        ]));
+
+        $response->assertStatus(200);
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString('ID Laporan', $content);
+        $this->assertStringContainsString('Jalan Berlubang Raya Kopo', $content);
+        $this->assertStringNotContainsString('Tumpukan Sampah Pasar Baleendah', $content);
+    }
+}

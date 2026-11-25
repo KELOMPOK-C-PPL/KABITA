@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportLaporanController extends Controller
@@ -14,9 +15,23 @@ class ExportLaporanController extends Controller
      */
     public function export(Request $request): StreamedResponse
     {
-        $fileName = 'laporan_sigap_' . date('Y-m-d_His') . '.csv';
+        $fileName = 'laporan_kabita_' . date('Y-m-d_His') . '.csv';
 
+        $user = Auth::user();
         $query = Laporan::with(['user', 'kategori', 'verifikasi']);
+
+        if ($user && $user->isDinas() && $user->instansi) {
+            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
+        }
+
+        if ($request->filled('q')) {
+            $q = $request->q;
+            $query->where(function ($sub) use ($q) {
+                $sub->where('judul', 'like', "%{$q}%")
+                    ->orWhere('deskripsi', 'like', "%{$q}%")
+                    ->orWhere('wilayah', 'like', "%{$q}%");
+            });
+        }
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
@@ -74,7 +89,7 @@ class ExportLaporanController extends Controller
                     $item->status_label,
                     $item->tindak_lanjut ?? ($item->verifikasi->alasan_penolakan ?? '-'),
                     $item->created_at->format('Y-m-d H:i:s'),
-                    $item->tanggal_selesai ? $item->tanggal_selesai->format('Y-m-d H:i:s') : '-',
+                    $item->isSelesai() && $item->tanggal_selesai ? $item->tanggal_selesai->format('Y-m-d H:i:s') : '-',
                 ]);
             }
 

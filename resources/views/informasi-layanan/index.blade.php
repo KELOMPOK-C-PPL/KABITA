@@ -3,18 +3,18 @@
 @section('title', 'Informasi & Panduan Layanan')
 
 @section('content')
-<div class="py-12 bg-gradient-to-b from-gray-50 to-white min-h-screen">
+<div class="py-10 bg-white min-h-screen">
     <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         {{-- Header --}}
-        <div class="text-center max-w-3xl mx-auto mb-12">
-            <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-primary/10 text-primary mb-3">
-                📖 Panduan Layanan Sistem
-            </span>
-            <h1 class="text-3xl sm:text-4xl font-extrabold text-gray-900 tracking-tight">
+        <div class="bg-[#EEF5FF] rounded-[28px] px-6 py-10 sm:px-10 mb-10">
+            <p class="text-sm font-medium text-[#0057D8] mb-1">
+                Kabupaten Bandung Informasi Transformasi dan Aspirasi
+            </p>
+            <h1 class="text-2xl sm:text-3xl font-bold text-slate-900">
                 Panduan Penggunaan Layanan KABITA
             </h1>
-            <p class="mt-3 text-base text-gray-600">
-                Informasi komprehensif mengenai tata cara pelaporan masalah lingkungan dan fasilitas publik di wilayah kota dan desa, serta panduan pemantauan transportasi umum terpadu.
+            <p class="mt-2 text-sm sm:text-base text-slate-600 max-w-2xl">
+                Informasi tata cara pelaporan masalah lingkungan dan fasilitas publik serta panduan pemantauan transportasi umum di wilayah Kabupaten Bandung.
             </p>
         </div>
 

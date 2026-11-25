@@ -3,27 +3,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="KABITA - Kabupaten Bandung Informasi Transformasi dan Aspirasi">
-    <title>@yield('title', 'KABITA') — KABITA</title>
+    <meta name="description" content="KABITA — Kabupaten Bandung Informasi Transformasi dan Aspirasi">
+    <title>@yield('title', 'Beranda') | KABITA - Kabupaten Bandung</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    fontFamily: {
+                        sans: ['"DM Sans"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                    },
                     colors: {
-                        primary: { DEFAULT: '#6C3DE6', dark: '#5529C5', light: '#8B5CF6' },
-                        secondary: { DEFAULT: '#3B82F6', dark: '#2563EB' },
+                        primary: { DEFAULT: '#0057D8', dark: '#0044AA', light: '#EBF3FF' },
+                        secondary: { DEFAULT: '#00875A', dark: '#006644' },
                     }
                 }
             }
         }
     </script>
     <style>
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #1E293B;
+            background-color: #FFFFFF;
+        }
         #app-sidebar {
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: transform 0.25s ease;
             transform: translateX(-100%);
             z-index: 9999 !important;
         }
@@ -31,7 +39,7 @@
             transform: translateX(0);
         }
         #sidebar-overlay {
-            transition: opacity 0.3s ease;
+            transition: opacity 0.25s ease;
             opacity: 0;
             pointer-events: none;
             z-index: 9990 !important;
@@ -41,313 +49,251 @@
             pointer-events: all;
         }
         .sidebar-nav-link.active {
-            background: linear-gradient(135deg, rgba(108,61,230,0.10), rgba(59,130,246,0.10));
-            color: #6C3DE6;
+            background-color: #EBF3FF;
+            color: #0057D8;
             font-weight: 600;
-        }
-        /* Responsif geser konten ke kanan saat sidebar muncul di desktop */
-        #app-content-wrapper {
-            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        nav.app-top-nav {
-            transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        @media (min-width: 1024px) {
-            body.sidebar-open #app-content-wrapper {
-                margin-left: 18rem; /* 288px (w-72) */
-            }
-            body.sidebar-open nav.app-top-nav {
-                left: 18rem;
-            }
         }
     </style>
     @stack('styles')
 </head>
-<body class="font-sans antialiased bg-white text-gray-900">
+<body class="antialiased bg-white text-slate-800">
 
-{{-- Mobile Sidebar Overlay (NO BLUR, ONLY FOR MOBILE DISMISS) --}}
+{{-- Sidebar Overlay (Mobile / Drawer) --}}
 <div id="sidebar-overlay"
-     class="fixed inset-0 bg-black/10 lg:hidden"
+     class="fixed inset-0 bg-slate-900/30"
      onclick="closeSidebar()"></div>
 
-{{-- ═══════════════ SIDEBAR ═══════════════ --}}
+{{-- ═══════════════ DRAWER MENU ═══════════════ --}}
 <aside id="app-sidebar"
-       class="fixed top-0 left-0 h-full w-72 bg-white shadow-2xl border-r border-gray-100 flex flex-col">
+       class="fixed top-0 left-0 h-full w-72 bg-white border-r border-slate-200 flex flex-col shadow-xl">
 
-    {{-- Header --}}
-    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-100 flex-shrink-0">
+    <div class="flex items-center justify-between px-6 h-20 border-b border-slate-100 flex-shrink-0">
         <a href="{{ route('home') }}" class="flex items-center gap-2.5">
-            <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow-md">S</div>
-            <span class="font-bold text-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent">KABITA</span>
-            @auth
-                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-purple-50 text-[#6C3DE6] capitalize">{{ auth()->user()->role }}</span>
-            @endauth
+            <svg class="w-7 h-7 text-[#0057D8]" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <rect width="32" height="32" rx="8" fill="#0057D8"/>
+                <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+            </svg>
+            <div>
+                <span class="font-bold text-lg text-[#0057D8] tracking-normal block leading-none">Kabita</span>
+                <span class="text-[11px] text-slate-500 block mt-0.5">Kabupaten Bandung</span>
+            </div>
         </a>
         <button onclick="closeSidebar()"
-                class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-600 hover:bg-gray-100 flex items-center justify-center transition-colors"
-                title="Tutup Menu">
+                class="w-8 h-8 rounded-full text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center transition-colors"
+                title="Tutup">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M6 18L18 6M6 6l12 12"/>
             </svg>
         </button>
     </div>
 
-    {{-- Nav --}}
-    <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+    <nav class="flex-1 overflow-y-auto px-4 py-5 space-y-1">
+        <a href="{{ route('home') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('home') ? 'active' : '' }}">
+            <span>Beranda</span>
+        </a>
+        <a href="{{ route('peta.index') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('peta.*') ? 'active' : '' }}">
+            <span>Peta Laporan Warga</span>
+        </a>
+        <a href="{{ route('transportasi.index') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('transportasi.*') ? 'active' : '' }}">
+            <span>Transportasi Publik</span>
+        </a>
+        <a href="{{ route('informasi-layanan.index') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('informasi-layanan.*') ? 'active' : '' }}">
+            <span>Panduan Layanan</span>
+        </a>
+
         @auth
-            @if(auth()->user()->isAdminOrDinas())
-                <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">
-                    {{ auth()->user()->isDinas() ? 'Menu Petugas Dinas' : 'Menu Admin' }}
-                </p>
-                @if(auth()->user()->isDinas() && auth()->user()->instansi)
-                    <div class="mx-3 mb-2 px-3 py-1.5 rounded-lg bg-blue-50 border border-blue-100 text-[11px] font-semibold text-blue-700 leading-tight">
-                        🏛️ {{ auth()->user()->instansi }}
-                    </div>
+            <div class="pt-4 mt-4 border-t border-slate-100">
+                @if(auth()->user()->isAdminOrDinas())
+                    <p class="px-3.5 pb-2 text-xs font-medium text-slate-400">
+                        {{ auth()->user()->isDinas() ? 'Portal Instansi Dinas' : 'Panel Administrator' }}
+                    </p>
+                    <a href="{{ route('admin.dashboard') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+                        <span>Dashboard Analitik</span>
+                    </a>
+                    <a href="{{ route('admin.laporan.index') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
+                        <span>Kelola Laporan</span>
+                    </a>
+                    <a href="{{ route('admin.antrian') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('admin.antrian') ? 'active' : '' }}">
+                        <span>Antrean Verifikasi</span>
+                    </a>
+                @else
+                    <p class="px-3.5 pb-2 text-xs font-medium text-slate-400">Akun Warga</p>
+                    <a href="{{ route('warga.laporan.create') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('warga.laporan.create') ? 'active' : '' }}">
+                        <span>Buat Laporan Baru</span>
+                    </a>
+                    <a href="{{ route('warga.laporan.cepat') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('warga.laporan.cepat') ? 'active' : '' }}">
+                        <span>Lapor Cepat</span>
+                    </a>
+                    <a href="{{ route('warga.laporan.index') }}"
+                       class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('warga.laporan.index') ? 'active' : '' }}">
+                        <span>Riwayat Laporan Saya</span>
+                    </a>
                 @endif
-                <a href="{{ route('admin.dashboard') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Panel Admin</span>
-                </a>
-                <a href="{{ route('admin.laporan.index') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('admin.laporan.*') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Semua Laporan</span>
-                </a>
-                <a href="{{ route('admin.antrian') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('admin.antrian') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Antrian Verifikasi</span>
-                </a>
-                <a href="{{ route('admin.riwayat') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('admin.riwayat') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Riwayat Verifikasi</span>
-                </a>
-            @else
-                <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Layanan Warga</p>
-                <a href="{{ route('warga.laporan.cepat') }}"
-                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200/80 transition-all mb-1.5 shadow-2xs">
-                    <span>⚡</span><span>Laporan Cepat (1 Mnt)</span>
-                </a>
-                <a href="{{ route('warga.laporan.index') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('warga.laporan.index') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Laporan Saya</span>
-                </a>
-                <a href="{{ route('warga.laporan.create') }}"
-                   class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('warga.laporan.create') ? 'active' : '' }}">
-                    <span class="text-lg"></span><span class="font-medium">Buat Laporan Baru</span>
-                </a>
-            @endif
-
-            <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Fitur Publik</p>
-            <a href="{{ route('peta.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('peta.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Peta Masalah</span>
-            </a>
-            <a href="{{ route('transportasi.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('transportasi.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Transportasi Umum</span>
-            </a>
-            <a href="{{ route('informasi-layanan.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('informasi-layanan.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Panduan Layanan</span>
-            </a>
-            <a href="{{ route('home') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('home') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Beranda<span>
-            </a>
+            </div>
         @else
-            <p class="px-3 pt-1 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Fitur Publik</p>
-            <a href="{{ route('peta.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('peta.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Peta Masalah</span>
-            </a>
-            <a href="{{ route('transportasi.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('transportasi.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Transportasi Umum</span>
-            </a>
-            <a href="{{ route('informasi-layanan.index') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('informasi-layanan.*') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Panduan Layanan</span>
-            </a>
-            <a href="{{ route('home') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all {{ request()->routeIs('home') ? 'active' : '' }}">
-                <span class="text-lg"></span><span class="font-medium">Beranda</span>
-            </a>
-
-            <p class="px-3 pt-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-gray-400">Bergabung</p>
-            <a href="{{ route('login') }}"
-               class="sidebar-nav-link flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-all">
-                <span class="text-lg"></span><span class="font-medium">Masuk</span>
-            </a>
-            <a href="{{ route('register') }}"
-               class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-white bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] hover:shadow-md transition-all mt-1">
-                <span class="text-lg"></span><span>Daftar Sekarang</span>
-            </a>
-        @endauth
+            <div class="pt-5 mt-5 border-t border-slate-100 space-y-2">
+                <a href="{{ route('login') }}"
+                   class="block w-full text-center px-4 py-2.5 rounded-full text-sm font-semibold text-[#0057D8] bg-[#EBF3FF] hover:bg-blue-100 transition-colors">
+                    Masuk
+                </a>
+                <a href="{{ route('register') }}"
+                   class="block w-full text-center px-4 py-2.5 rounded-full text-sm font-semibold text-white bg-[#0057D8] hover:bg-[#0044AA] transition-colors">
+                    Daftar Akun Warga
+                </a>
+            </div>
+        @endguest
     </nav>
-
-    {{-- Footer user info + logout --}}
-    @auth
-    <div class="px-4 py-4 border-t border-gray-100 flex-shrink-0">
-        <div class="flex items-center gap-3 mb-3">
-            <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm flex-shrink-0 shadow-sm">
-                {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-            </div>
-            <div class="overflow-hidden">
-                <p class="text-sm font-semibold text-gray-800 truncate">{{ auth()->user()->name }}</p>
-                <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>
-            </div>
-        </div>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit" class="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-red-500 hover:bg-red-50 transition-colors font-medium">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                </svg>
-                Keluar
-            </button>
-        </form>
-    </div>
-    @endauth
 </aside>
 
-{{-- ═══════════════ NAVBAR ═══════════════ --}}
-<nav class="app-top-nav fixed top-0 inset-x-0 z-[9900] bg-white/95 backdrop-blur-md border-b border-gray-100 shadow-xs">
-    <div class="max-w-screen-2xl mx-auto px-4 sm:px-6">
-        <div class="flex items-center justify-between h-16">
+{{-- ═══════════════ TOP NAVBAR (JAKI STYLE) ═══════════════ --}}
+<header class="fixed top-0 inset-x-0 z-[9900] bg-white border-b border-slate-100">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-20">
 
-            {{-- Kiri: Hamburger + Logo --}}
+            {{-- Brand Wordmark --}}
             <div class="flex items-center gap-3">
                 <button onclick="toggleSidebar()"
-                        class="p-2 rounded-xl text-gray-600 hover:bg-gray-100 hover:text-[#6C3DE6] transition-colors focus:outline-none"
-                        title="Buka / Tutup Sidebar"
-                        aria-label="Buka menu">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                        class="md:hidden p-2 -ml-2 rounded-lg text-slate-600 hover:bg-slate-100 focus:outline-none"
+                        aria-label="Menu">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 12h16M4 18h16"/>
                     </svg>
                 </button>
-                <a href="{{ route('home') }}" class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow-md">S</div>
-                    <span class="font-bold text-lg bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] bg-clip-text text-transparent hidden sm:block">KABITA</span>
+                <a href="{{ route('home') }}" class="flex items-center gap-2.5 group">
+                    <svg class="w-8 h-8 text-[#0057D8] flex-shrink-0" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="32" height="32" rx="9" fill="#0057D8"/>
+                        <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                        <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+                    </svg>
+                    <div class="flex items-baseline gap-2.5">
+                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">Kabita</span>
+                        <span class="hidden lg:inline-block text-xs text-slate-400 font-normal border-l border-slate-200 pl-2.5">
+                            Kabupaten Bandung
+                        </span>
+                    </div>
                 </a>
             </div>
 
-            {{-- Kanan: Notif + Profil + Laporan Cepat --}}
-            <div class="flex items-center gap-2 sm:gap-3">
+            {{-- Center Navigation Links (Clean like JAKI) --}}
+            <nav class="hidden md:flex items-center gap-7 text-[15px]">
+                <a href="{{ route('home') }}"
+                   class="py-1 transition-colors {{ request()->routeIs('home') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Beranda
+                </a>
+                <a href="{{ route('peta.index') }}"
+                   class="py-1 transition-colors {{ request()->routeIs('peta.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Peta Laporan
+                </a>
+                <a href="{{ route('transportasi.index') }}"
+                   class="py-1 transition-colors {{ request()->routeIs('transportasi.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Transportasi
+                </a>
+                <a href="{{ route('informasi-layanan.index') }}"
+                   class="py-1 transition-colors {{ request()->routeIs('informasi-layanan.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Informasi Layanan
+                </a>
+            </nav>
+
+            {{-- Right Actions --}}
+            <div class="flex items-center gap-3">
                 <a href="{{ route('warga.laporan.cepat') }}"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-purple-600 text-white text-xs font-bold hover:shadow-md hover:scale-105 transition-all shadow-xs">
-                    <span>⚡</span> <span class="hidden sm:inline">Laporan Cepat</span>
+                   class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#EBF3FF] hover:bg-blue-100 text-[#0057D8] text-sm font-semibold transition-colors">
+                    <span>Lapor Cepat</span>
                 </a>
 
                 @auth
-                    {{-- Bell Notifikasi --}}
                     <a href="{{ route('notifikasi.index') }}"
-                       class="relative p-2.5 rounded-xl text-gray-500 hover:bg-gray-100 hover:text-[#6C3DE6] transition-colors"
+                       class="relative p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors"
                        title="Notifikasi">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"
                                   d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
                         </svg>
                         @php $nb = auth()->user()->unreadNotifikasisCount(); @endphp
                         @if($nb > 0)
-                            <span class="absolute top-1.5 right-1.5 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center shadow">
+                            <span class="absolute top-1 right-1 w-4 h-4 bg-red-600 text-white text-[10px] font-semibold rounded-full flex items-center justify-center">
                                 {{ $nb > 9 ? '9+' : $nb }}
                             </span>
                         @endif
                     </a>
 
-                    {{-- Profil Dropdown --}}
                     <div class="relative" id="profile-dropdown-container">
                         <button onclick="toggleProfileDropdown()"
                                 type="button"
-                                class="flex items-center gap-2 pl-1.5 pr-2.5 py-1.5 rounded-xl hover:bg-gray-100 transition-colors group focus:outline-none">
-                            <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm shadow group-hover:shadow-md transition-shadow">
+                                class="flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 transition-colors focus:outline-none">
+                            <div class="w-7 h-7 rounded-full bg-[#0057D8] flex items-center justify-center text-white font-semibold text-xs">
                                 {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                             </div>
-                            <div class="hidden sm:block text-left">
-                                <span class="text-sm font-semibold text-gray-700 group-hover:text-[#6C3DE6] transition-colors block max-w-[120px] truncate leading-tight">
-                                    {{ explode(' ', auth()->user()->name)[0] }}
-                                </span>
-                                <span class="text-[10px] text-gray-400 capitalize block leading-none font-medium">
-                                    {{ auth()->user()->role }}
-                                </span>
-                            </div>
-                            <svg class="w-3.5 h-3.5 text-gray-400 group-hover:text-gray-600 transition-colors hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <span class="hidden sm:block text-sm font-medium text-slate-700 max-w-[110px] truncate">
+                                {{ explode(' ', auth()->user()->name)[0] }}
+                            </span>
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
                             </svg>
                         </button>
 
-                        {{-- Dropdown Menu --}}
                         <div id="profile-dropdown"
-                             class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-gray-100 py-2 z-50">
-                            <div class="px-4 py-2.5 border-b border-gray-100">
-                                <p class="text-sm font-bold text-gray-800 truncate">{{ auth()->user()->name }}</p>
-                                <p class="text-xs text-gray-400 truncate">{{ auth()->user()->email }}</p>
-                                <span class="inline-block mt-1 text-[10px] font-bold px-2 py-0.5 rounded-md {{ auth()->user()->isAdmin() ? 'bg-purple-100 text-[#6C3DE6]' : 'bg-blue-100 text-[#3B82F6]' }}">
-                                    {{ ucfirst(auth()->user()->role) }}
-                                </span>
+                             class="hidden absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-lg border border-slate-100 py-2 z-50">
+                            <div class="px-4 py-2.5 border-b border-slate-100">
+                                <p class="text-sm font-semibold text-slate-800 truncate">{{ auth()->user()->name }}</p>
+                                <p class="text-xs text-slate-500 truncate">{{ auth()->user()->email }}</p>
                             </div>
-                            <a href="{{ route('profil.edit') }}"
-                               class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                <span>👤</span> Profil Saya
-                            </a>
-                            <a href="{{ route('notifikasi.index') }}"
-                               class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                <span>🔔</span> Notifikasi
+                            @if(auth()->user()->isAdminOrDinas())
+                                <a href="{{ route('admin.dashboard') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Dashboard Admin</a>
+                            @else
+                                <a href="{{ route('warga.laporan.index') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Laporan Saya</a>
+                            @endif
+                            <a href="{{ route('profil.edit') }}" class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Profil Saya</a>
+                            <a href="{{ route('notifikasi.index') }}" class="flex items-center justify-between px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <span>Notifikasi</span>
                                 @if($nb > 0)
-                                    <span class="ml-auto bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ $nb }}</span>
+                                    <span class="bg-red-600 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded-full">{{ $nb }}</span>
                                 @endif
                             </a>
-                            @if(auth()->user()->isAdmin())
-                                <a href="{{ route('admin.dashboard') }}"
-                                   class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                    <span>📊</span> Panel Admin
-                                </a>
-                            @else
-                                <a href="{{ route('warga.laporan.index') }}"
-                                   class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                    <span>📋</span> Laporan Saya
-                                </a>
-                            @endif
-                            <a href="{{ route('home') }}"
-                               class="flex items-center gap-2.5 px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 hover:text-[#6C3DE6] transition-colors">
-                                <span>🏠</span> Beranda KABITA
-                            </a>
-                            <div class="border-t border-gray-100 my-1"></div>
+                            <div class="border-t border-slate-100 my-1"></div>
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit"
-                                        class="w-full text-left flex items-center gap-2.5 px-4 py-2 text-sm text-red-600 hover:bg-red-50 transition-colors font-medium">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
-                                    </svg>
+                                <button type="submit" class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 font-medium">
                                     Keluar
                                 </button>
                             </form>
                         </div>
                     </div>
                 @else
-                    <a href="{{ route('login') }}" class="text-sm font-medium text-gray-600 hover:text-[#6C3DE6] transition-colors px-3 py-1.5 rounded-xl hover:bg-gray-100">
+                    <a href="{{ route('login') }}" class="text-sm font-medium text-slate-600 hover:text-[#0057D8] px-3 py-2 transition-colors">
                         Masuk
                     </a>
-                    <a href="{{ route('register') }}" class="inline-flex items-center px-4 py-2 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200">
+                    <a href="{{ route('register') }}" class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#0057D8] hover:bg-[#0044AA] text-white text-sm font-semibold transition-colors">
                         Daftar
                     </a>
                 @endauth
             </div>
+
         </div>
     </div>
-</nav>
+</header>
 
 {{-- Flash Messages --}}
 @if(session('success') || session('error'))
-    <div class="fixed top-20 right-4 z-[9950] max-w-sm" id="flash-msg">
+    <div class="fixed top-24 right-4 z-[9950] max-w-sm" id="flash-msg">
         @if(session('success'))
-            <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm">
-                <span class="text-green-500 font-bold">✓</span> {{ session('success') }}
+            <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl shadow-md flex items-center gap-2 text-sm">
+                <span class="text-emerald-600 font-bold">✓</span> {{ session('success') }}
             </div>
         @endif
         @if(session('error'))
-            <div class="bg-red-50 border border-red-200 text-red-800 px-4 py-3 rounded-xl shadow-lg flex items-center gap-2 text-sm">
-                <span class="text-red-500 font-bold">✕</span> {{ session('error') }}
+            <div class="bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-2xl shadow-md flex items-center gap-2 text-sm">
+                <span class="text-red-600 font-bold">✕</span> {{ session('error') }}
             </div>
         @endif
     </div>
@@ -355,37 +301,51 @@
 @endif
 
 <div id="app-content-wrapper" class="min-h-screen flex flex-col">
-    <main class="pt-16 flex-1">
+    <main class="pt-20 flex-1">
         @yield('content')
     </main>
 
-    <footer class="bg-gray-900 text-gray-400 py-12 mt-20">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div>
-                    <div class="flex items-center gap-2 mb-3">
-                        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white font-bold text-sm">S</div>
-                        <span class="font-bold text-white text-lg">KABITA</span>
+    {{-- ═══════════════ FOOTER (JAKI STYLE) ═══════════════ --}}
+    <footer class="bg-[#F5F8FC] border-t border-slate-200/60 text-slate-600 py-14 mt-20">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-10">
+                <div class="md:col-span-5">
+                    <div class="flex items-center gap-2.5 mb-4">
+                        <svg class="w-8 h-8 text-[#0057D8]" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="32" height="32" rx="9" fill="#0057D8"/>
+                            <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                            <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
+                        </svg>
+                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">Kabita</span>
                     </div>
-                    <p class="text-sm leading-relaxed">Sistem Informasi Geospasial Aman & Peduli — platform partisipasi warga untuk kota Bandung yang lebih baik.</p>
+                    <p class="text-sm font-medium text-slate-800 mb-1">
+                        Kabupaten Bandung Informasi Transformasi dan Aspirasi
+                    </p>
+                    <p class="text-sm text-slate-500 leading-relaxed max-w-sm">
+                        Platform layanan warga terintegrasi untuk pelaporan masalah lingkungan, fasilitas publik, serta informasi rute transportasi umum di wilayah Kabupaten Bandung.
+                    </p>
                 </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-3">Navigasi</h4>
-                    <ul class="space-y-2 text-sm">
-                        <li><a href="{{ route('home') }}" class="hover:text-white transition-colors">Beranda</a></li>
-                        <li><a href="{{ route('peta.index') }}" class="hover:text-white transition-colors">Peta Kejadian</a></li>
-                        <li><a href="{{ route('transportasi.index') }}" class="hover:text-white transition-colors">Transportasi Umum</a></li>
-                        <li><a href="{{ route('informasi-layanan.index') }}" class="hover:text-white transition-colors">Panduan Layanan</a></li>
+
+                <div class="md:col-span-4">
+                    <h4 class="text-slate-900 text-sm font-semibold mb-3">Layanan Warga</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-600">
+                        <li><a href="{{ route('warga.laporan.cepat') }}" class="hover:text-[#0057D8] transition-colors">Lapor Cepat Warga</a></li>
+                        <li><a href="{{ route('peta.index') }}" class="hover:text-[#0057D8] transition-colors">Peta Persebaran Masalah</a></li>
+                        <li><a href="{{ route('transportasi.index') }}" class="hover:text-[#0057D8] transition-colors">Rute & Jadwal Transportasi</a></li>
+                        <li><a href="{{ route('informasi-layanan.index') }}" class="hover:text-[#0057D8] transition-colors">Panduan Penggunaan KABITA</a></li>
                     </ul>
                 </div>
-                <div>
-                    <h4 class="text-white font-semibold mb-3">Kontak</h4>
-                    <p class="text-sm">📧 sigap@bandung.go.id</p>
-                    <p class="text-sm mt-1">🏛️ Pemerintah Kota Bandung</p>
+
+                <div class="md:col-span-3">
+                    <h4 class="text-slate-900 text-sm font-semibold mb-3">Hubungi Kami</h4>
+                    <p class="text-sm text-slate-600">Soreang, Kabupaten Bandung</p>
+                    <p class="text-sm text-slate-500 mt-1">layanan@kabita.bandungkab.go.id</p>
                 </div>
             </div>
-            <div class="border-t border-gray-800 mt-8 pt-6 text-center text-xs">
-                &copy; {{ date('Y') }} KABITA. Dibuat dengan &#10084;&#65039; untuk warga.
+
+            <div class="border-t border-slate-200/80 mt-10 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500">
+                <span>&copy; {{ date('Y') }} KABITA — Kabupaten Bandung Informasi Transformasi dan Aspirasi.</span>
+                <span class="mt-2 sm:mt-0">Kelompok C · Proyek Perangkat Lunak SI-48-09</span>
             </div>
         </div>
     </footer>
@@ -398,23 +358,13 @@ var overlay = document.getElementById('sidebar-overlay');
 function openSidebar() {
     if (!sidebar) return;
     sidebar.classList.add('open');
-    document.body.classList.add('sidebar-open');
-    if (overlay && window.innerWidth < 1024) overlay.classList.add('open');
-    localStorage.setItem('sigap_sidebar_state', 'open');
-    setTimeout(function() {
-        window.dispatchEvent(new Event('resize'));
-    }, 320);
+    if (overlay) overlay.classList.add('open');
 }
 
 function closeSidebar() {
     if (!sidebar) return;
     sidebar.classList.remove('open');
-    document.body.classList.remove('sidebar-open');
     if (overlay) overlay.classList.remove('open');
-    localStorage.setItem('sigap_sidebar_state', 'closed');
-    setTimeout(function() {
-        window.dispatchEvent(new Event('resize'));
-    }, 320);
 }
 
 function toggleSidebar() {
@@ -431,19 +381,6 @@ function toggleProfileDropdown() {
     if (dropdown) dropdown.classList.toggle('hidden');
 }
 
-// Restore sidebar state across pages
-document.addEventListener('DOMContentLoaded', function() {
-    var savedState = localStorage.getItem('sigap_sidebar_state');
-    if (savedState === 'open' && window.innerWidth >= 1024) {
-        if (sidebar) sidebar.classList.add('open');
-        document.body.classList.add('sidebar-open');
-        setTimeout(function() {
-            window.dispatchEvent(new Event('resize'));
-        }, 200);
-    }
-});
-
-// Close dropdown on outside click
 document.addEventListener('click', function(e) {
     var container = document.getElementById('profile-dropdown-container');
     var dropdown = document.getElementById('profile-dropdown');
