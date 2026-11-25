@@ -11,8 +11,32 @@ use Illuminate\Support\Facades\Auth;
 
 class VerifikasiController extends Controller
 {
+    /**
+     * Guard: Dinas hanya boleh memproses laporan yang sesuai instansinya.
+     * Admin tidak terkena pembatasan ini.
+     */
+    private function authorizeForDinas(Laporan $laporan): void
+    {
+        $user = auth()->user();
+
+        if ($user->isDinas()) {
+            // Jika dinas tidak memiliki instansi terdaftar, tolak semua akses
+            if (! $user->instansi) {
+                abort(403, 'Akun dinas Anda belum memiliki instansi terdaftar. Hubungi administrator.');
+            }
+
+            // Pastikan laporan masuk dalam kategori yang menjadi wewenang instansi ini
+            $laporan->loadMissing('kategori');
+            if ($laporan->kategori?->dinas_terkait !== $user->instansi) {
+                abort(403, 'Laporan ini bukan wewenang instansi ' . $user->instansi . '.');
+            }
+        }
+    }
+
     public function approve(Request $request, Laporan $laporan)
     {
+        $this->authorizeForDinas($laporan);
+
         if ($laporan->status !== 'pending') {
             return back()->with('error', 'Laporan ini sudah diproses.');
         }
@@ -46,6 +70,8 @@ class VerifikasiController extends Controller
 
     public function reject(Request $request, Laporan $laporan)
     {
+        $this->authorizeForDinas($laporan);
+
         $request->validate([
             'alasan_penolakan' => 'required|string|min:10|max:500',
         ]);
@@ -83,6 +109,8 @@ class VerifikasiController extends Controller
      */
     public function updateStatus(Request $request, Laporan $laporan)
     {
+        $this->authorizeForDinas($laporan);
+
         $validated = $request->validate([
             'status' => 'required|in:pending,diverifikasi,diproses,selesai,ditolak',
             'tindak_lanjut' => 'nullable|string|max:1000',
@@ -135,6 +163,8 @@ class VerifikasiController extends Controller
 
     public function approveDelete(Laporan $laporan)
     {
+        $this->authorizeForDinas($laporan);
+
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', 'Laporan ini tidak sedang dalam permohonan penghapusan.');
         }
@@ -152,6 +182,8 @@ class VerifikasiController extends Controller
 
     public function rejectDelete(Request $request, Laporan $laporan)
     {
+        $this->authorizeForDinas($laporan);
+
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', 'Laporan ini tidak sedang dalam permohonan penghapusan.');
         }
