@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 
-class Sprint1KelolaLaporanTest extends TestCase
+class KelolaLaporanTest extends TestCase
 {
     use DatabaseMigrations;
 
