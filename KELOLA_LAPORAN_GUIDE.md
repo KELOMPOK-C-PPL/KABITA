@@ -2,14 +2,13 @@
 
 > **Proyek:** KABITA — Kabupaten Bandung Informasi Transformasi dan Aspirasi  
 > **Fokus Sprint:** Fitur Mengelola Laporan End-to-End (Guest/Publik, Warga Terdaftar, Admin & Instansi Dinas)  
-> **Tanggal Audit:** 25 November 2026  
 > **Catatan UI:** Seluruh spesifikasi desain, palet warna, komponen Blade, dan layout antarmuka dipisahkan ke dokumen **[KABITA_UI_GUIDE.md](KABITA_UI_GUIDE.md)**.
 
 ---
 
 ## Daftar Isi
 
-1. [Audit Kondisi Backend Saat Ini](#1-audit-kondisi-backend-saat-ini)
+1. [Backend Saat Ini](#1-backend-saat-ini)
 2. [Perubahan Aturan Bisnis ("Lapor Cepat" Tanpa Login)](#2-perubahan-aturan-bisnis-lapor-cepat-tanpa-login)
 3. [Perubahan Skema Database & Migration](#3-perubahan-skema-database--migration)
 4. [Perubahan Routing (`routes/web.php`)](#4-perubahan-routing-routeswebphp)
@@ -19,7 +18,7 @@
 
 ---
 
-## 1. Audit Kondisi Backend Saat Ini
+## 1. Backend Saat Ini
 
 ### 1.1 File yang Sudah Ada & Fungsional
 
