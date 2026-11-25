@@ -1,9 +1,7 @@
 # KABITA UI & DESIGN SYSTEM GUIDE — Panduan Konsistensi Antarmuka Keseluruhan Website
 
 > **Proyek:** KABITA — Kabupaten Bandung Informasi Transformasi dan Aspirasi  
-> **Cakupan:** Seluruh Halaman Website (Publik, Autentikasi, Guest, Warga Terdaftar, Admin & Instansi Dinas)  
-> **Tanggal Audit:** 25 November 2026  
-> **Role:** UI/UX Engineer & Senior Frontend Blade Developer
+> **Cakupan:** Seluruh Halaman Website (Publik, Autentikasi, Guest, Warga Terdaftar, Admin & Instansi Dinas) 
 
 ---
 
