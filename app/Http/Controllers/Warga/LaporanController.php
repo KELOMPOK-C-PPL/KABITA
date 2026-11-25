@@ -31,14 +31,26 @@ class LaporanController extends Controller
         return array_unique(array_merge($fromDb, self::DEFAULT_KECAMATAN));
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $laporans = Laporan::with('kategori')
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        $base = Laporan::where('user_id', Auth::id());
+        $stats = [
+            'total'   => (clone $base)->count(),
+            'pending' => (clone $base)->where('status', 'pending')->count(),
+            'proses'  => (clone $base)->whereIn('status', ['diverifikasi', 'diproses'])->count(),
+            'selesai' => (clone $base)->where('status', 'selesai')->count(),
+        ];
 
-        return view('warga.laporan.index', compact('laporans'));
+        $query = Laporan::with('kategori')
+            ->where('user_id', Auth::id());
+
+        if ($request->filled('status') && in_array($request->status, ['pending', 'diverifikasi', 'diproses', 'selesai', 'ditolak'], true)) {
+            $query->where('status', $request->status);
+        }
+
+        $laporans = $query->latest()->paginate(10)->withQueryString();
+
+        return view('warga.laporan.index', compact('laporans', 'stats'));
     }
 
     public function cepat(Request $request)
@@ -57,6 +69,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'nullable|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:5|max:1000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
@@ -77,12 +90,14 @@ class LaporanController extends Controller
         }
 
         Laporan::create([
+            'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $kategori->id,
             'judul' => $judul,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan ?: 'sedang',
@@ -110,6 +125,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'required|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:15|max:2000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
@@ -125,12 +141,14 @@ class LaporanController extends Controller
         }
 
         Laporan::create([
+            'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $request->kategori_id,
             'judul' => $request->judul,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $request->wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan,
@@ -166,6 +184,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'required|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:15|max:2000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
@@ -185,6 +204,7 @@ class LaporanController extends Controller
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $request->wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan,
