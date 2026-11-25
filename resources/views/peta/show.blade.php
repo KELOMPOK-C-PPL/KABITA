@@ -24,14 +24,14 @@
             <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                 <div>
                     <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">{{ $laporan->kategori->ikon }} {{ $laporan->kategori->nama_kategori }}</span>
-                        @if($laporan->kategori->dinas_terkait)
+                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">{{ $laporan->kategori?->ikon }} {{ $laporan->kategori?->nama_kategori ?? 'Umum' }}</span>
+                        @if($laporan->kategori?->dinas_terkait)
                             <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-100">
                                 🏛️ {{ $laporan->kategori->dinas_terkait }}
                             </span>
                         @endif
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">{{ $laporan->judul ?? $laporan->kategori->nama_kategori }}</h1>
+                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ $laporan->judul ?? $laporan->kategori?->nama_kategori ?? 'Laporan #' . $laporan->id }}</h1>
                     <p class="text-gray-500 text-sm mt-1">📍 Wilayah: <strong class="text-gray-700">{{ $laporan->wilayah }}</strong> · Dilaporkan pada {{ $laporan->created_at->format('d M Y, H:i') }} WIB</p>
                 </div>
                 <div class="flex flex-col items-end gap-1.5">
@@ -58,7 +58,7 @@
                         <span>📢</span> Catatan & Tindak Lanjut Penanganan:
                     </div>
                     <p class="text-indigo-950 text-sm leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
-                    @if($laporan->tanggal_selesai)
+                    @if($laporan->isSelesai() && $laporan->tanggal_selesai)
                         <div class="mt-2 text-xs text-emerald-700 font-semibold flex items-center gap-1">
                             <span>✓</span> Selesai ditangani pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
                         </div>
@@ -132,17 +132,16 @@
                     </div>
                 </form>
             @else
-                <div class="rounded-2xl border-2 border-dashed border-[#6C3DE6]/30 bg-[#6C3DE6]/5 p-5 text-center">
-                    <p class="text-2xl mb-2">💬</p>
-                    <p class="text-sm font-semibold text-gray-700 mb-1">Ingin ikut berkomentar?</p>
-                    <p class="text-xs text-gray-500 mb-4">Bergabunglah dengan komunitas SIGAP untuk memberikan informasi terkini seputar kejadian di lapangan.</p>
+                <div class="rounded-2xl border border-blue-200 bg-[#EEF5FF] p-5 text-center">
+                    <p class="text-sm font-semibold text-slate-800 mb-1">Ingin menambahkan informasi lapangan?</p>
+                    <p class="text-xs text-slate-600 mb-4">Masuk ke akun warga Kabita untuk memberikan komentar atau pembaruan kondisi di lokasi.</p>
                     <div class="flex items-center justify-center gap-3">
                         <a href="{{ route('register') }}"
-                           class="px-5 py-2 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                           class="px-5 py-2 rounded-full bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
                             Daftar Akun
                         </a>
                         <a href="{{ route('login') }}"
-                           class="px-5 py-2 rounded-xl border-2 border-[#6C3DE6] text-[#6C3DE6] text-sm font-semibold hover:bg-[#6C3DE6]/5 transition-all">
+                           class="px-5 py-2 rounded-full bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
                             Masuk
                         </a>
                     </div>
@@ -159,7 +158,7 @@
 const map = L.map('mini-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 16);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(map);
 L.circleMarker([{{ $laporan->latitude }}, {{ $laporan->longitude }}], {
-    radius: 12, fillColor: '{{ $laporan->kategori->warna }}', color: 'white', weight: 3, fillOpacity: 0.9
-}).addTo(map).bindPopup('{{ $laporan->kategori->nama_kategori }}').openPopup();
+    radius: 12, fillColor: '{{ $laporan->kategori?->warna ?? "#0052CC" }}', color: 'white', weight: 3, fillOpacity: 0.9
+}).addTo(map).bindPopup('{{ $laporan->kategori?->nama_kategori ?? "Lokasi Laporan" }}').openPopup();
 </script>
 @endpush

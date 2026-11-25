@@ -104,11 +104,15 @@ class VerifikasiController extends Controller
             'tindak_lanjut' => $validated['tindak_lanjut'] ?? null,
         ];
 
-        if ($validated['status'] === 'selesai' && !$laporan->tanggal_selesai) {
-            $updates['tanggal_selesai'] = now();
+        if ($status === 'selesai') {
+            $tanggalSelesai = ($laporan->isSelesai() ? $laporan->tanggal_selesai : null) ?? now();
         }
 
-        $laporan->update($updates);
+        $laporan->update([
+            'status' => $status,
+            'tindak_lanjut' => $tindakLanjut,
+            'tanggal_selesai' => $tanggalSelesai,
+        ]);
 
         // Buat atau perbarui catatan verifikasi
         Verifikasi::updateOrCreate(
