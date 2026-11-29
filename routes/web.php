@@ -123,3 +123,4 @@ Route::middleware(['auth', 'role:admin,dinas'])->prefix('admin')->name('admin.')
     // Pengelolaan Data Master Wilayah
     Route::resource('wilayah', WilayahController::class)->except(['show']);
 });
+// KABITA
