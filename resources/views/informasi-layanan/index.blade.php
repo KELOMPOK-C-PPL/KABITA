@@ -31,6 +31,10 @@
                     <span class="w-2 h-2 rounded-full bg-amber-500"></span>
                     {{ $totalModa }} Rute Transportasi Aktif
                 </span>
+                <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white text-xs font-semibold text-slate-700 border border-blue-100 shadow-2xs">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    {{ $totalLaporanAktif ?? 0 }} Laporan Dipublikasikan ({{ $totalLaporanTuntas ?? 0 }} Tuntas)
+                </span>
             </div>
         </div>
 
