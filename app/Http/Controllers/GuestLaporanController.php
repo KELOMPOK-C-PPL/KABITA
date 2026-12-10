@@ -5,19 +5,13 @@ namespace App\Http\Controllers;
 use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\Wilayah;
+use App\Services\KabupatenBandungService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class GuestLaporanController extends Controller
 {
-    const DEFAULT_KECAMATAN = [
-        'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay',
-        'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
-        'Bojongloa Kidul', 'Bojongsoang', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
-        'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
-        'Kiaracondong', 'Lengkong', 'Mandalajati', 'Margacinta', 'Panyileukan',
-        'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung',
-    ];
+    const DEFAULT_KECAMATAN = KabupatenBandungService::KECAMATAN;
 
     private function getDaftarWilayah(): array
     {
@@ -30,8 +24,8 @@ class GuestLaporanController extends Controller
     {
         $kategoris = Kategori::all();
         $kecamatan = $this->getDaftarWilayah();
-        $initLat   = $request->query('lat', -6.9175);
-        $initLng   = $request->query('lng', 107.6191);
+        $initLat   = $request->query('lat', KabupatenBandungService::DEFAULT_LAT);
+        $initLng   = $request->query('lng', KabupatenBandungService::DEFAULT_LNG);
 
         return view('guest.laporan.form', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
     }
@@ -58,6 +52,12 @@ class GuestLaporanController extends Controller
             'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
             'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
         ]);
+
+        if (!KabupatenBandungService::isInside((float)$validated['latitude'], (float)$validated['longitude'])) {
+            return back()->withErrors([
+                'latitude' => 'Titik lokasi berada di luar wilayah Kabupaten Bandung. Kabita hanya melayani pelaporan khusus untuk wilayah Kabupaten Bandung.',
+            ])->withInput();
+        }
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
         $judul = $request->filled('judul')

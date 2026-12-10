@@ -5,19 +5,13 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Lokasi;
+use App\Services\KabupatenBandungService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class LokasiController extends Controller
 {
-    const KECAMATAN = [
-        'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 
-        'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
-        'Bojongloa Kidul','Bojongsoang', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
-        'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
-        'Kiaracondong', 'Lengkong', 'Mandalajati', 'Margacinta', 'Panyileukan',
-        'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung',
-    ];
+    const KECAMATAN = KabupatenBandungService::KECAMATAN;
 
     public function index()
     {
