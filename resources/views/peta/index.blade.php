@@ -5,59 +5,74 @@
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-    #map { height: calc(100vh - 80px - 68px); min-height: 520px; }
+    #map { height: calc(100vh - 80px - 76px); min-height: 520px; }
     .leaflet-popup-content-wrapper { border-radius: 16px; box-shadow: 0 12px 32px rgba(15,23,42,0.14); border: 1px solid #e2e8f0; }
     .leaflet-popup-content { margin: 0; padding: 0; }
     .custom-marker { width: 36px; height: 36px; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 12px rgba(0,0,0,0.25); display: flex; align-items: center; justify-content: center; font-size: 16px; }
-    .popup-inner { padding: 14px 16px 16px; font-family: 'DM Sans', sans-serif; min-width: 245px; max-width: 295px; }
-    .popup-click { padding: 16px; font-family: 'DM Sans', sans-serif; min-width: 225px; }
+    .popup-inner { padding: 14px 16px 16px; font-family: 'DM Sans', sans-serif; min-width: 250px; max-width: 300px; }
+    .popup-click { padding: 16px; font-family: 'DM Sans', sans-serif; min-width: 230px; }
 </style>
 @endpush
 
 @section('content')
-<div class="pt-0">
-    {{-- Filter bar (FR-17, FR-18, FR-19 / SCRUM-36) --}}
-    <div class="bg-white border-b border-slate-200 px-4 py-3 sticky top-20 z-40">
+<div class="pt-0 bg-[#F8FAFC]">
+    {{-- Filter bar (FR-17, FR-18, FR-19 / SCRUM-50) --}}
+    <div class="bg-white border-b border-slate-200/80 px-4 py-3 sticky top-20 z-40">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filter Peta:</span>
 
-            <input type="text" id="filter-q" placeholder="Cari judul / wilayah..."
-                   class="text-xs border border-slate-200 rounded-full px-3.5 py-2 bg-[#F5F8FC] focus:bg-white focus:outline-none focus:border-[#0052CC] w-44 sm:w-52">
+            <input type="text" id="filter-q" placeholder="Cari judul / wilayah / tiket..."
+                   class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] w-44 sm:w-52 text-slate-800 placeholder-slate-400 transition-all">
 
-            <select id="filter-wilayah" class="text-xs border border-slate-200 rounded-full px-3.5 py-2 bg-white focus:outline-none focus:border-[#0052CC]">
+            <select id="filter-wilayah" class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-slate-700 transition-all">
                 <option value="">Semua Wilayah</option>
                 @foreach($wilayahs as $w)
                     <option value="{{ $w->nama }}">{{ $w->nama }}</option>
                 @endforeach
             </select>
 
-            <select id="filter-kategori" class="text-xs border border-slate-200 rounded-full px-3.5 py-2 bg-white focus:outline-none focus:border-[#0052CC]">
+            <select id="filter-kategori" class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-slate-700 transition-all">
                 <option value="">Semua Kategori</option>
                 @foreach($kategoris as $k)
                     <option value="{{ $k->id }}">{{ $k->ikon }} {{ $k->nama_kategori }}</option>
                 @endforeach
             </select>
 
-            <select id="filter-status" class="text-xs border border-slate-200 rounded-full px-3.5 py-2 bg-white focus:outline-none focus:border-[#0052CC]">
+            <select id="filter-status" class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-slate-700 transition-all">
                 <option value="">Semua Status</option>
                 <option value="diverifikasi">Terverifikasi</option>
-                <option value="diproses">Sedang Ditindaklanjuti</option>
-                <option value="selesai">Selesai Ditangani</option>
+                <option value="diproses">Sedang Diproses</option>
+                <option value="selesai">Selesai</option>
             </select>
 
-            <select id="filter-keparahan" class="text-xs border border-slate-200 rounded-full px-3.5 py-2 bg-white focus:outline-none focus:border-[#0052CC]">
+            <select id="filter-keparahan" class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-slate-700 transition-all">
                 <option value="">Semua Keparahan</option>
                 <option value="rendah">Rendah</option>
                 <option value="sedang">Sedang</option>
                 <option value="tinggi">Tinggi</option>
             </select>
 
-            <button id="btn-filter" class="text-xs px-4 py-2 rounded-full bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors">
+            <button id="btn-filter" type="button" class="text-xs px-4 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors">
                 Terapkan
             </button>
 
-            <span id="count-info" class="text-xs text-slate-500 ml-auto font-semibold"></span>
-            <span class="text-xs text-slate-400 hidden lg:inline">Klik area peta untuk melapor di titik tersebut</span>
+            <button id="btn-reset" type="button" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition-colors">
+                Reset
+            </button>
+
+            <div class="ml-auto flex items-center gap-3">
+                <span id="count-info" class="text-xs text-slate-600 font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
+                    {{ $ringkasan['total'] ?? 0 }} titik laporan
+                </span>
+
+                <a href="{{ route('guest.laporan.create') }}"
+                   class="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                    </svg>
+                    <span>Lapor Cepat</span>
+                </a>
+            </div>
         </div>
     </div>
 
@@ -96,18 +111,15 @@ KabBandung.loadGeoJson().then(function(geojson) {
 @auth
 const _isLoggedIn = true;
 const _isWarga    = {{ auth()->user()->role === 'warga' ? 'true' : 'false' }};
-const _createUrl  = '{{ route("warga.laporan.create") }}';
-const _loginUrl   = '{{ route("login") }}';
-const _registerUrl= '{{ route("register") }}';
+const _createUrl  = '{{ auth()->user()->role === "warga" ? route("warga.laporan.create") : route("guest.laporan.create") }}';
 @else
-const _isLoggedIn  = false;
-const _isWarga     = false;
-const _createUrl   = '';
-const _loginUrl    = '{{ route("login") }}';
-const _registerUrl = '{{ route("register") }}';
+const _isLoggedIn = false;
+const _isWarga    = false;
+const _createUrl  = '{{ route("guest.laporan.create") }}';
 @endauth
 
-const _petaDataUrl = '{{ route("peta.data") }}';
+const _guestCreateUrl = '{{ route("guest.laporan.create") }}';
+const _petaDataUrl    = '{{ route("peta.data") }}';
 
 function makeIcon(warna, ikon) {
     return L.divIcon({
@@ -120,18 +132,26 @@ function makeIcon(warna, ikon) {
 }
 
 function keparahanBadge(level) {
-    if (level === 'rendah') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#dcfce7;color:#15803d;font-weight:600">Rendah</span>';
-    if (level === 'sedang') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#fef9c3;color:#854d0e;font-weight:600">Sedang</span>';
-    if (level === 'tinggi') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#fee2e2;color:#b91c1c;font-weight:600">Tinggi</span>';
+    if (level === 'rendah') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#ecfdf5;color:#059669;border:1px solid #a7f3d0;font-weight:600">Rendah</span>';
+    if (level === 'sedang') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#fffbeb;color:#d97706;border:1px solid #fde68a;font-weight:600">Sedang</span>';
+    if (level === 'tinggi') return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;background:#fff1f2;color:#e11d48;border:1px solid #fecdd3;font-weight:600">Tinggi</span>';
     return '';
 }
 
-function statusBadge(status, label) {
-    var s = 'background:#f1f5f9;color:#334155';
-    if (status === 'diverifikasi') s = 'background:#ebf3ff;color:#0052cc';
-    if (status === 'diproses')     s = 'background:#fef3c7;color:#b45309';
-    if (status === 'selesai')      s = 'background:#d1fae5;color:#065f46';
-    return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;' + s + '">' + label + '</span>';
+function statusBadge(status) {
+    var s = 'background:#f8fafc;color:#475569;border:1px solid #e2e8f0';
+    var text = 'Terverifikasi';
+    if (status === 'diverifikasi') {
+        s = 'background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe';
+        text = 'Terverifikasi';
+    } else if (status === 'diproses') {
+        s = 'background:#eff6ff;color:#2563eb;border:1px solid #bfdbfe';
+        text = 'Sedang Diproses';
+    } else if (status === 'selesai') {
+        s = 'background:#ecfdf5;color:#059669;border:1px solid #a7f3d0';
+        text = 'Selesai';
+    }
+    return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;' + s + '">' + text + '</span>';
 }
 
 function loadMarkers() {
@@ -164,19 +184,23 @@ function loadMarkers() {
                     : '';
 
                 var tindakHtml = l.tindak_lanjut
-                    ? '<div style="background:#f5f8fc;border:1px solid #dbeafe;border-radius:10px;padding:8px 10px;margin:8px 0"><p style="font-size:10px;font-weight:700;color:#0052cc;margin:0 0 3px 0;text-transform:uppercase">Tindak Lanjut Dinas</p><p style="font-size:11px;color:#334155;margin:0;line-height:1.5">' + l.tindak_lanjut + '</p></div>'
+                    ? '<div style="background:#f8fafc;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin:8px 0"><p style="font-size:10px;font-weight:700;color:#0052cc;margin:0 0 3px 0;text-transform:uppercase">Tindak Lanjut Dinas</p><p style="font-size:11px;color:#334155;margin:0;line-height:1.5">' + l.tindak_lanjut + '</p></div>'
                     : '';
 
                 var komentarHtml = l.komentar_count > 0
                     ? '<span style="font-size:11px;color:#64748b">' + l.komentar_count + ' komentar</span>'
                     : '<span style="font-size:11px;color:#94a3b8">0 komentar</span>';
 
-                var buatLaporanBtn = _isWarga
-                    ? '<a href="' + _createUrl + '?lat=' + l.latitude + '&lng=' + l.longitude + '" style="display:flex;align-items:center;justify-content:center;gap:5px;background:#ebf3ff;color:#0052cc;padding:7px 14px;border-radius:999px;font-size:11px;font-weight:600;text-decoration:none;margin-top:6px">+ Buat Laporan di Titik Ini</a>'
-                    : '';
+                var reportTargetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
+                var buatLaporanBtn =
+                    '<a href="' + reportTargetUrl + '?lat=' + l.latitude + '&lng=' + l.longitude + '" style="display:flex;align-items:center;justify-content:center;gap:5px;background:#fbbf24;color:#0f172a;padding:7px 14px;border-radius:10px;font-size:11px;font-weight:600;text-decoration:none;margin-top:6px">+ Lapor Cepat di Titik Ini</a>';
 
                 var dinasHtml = l.dinas
                     ? '<div style="font-size:10px;color:#0052cc;background:#ebf3ff;padding:2px 8px;border-radius:999px;margin-top:4px;font-weight:600;display:inline-block">' + l.dinas + '</div>'
+                    : '';
+
+                var tiketHtml = l.kode_tiket
+                    ? '<span style="font-size:10px;font-family:monospace;color:#64748b;background:#f1f5f9;padding:1px 6px;border-radius:4px;margin-left:4px">' + l.kode_tiket + '</span>'
                     : '';
 
                 var popup =
@@ -188,11 +212,11 @@ function loadMarkers() {
                                 '<span style="font-size:16px">' + l.ikon + '</span>' +
                                 '<strong style="font-size:12px;color:#0f172a">' + l.kategori + '</strong>' +
                             '</div>' +
-                            '<p style="font-size:11px;color:#64748b;margin:0">Kec. ' + l.wilayah + '</p>' +
+                            '<p style="font-size:11px;color:#64748b;margin:0">Kec. ' + l.wilayah + tiketHtml + '</p>' +
                             dinasHtml +
                         '</div>' +
                         '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">' +
-                            statusBadge(l.status, l.status_label) +
+                            statusBadge(l.status) +
                             keparahanBadge(l.tingkat_keparahan) +
                         '</div>' +
                     '</div>' +
@@ -203,14 +227,14 @@ function loadMarkers() {
                         '<span style="font-size:11px;color:#94a3b8">' + l.pelapor + ' &middot; ' + l.tanggal + '</span>' +
                         komentarHtml +
                     '</div>' +
-                    '<a href="' + l.url + '" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#0052cc;color:white;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none;margin-top:10px">' +
+                    '<a href="' + l.url + '" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#0052cc;color:white;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none;margin-top:10px">' +
                         'Lihat Detail Laporan &#8594;' +
                     '</a>' +
                     buatLaporanBtn +
                     '</div>';
 
                 var marker = L.marker([l.latitude, l.longitude], { icon: icon });
-                marker.bindPopup(popup, { maxWidth: 305 });
+                marker.bindPopup(popup, { maxWidth: 310 });
 
                 marker.on('click', function(ev) {
                     L.DomEvent.stopPropagation(ev);
@@ -225,7 +249,7 @@ map.on('click', function(e) {
     var rawLat = e.latlng.lat;
     var rawLng = e.latlng.lng;
 
-    // Batasi pelaporan khusus Kabupaten Bandung saja
+    // Batasi pelaporan khusus Kabupaten Bandung saja.
     if (_bandungCoords && !KabBandung.isInside(rawLat, rawLng, _bandungCoords)) {
         KabBandung.showOutsideAlert(map, e.latlng);
         return;
@@ -233,23 +257,7 @@ map.on('click', function(e) {
 
     var lat = rawLat.toFixed(6);
     var lng = rawLng.toFixed(6);
-    var actionHtml;
-
-    if (_isLoggedIn && _isWarga) {
-        actionHtml =
-            '<a href="' + _createUrl + '?lat=' + lat + '&lng=' + lng + '" ' +
-            'style="display:flex;align-items:center;justify-content:center;gap:6px;background:#0052cc;color:white;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none">' +
-            '+ Buat Laporan di Titik Ini</a>';
-    } else if (_isLoggedIn) {
-        return;
-    } else {
-        actionHtml =
-            '<p style="font-size:11px;color:#64748b;margin:0 0 10px 0;text-align:center">Masuk sebagai warga untuk mengirim laporan di lokasi ini.</p>' +
-            '<div style="display:flex;gap:8px">' +
-                '<a href="' + _loginUrl + '" style="flex:1;display:flex;align-items:center;justify-content:center;background:#0052cc;color:white;padding:8px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none">Masuk</a>' +
-                '<a href="' + _registerUrl + '" style="flex:1;display:flex;align-items:center;justify-content:center;background:#ebf3ff;color:#0052cc;padding:8px;border-radius:999px;font-size:12px;font-weight:600;text-decoration:none">Daftar</a>' +
-            '</div>';
-    }
+    var targetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
 
     var popupContent =
         '<div class="popup-click">' +
@@ -257,8 +265,10 @@ map.on('click', function(e) {
                 '<strong style="font-size:13px;color:#0f172a;display:block">Laporkan Masalah di Titik Ini</strong>' +
                 '<span style="font-size:10px;color:#94a3b8">' + lat + ', ' + lng + '</span>' +
             '</div>' +
-            '<p style="font-size:11px;color:#64748b;margin:0 0 12px 0;line-height:1.5">Temukan masalah fasilitas umum di lokasi ini? Laporkan melalui Kabita.</p>' +
-            actionHtml +
+            '<p style="font-size:11px;color:#64748b;margin:0 0 12px 0;line-height:1.5">Temukan masalah fasilitas umum di lokasi ini? Kirim laporan cepat melalui Kabita.</p>' +
+            '<a href="' + targetUrl + '?lat=' + lat + '&lng=' + lng + '" ' +
+               'style="display:flex;align-items:center;justify-content:center;gap:6px;background:#fbbf24;color:#0f172a;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none">' +
+               '+ Lapor Cepat di Titik Ini</a>' +
         '</div>';
 
     L.popup({ maxWidth: 280 })
@@ -268,6 +278,14 @@ map.on('click', function(e) {
 });
 
 document.getElementById('btn-filter').addEventListener('click', loadMarkers);
+document.getElementById('btn-reset').addEventListener('click', function() {
+    document.getElementById('filter-q').value = '';
+    document.getElementById('filter-wilayah').value = '';
+    document.getElementById('filter-kategori').value = '';
+    document.getElementById('filter-status').value = '';
+    document.getElementById('filter-keparahan').value = '';
+    loadMarkers();
+});
 document.getElementById('filter-q').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') loadMarkers();
 });

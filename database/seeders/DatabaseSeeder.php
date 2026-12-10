@@ -360,3 +360,4 @@ class DatabaseSeeder extends Seeder
         );
     }
 }
+// KABITA

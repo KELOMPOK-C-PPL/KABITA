@@ -99,10 +99,9 @@ class VerifikasiController extends Controller
             'tindak_lanjut.required_if' => 'Alasan penolakan wajib diisi jika status laporan ditolak.',
         ]);
 
-        $updates = [
-            'status' => $validated['status'],
-            'tindak_lanjut' => $validated['tindak_lanjut'] ?? null,
-        ];
+        $status = $validated['status'];
+        $tindakLanjut = $validated['tindak_lanjut'] ?? null;
+        $tanggalSelesai = null;
 
         if ($status === 'selesai') {
             $tanggalSelesai = ($laporan->isSelesai() ? $laporan->tanggal_selesai : null) ?? now();

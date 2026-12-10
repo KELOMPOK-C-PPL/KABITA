@@ -429,3 +429,4 @@ $validated = $request->validate([
 - [ ] Test Warga terdaftar dapat filter status di `/warga/laporan`, edit/hapus hanya saat `pending`, dan gagal edit/hapus jika sudah `diverifikasi`.
 - [ ] Test Admin/Dinas dapat memverifikasi, menolak (wajib alasan), memproses, dan menyelesaikan laporan Guest maupun Warga dengan upload foto penyelesaian tanpa error notifikasi `user_id` null, serta audit trail `laporan_status_logs` tercatat rapi.
 - [ ] Jalankan seluruh test suite existing (`php artisan test`) untuk memastikan tidak ada regresi.
+

@@ -7,146 +7,167 @@
 @endpush
 
 @section('content')
-<div class="max-w-4xl mx-auto px-4 py-10">
-    <a href="{{ route('peta.index') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-[#6C3DE6] mb-6 transition-colors">
-        ← Kembali ke Peta
-    </a>
+<div class="bg-[#F8FAFC] min-h-screen py-8 sm:py-10">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+        <a href="{{ route('peta.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-[#0052CC] mb-6 transition-colors">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+            </svg>
+            <span>Kembali ke Peta Persebaran</span>
+        </a>
 
-    <div class="bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100">
-        @if($laporan->foto)
-            <div class="bg-gray-900 border-b border-gray-100 flex items-center justify-center max-h-[460px] overflow-hidden">
-                <img src="{{ asset('storage/' . $laporan->foto) }}" alt="Foto laporan" class="w-full max-h-[460px] object-contain"
-                     onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'p-8 text-center text-gray-400 text-sm\'>Foto laporan tidak dapat dimuat atau berkas tidak ditemukan di server.</div>';">
-            </div>
-        @endif
+        <div class="bg-white rounded-3xl shadow-sm overflow-hidden border border-slate-100">
+            @if($laporan->foto)
+                <div class="bg-slate-900 border-b border-slate-100 flex items-center justify-center max-h-[460px] overflow-hidden">
+                    <img src="{{ asset('storage/' . $laporan->foto) }}" alt="Foto laporan" class="w-full max-h-[460px] object-contain"
+                         onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'p-8 text-center text-slate-400 text-sm\'>Foto laporan tidak dapat dimuat atau berkas tidak ditemukan di server.</div>';">
+                </div>
+            @endif
 
-        <div class="p-8">
-            <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
-                <div>
-                    <div class="flex flex-wrap items-center gap-2 mb-2">
-                        <span class="text-xs px-2.5 py-0.5 rounded-full bg-gray-100 text-gray-700 font-semibold">{{ $laporan->kategori?->ikon }} {{ $laporan->kategori?->nama_kategori ?? 'Umum' }}</span>
-                        @if($laporan->kategori?->dinas_terkait)
-                            <span class="text-xs px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-100">
-                                🏛️ {{ $laporan->kategori->dinas_terkait }}
+            <div class="p-6 sm:p-8">
+                <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-2.5">
+                            @if($laporan->kode_tiket)
+                                <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
+                                    {{ $laporan->kode_tiket }}
+                                </span>
+                            @endif
+                            <span class="text-xs px-3 py-1 rounded-full bg-slate-100 text-slate-700 font-semibold">
+                                {{ $laporan->kategori?->ikon }} {{ $laporan->kategori?->nama_kategori ?? 'Umum' }}
                             </span>
+                            @if($laporan->kategori?->dinas_terkait)
+                                <span class="text-xs px-3 py-1 rounded-full bg-[#EBF3FF] text-[#0052CC] font-semibold border border-blue-200">
+                                    {{ $laporan->kategori->dinas_terkait }}
+                                </span>
+                            @endif
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
+                            {{ $laporan->judul ?? $laporan->kategori?->nama_kategori ?? 'Laporan #' . $laporan->id }}
+                        </h1>
+                        <p class="text-slate-500 text-sm mt-1.5">
+                            Wilayah: <strong class="text-slate-700">{{ $laporan->wilayah }}</strong>
+                            @if($laporan->alamat_detail)
+                                <span>({{ $laporan->alamat_detail }})</span>
+                            @endif
+                            &middot; Dilaporkan pada {{ $laporan->created_at?->format('d M Y, H:i') }} WIB
+                        </p>
+                    </div>
+                    <div class="flex flex-col items-end gap-2">
+                        <x-status-badge :status="$laporan->status" />
+                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold border
+                            {{ $laporan->tingkat_keparahan === 'tinggi' ? 'bg-rose-50 text-rose-600 border-rose-200' : ($laporan->tingkat_keparahan === 'sedang' ? 'bg-amber-50 text-amber-600 border-amber-200' : 'bg-emerald-50 text-emerald-600 border-emerald-200') }}">
+                            Keparahan: {{ ucfirst($laporan->tingkat_keparahan ?? 'sedang') }}
+                        </span>
+                    </div>
+                </div>
+
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-6">{{ $laporan->deskripsi }}</p>
+
+                @if($laporan->tindak_lanjut)
+                    <div class="bg-[#EBF3FF]/70 border border-blue-200 rounded-2xl p-5 mb-8">
+                        <div class="flex items-center gap-2 text-[#0052CC] font-bold text-sm mb-1.5">
+                            <svg class="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Catatan &amp; Tindak Lanjut Penanganan Dinas</span>
+                        </div>
+                        <p class="text-slate-800 text-sm leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
+                        @if($laporan->isSelesai() && $laporan->tanggal_selesai)
+                            <div class="mt-2.5 text-xs text-emerald-700 font-semibold flex items-center gap-1.5">
+                                <span>Selesai ditangani pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB</span>
+                            </div>
                         @endif
                     </div>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-gray-900">{{ $laporan->judul ?? $laporan->kategori?->nama_kategori ?? 'Laporan #' . $laporan->id }}</h1>
-                    <p class="text-gray-500 text-sm mt-1">📍 Wilayah: <strong class="text-gray-700">{{ $laporan->wilayah }}</strong> · Dilaporkan pada {{ $laporan->created_at->format('d M Y, H:i') }} WIB</p>
-                </div>
-                <div class="flex flex-col items-end gap-1.5">
-                    <span class="px-3 py-1 rounded-full text-xs font-bold
-                        {{ $laporan->status == 'pending' ? 'bg-amber-100 text-amber-800' : '' }}
-                        {{ $laporan->status == 'diverifikasi' ? 'bg-blue-100 text-blue-800' : '' }}
-                        {{ $laporan->status == 'diproses' ? 'bg-purple-100 text-purple-800' : '' }}
-                        {{ $laporan->status == 'selesai' ? 'bg-emerald-100 text-emerald-800' : '' }}
-                        {{ $laporan->status == 'ditolak' ? 'bg-rose-100 text-rose-800' : '' }}">
-                        Status: {{ $laporan->status_label }}
-                    </span>
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold
-                        {{ $laporan->tingkat_keparahan === 'tinggi' ? 'bg-red-100 text-red-700' : ($laporan->tingkat_keparahan === 'sedang' ? 'bg-yellow-100 text-yellow-700' : 'bg-green-100 text-green-700') }}">
-                        Tingkat: {{ ucfirst($laporan->tingkat_keparahan) }}
-                    </span>
-                </div>
-            </div>
+                @endif
 
-            <p class="text-gray-700 leading-relaxed mb-6">{{ $laporan->deskripsi }}</p>
+                {{-- Mini Map --}}
+                <div id="mini-map" class="w-full h-56 sm:h-64 rounded-2xl overflow-hidden mb-8 border border-slate-200"></div>
 
-            @if($laporan->tindak_lanjut)
-                <div class="bg-indigo-50/80 border border-indigo-200 rounded-2xl p-5 mb-8">
-                    <div class="flex items-center gap-2 text-indigo-900 font-bold text-sm mb-1.5">
-                        <span>📢</span> Catatan & Tindak Lanjut Penanganan:
+                {{-- Reporter Info --}}
+                <div class="bg-slate-50 border border-slate-100 rounded-2xl p-4 sm:p-5 mb-8 flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <p class="text-xs text-slate-500">Dilaporkan oleh</p>
+                        <div class="flex items-center gap-2 mt-0.5">
+                            <p class="font-bold text-slate-900 text-sm">{{ $laporan->nama_pelapor_display }}</p>
+                            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full {{ $laporan->isGuestReport() ? 'bg-slate-200 text-slate-700' : 'bg-[#EBF3FF] text-[#0052CC]' }}">
+                                {{ $laporan->isGuestReport() ? 'Tamu' : 'Warga Terdaftar' }}
+                            </span>
+                        </div>
                     </div>
-                    <p class="text-indigo-950 text-sm leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
-                    @if($laporan->isSelesai() && $laporan->tanggal_selesai)
-                        <div class="mt-2 text-xs text-emerald-700 font-semibold flex items-center gap-1">
-                            <span>✓</span> Selesai ditangani pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
+                    @if($laporan->verifikasi)
+                        <div class="text-right">
+                            <p class="text-xs text-emerald-700 font-semibold">Diverifikasi oleh Petugas</p>
+                            <p class="text-xs text-slate-400">{{ $laporan->verifikasi->tanggal_verifikasi?->format('d M Y') }}</p>
                         </div>
                     @endif
                 </div>
-            @endif
 
-            {{-- Mini Map --}}
-            <div id="mini-map" class="w-full h-56 rounded-2xl overflow-hidden mb-8 border border-gray-200"></div>
+                {{-- Comments --}}
+                <h2 class="text-lg font-bold text-slate-900 mb-4">Komentar Warga ({{ $laporan->komentars->count() }})</h2>
 
-            {{-- Reporter Info --}}
-            <div class="bg-gray-50 rounded-2xl p-4 mb-8 flex items-center justify-between">
-                <div>
-                    <p class="text-xs text-gray-500">Dilaporkan oleh Warga</p>
-                    <p class="font-bold text-gray-800 text-sm">{{ $laporan->user->name }}</p>
-                </div>
-                @if($laporan->verifikasi)
-                    <div class="text-right">
-                        <p class="text-xs text-emerald-700 font-semibold">✓ Diverifikasi oleh Petugas</p>
-                        <p class="text-xs text-gray-400">{{ $laporan->verifikasi->tanggal_verifikasi?->format('d M Y') }}</p>
+                {{-- Alert success/error --}}
+                @if(session('success'))
+                    <div class="mb-4 px-4 py-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-sm">
+                        {{ session('success') }}
                     </div>
                 @endif
-            </div>
+                @if($errors->any())
+                    <div class="mb-4 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
 
-            {{-- Comments --}}
-            <h2 class="text-lg font-bold text-gray-800 mb-4">Komentar ({{ $laporan->komentars->count() }})</h2>
-
-            {{-- Alert success/error --}}
-            @if(session('success'))
-                <div class="mb-4 px-4 py-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm flex items-center gap-2">
-                    <span>✓</span> {{ session('success') }}
-                </div>
-            @endif
-            @if($errors->any())
-                <div class="mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
-                    {{ $errors->first() }}
-                </div>
-            @endif
-
-            <div class="space-y-4 mb-6">
-                @forelse($laporan->komentars as $komentar)
-                    <div class="flex gap-3">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                            {{ strtoupper(substr($komentar->user->name, 0, 1)) }}
+                <div class="space-y-4 mb-6">
+                    @forelse($laporan->komentars as $komentar)
+                        <div class="flex gap-3">
+                            <div class="w-8 h-8 rounded-full bg-[#0052CC] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                                {{ strtoupper(substr($komentar->user?->name ?? 'W', 0, 1)) }}
+                            </div>
+                            <div class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3.5">
+                                <p class="text-sm font-semibold text-slate-900">{{ $komentar->user?->name ?? 'Warga' }}</p>
+                                <p class="text-sm text-slate-600 mt-1">{{ $komentar->isi }}</p>
+                                <p class="text-xs text-slate-400 mt-1">{{ $komentar->created_at?->diffForHumans() }}</p>
+                            </div>
                         </div>
-                        <div class="flex-1 bg-gray-50 rounded-xl p-3">
-                            <p class="text-sm font-semibold text-gray-800">{{ $komentar->user->name }}</p>
-                            <p class="text-sm text-gray-600 mt-1">{{ $komentar->isi }}</p>
-                            <p class="text-xs text-gray-400 mt-1">{{ $komentar->created_at->diffForHumans() }}</p>
+                    @empty
+                        <p class="text-sm text-slate-400">Belum ada komentar. Jadilah yang pertama memberikan informasi tambahan!</p>
+                    @endforelse
+                </div>
+
+                {{-- Form Komentar / Login Gate --}}
+                @auth
+                    <form method="POST" action="{{ route('peta.komentar.store', $laporan) }}" class="flex gap-3">
+                        @csrf
+                        <div class="w-9 h-9 rounded-full bg-[#0052CC] flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5">
+                            {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
+                        </div>
+                        <div class="flex-1 flex gap-2">
+                            <input type="text" name="isi" placeholder="Tulis komentar Anda..." required minlength="3"
+                                   class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-transparent text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] transition-all">
+                            <button type="submit"
+                                    class="px-5 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors whitespace-nowrap">
+                                Kirim
+                            </button>
+                        </div>
+                    </form>
+                @else
+                    <div class="rounded-2xl border border-blue-200 bg-[#EBF3FF]/60 p-5 text-center">
+                        <p class="text-sm font-semibold text-slate-800 mb-1">Ingin menambahkan informasi lapangan?</p>
+                        <p class="text-xs text-slate-600 mb-4">Masuk ke akun warga Kabita untuk memberikan komentar atau pembaruan kondisi di lokasi.</p>
+                        <div class="flex items-center justify-center gap-3">
+                            <a href="{{ route('register') }}"
+                               class="px-5 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
+                                Daftar Akun
+                            </a>
+                            <a href="{{ route('login') }}"
+                               class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
+                                Masuk
+                            </a>
                         </div>
                     </div>
-                @empty
-                    <p class="text-sm text-gray-400">Belum ada komentar. Jadilah yang pertama!</p>
-                @endforelse
+                @endauth
             </div>
-
-            {{-- Form Komentar / Login Gate --}}
-            @auth
-                <form method="POST" action="{{ route('peta.komentar.store', $laporan) }}" class="flex gap-3">
-                    @csrf
-                    <div class="w-9 h-9 rounded-full bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] flex items-center justify-center text-white text-xs font-bold flex-shrink-0 mt-0.5">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                    <div class="flex-1 flex gap-2">
-                        <input type="text" name="isi" placeholder="Tulis komentar Anda..." required minlength="3"
-                               class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6] bg-gray-50 transition">
-                        <button type="submit"
-                                class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all whitespace-nowrap">
-                            Kirim
-                        </button>
-                    </div>
-                </form>
-            @else
-                <div class="rounded-2xl border border-blue-200 bg-[#EEF5FF] p-5 text-center">
-                    <p class="text-sm font-semibold text-slate-800 mb-1">Ingin menambahkan informasi lapangan?</p>
-                    <p class="text-xs text-slate-600 mb-4">Masuk ke akun warga Kabita untuk memberikan komentar atau pembaruan kondisi di lokasi.</p>
-                    <div class="flex items-center justify-center gap-3">
-                        <a href="{{ route('register') }}"
-                           class="px-5 py-2 rounded-full bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
-                            Daftar Akun
-                        </a>
-                        <a href="{{ route('login') }}"
-                           class="px-5 py-2 rounded-full bg-white border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50 transition-colors">
-                            Masuk
-                        </a>
-                    </div>
-                </div>
-            @endauth
         </div>
     </div>
 </div>
