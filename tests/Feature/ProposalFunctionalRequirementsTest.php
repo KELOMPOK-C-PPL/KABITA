@@ -82,6 +82,17 @@ class ProposalFunctionalRequirementsTest extends TestCase
             ->assertSee($transport->nama_moda);
     }
 
+    public function test_detail_rute_menampilkan_nama_halte_bertanda_hubung_secara_utuh(): void
+    {
+        $transport = Transportasi::create(array_replace($this->dataTransportasi(), [
+            'titik_pemberhentian' => 'Cicaheum - Alun-Alun Bandung - Leuwipanjang',
+        ]));
+
+        $this->get(route('transportasi.show', $transport))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Cicaheum', 'Alun-Alun Bandung', 'Leuwipanjang']);
+    }
+
     public function test_admin_bisa_mengatur_visibilitas_transportasi_di_daftar_publik(): void
     {
         $data = $this->dataTransportasi();
