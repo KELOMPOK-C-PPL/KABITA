@@ -57,7 +57,7 @@
                     <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Cari Asal / Tujuan / Moda</label>
                     <div class="relative">
                         <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">🔍</span>
-                        <input type="text" name="q" value="{{ request('q') }}" placeholder="Contoh: Cicaheum, Leuwipanjang, Alun-alun..." 
+                        <input type="text" name="q" value="{{ $q }}" placeholder="Contoh: Cicaheum, Leuwipanjang, Alun-alun..."
                                class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                     </div>
                 </div>
