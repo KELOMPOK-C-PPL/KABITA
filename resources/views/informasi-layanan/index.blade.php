@@ -166,6 +166,10 @@
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-semibold transition-colors">
                         <span>Buat Laporan Cepat</span>
                     </a>
+                    <a href="{{ route('peta.index') }}"
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EBF3FF] hover:bg-blue-100 text-[#0052CC] text-sm font-semibold transition-colors">
+                        <span>Buka Peta Persebaran</span>
+                    </a>
                     <a href="{{ route('transportasi.index') }}"
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
                         <span>Akses Dasbor Transportasi Sekarang</span>
@@ -173,6 +177,34 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
                         </svg>
                     </a>
+                </div>
+            </div>
+
+            {{-- Bagian 4: Pertanyaan Umum (FAQ) Layanan Kabita --}}
+            <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-100">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="w-10 h-10 rounded-xl bg-[#EBF3FF] text-[#0052CC] flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M9.879 7.519c1.171-1.025 3.071-1.025 4.242 0 1.172 1.025 1.172 2.687 0 3.712-.203.179-.43.326-.67.442-.745.361-1.45.999-1.45 1.827v.75M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9 5.25h.008v.008H12v-.008z" />
+                        </svg>
+                    </div>
+                    <h2 class="text-lg sm:text-xl font-bold text-slate-900">4. Pertanyaan Umum (FAQ) Layanan KABITA</h2>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Apakah melapor masalah harus login terlebih dahulu?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Tidak wajib. Pengunjung dapat langsung mengirim laporan lewat menu <strong>Lapor Cepat</strong> tanpa akun dan memperoleh <strong>Kode Tiket</strong> unik untuk referensi laporan.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Bagaimana cara memantau laporan yang sudah diverifikasi?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Buka menu <a href="{{ route('peta.index') }}" class="text-[#0052CC] font-semibold hover:underline">Peta Laporan</a> lalu cari menggunakan judul laporan, kecamatan, atau kode tiket Anda untuk melihat status dan tindak lanjut dinas.
+                        </p>
+                    </div>
                 </div>
             </div>
         </div>
