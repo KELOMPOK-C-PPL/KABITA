@@ -26,6 +26,7 @@ class Laporan extends Model
         'tingkat_keparahan',
         'status',
         'tindak_lanjut',
+        'foto_penyelesaian',
         'tanggal_selesai',
         'status_penghapusan',
         'alasan_penghapusan',
@@ -63,6 +64,11 @@ class Laporan extends Model
     public function verifikasi()
     {
         return $this->hasOne(Verifikasi::class);
+    }
+
+    public function statusLogs()
+    {
+        return $this->hasMany(LaporanStatusLog::class)->latest('created_at')->latest('id');
     }
 
     public function isPending(): bool

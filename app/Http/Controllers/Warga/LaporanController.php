@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Warga;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Wilayah;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
@@ -89,7 +90,7 @@ class LaporanController extends Controller
             $fotoPath = $request->file('foto')->store('fotos', 'public');
         }
 
-        Laporan::create([
+        $laporan = Laporan::create([
             'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $kategori->id,
@@ -102,6 +103,14 @@ class LaporanController extends Controller
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan ?: 'sedang',
             'status' => 'pending',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
         ]);
 
         return redirect()->route('warga.laporan.index')
@@ -140,7 +149,7 @@ class LaporanController extends Controller
             $fotoPath = $request->file('foto')->store('fotos', 'public');
         }
 
-        Laporan::create([
+        $laporan = Laporan::create([
             'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $request->kategori_id,
@@ -155,6 +164,14 @@ class LaporanController extends Controller
             'status' => 'pending',
         ]);
 
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
+        ]);
+
         return redirect()->route('warga.laporan.index')
             ->with('success', 'Laporan berhasil dikirim dan kini masuk dalam antrean verifikasi.');
     }
@@ -162,7 +179,7 @@ class LaporanController extends Controller
     public function show(Laporan $laporan)
     {
         Gate::authorize('view', $laporan);
-        $laporan->load(['kategori', 'komentars.user', 'verifikasi.administrator']);
+        $laporan->load(['kategori', 'komentars.user', 'verifikasi.administrator', 'statusLogs.changedByUser']);
         return view('warga.laporan.show', compact('laporan'));
     }
 
@@ -220,6 +237,9 @@ class LaporanController extends Controller
 
         if ($laporan->foto) {
             Storage::disk('public')->delete($laporan->foto);
+        }
+        if ($laporan->foto_penyelesaian) {
+            Storage::disk('public')->delete($laporan->foto_penyelesaian);
         }
 
         $laporan->delete();

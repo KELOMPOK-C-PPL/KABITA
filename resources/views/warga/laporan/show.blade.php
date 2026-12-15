@@ -54,12 +54,23 @@
 
             <p class="text-slate-700 text-sm leading-relaxed mb-6">{{ $laporan->deskripsi }}</p>
 
-            @if($laporan->tindak_lanjut)
-                <div class="bg-[#EBF3FF] border border-blue-200 rounded-xl p-4 mb-4">
-                    <p class="text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1">Tindak Lanjut Petugas</p>
-                    <p class="text-sm text-slate-800 leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
-                    @if($laporan->tanggal_selesai)
-                        <p class="text-xs text-emerald-700 font-semibold mt-2">Ditandai selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB</p>
+            @if($laporan->tindak_lanjut || $laporan->foto_penyelesaian)
+                <div class="bg-[#EBF3FF] border border-blue-200 rounded-xl p-4 mb-4 space-y-3">
+                    <div>
+                        <p class="text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1">Tindak Lanjut Petugas</p>
+                        @if($laporan->tindak_lanjut)
+                            <p class="text-sm text-slate-800 leading-relaxed">{{ $laporan->tindak_lanjut }}</p>
+                        @endif
+                        @if($laporan->isSelesai() && $laporan->tanggal_selesai)
+                            <p class="text-xs text-emerald-700 font-semibold mt-2">Ditandai selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB</p>
+                        @endif
+                    </div>
+                    @if($laporan->foto_penyelesaian)
+                        <div class="pt-2 border-t border-blue-200/70">
+                            <p class="text-xs font-semibold text-[#0052CC] mb-2">Foto Bukti Penyelesaian</p>
+                            <img src="{{ asset('storage/' . $laporan->foto_penyelesaian) }}" alt="Foto Bukti Penyelesaian"
+                                 class="max-h-64 rounded-xl border border-blue-200 object-cover">
+                        </div>
                     @endif
                 </div>
             @endif
@@ -115,6 +126,9 @@
             </div>
         </div>
     @endif
+
+    {{-- Timeline Riwayat Perubahan Status (SCRUM-46) --}}
+    <x-timeline-status :logs="$laporan->statusLogs" />
 
     {{-- Comments --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
