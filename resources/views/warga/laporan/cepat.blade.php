@@ -173,32 +173,59 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-let curLat = parseFloat("{{ $initLat }}") || -6.9175;
-let curLng = parseFloat("{{ $initLng }}") || 107.6191;
+let curLat = parseFloat("{{ $initLat }}") || -7.0252;
+let curLng = parseFloat("{{ $initLng }}") || 107.5197;
+let _bandungCoords = null;
 
-const mapCepat = L.map('map-cepat').setView([curLat, curLng], 14);
+const mapCepat = L.map('map-cepat').setView([curLat, curLng], 12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap'
 }).addTo(mapCepat);
 
 let marker = L.marker([curLat, curLng], { draggable: true }).addTo(mapCepat);
 
+// Terapkan bayangan hitam 40% di luar Kabupaten Bandung
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        const maskObj = KabBandung.applyMask(mapCepat, geojson, {
+            opacity: 0.40,
+            borderColor: '#0052CC',
+            borderWeight: 2.5,
+            fitBounds: false
+        });
+        if (maskObj) {
+            _bandungCoords = maskObj.coordinates;
+        }
+    }
+});
+
 function updateCoords(lat, lng) {
+    if (_bandungCoords && !KabBandung.isInside(lat, lng, _bandungCoords)) {
+        KabBandung.showOutsideAlert(mapCepat, [lat, lng], 'Lokasi di luar Kabupaten Bandung! Silakan pilih lokasi di dalam Kabupaten Bandung.');
+        return false;
+    }
+    curLat = lat;
+    curLng = lng;
     document.getElementById('lat-input').value = lat.toFixed(6);
     document.getElementById('lng-input').value = lng.toFixed(6);
     document.getElementById('coords-label').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
+    return true;
 }
 updateCoords(curLat, curLng);
 
 marker.on('dragend', function (e) {
     const pos = marker.getLatLng();
-    updateCoords(pos.lat, pos.lng);
+    if (!updateCoords(pos.lat, pos.lng)) {
+        marker.setLatLng([curLat, curLng]);
+    }
 });
 
 mapCepat.on('click', function(e) {
-    marker.setLatLng(e.latlng);
-    updateCoords(e.latlng.lat, e.latlng.lng);
+    if (updateCoords(e.latlng.lat, e.latlng.lng)) {
+        marker.setLatLng(e.latlng);
+    }
 });
 
 function pilihKategori(id, nama, dinas) {
@@ -237,9 +264,10 @@ function deteksiLokasiSaya() {
             spinner.classList.add('hidden');
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
-            mapCepat.setView([lat, lng], 16);
-            marker.setLatLng([lat, lng]);
-            updateCoords(lat, lng);
+            if (updateCoords(lat, lng)) {
+                mapCepat.setView([lat, lng], 16);
+                marker.setLatLng([lat, lng]);
+            }
         },
         function(err) {
             spinner.classList.add('hidden');

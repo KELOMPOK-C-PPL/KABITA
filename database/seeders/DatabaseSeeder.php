@@ -65,14 +65,20 @@ class DatabaseSeeder extends Seeder
         // 2. Data Master Wilayah (FR-34)
         // ──────────────────────────────
         $wilayahList = [
-            ['nama' => 'Coblong', 'tipe' => 'Kecamatan', 'kode_pos' => '40132', 'deskripsi' => 'Wilayah pusat pendidikan, dekat kampus ITB dan Unpad Dipatiukur.'],
-            ['nama' => 'Dayeuhkolot', 'tipe' => 'Kecamatan', 'kode_pos' => '40257', 'deskripsi' => 'Wilayah perbatasan selatan, dekat Telkom University, rawan genangan air.'],
-            ['nama' => 'Sukajadi', 'tipe' => 'Kecamatan', 'kode_pos' => '40161', 'deskripsi' => 'Kawasan komersial dan pemukiman padat Bandung Utara.'],
-            ['nama' => 'Lengkong', 'tipe' => 'Kecamatan', 'kode_pos' => '40261', 'deskripsi' => 'Kawasan pusat kota dengan mobilitas transportasi tinggi.'],
-            ['nama' => 'Cidadap', 'tipe' => 'Kecamatan', 'kode_pos' => '40142', 'deskripsi' => 'Kawasan perbukitan dan jalur wisata Ciumbuleuit-Lembang.'],
-            ['nama' => 'Kiaracondong', 'tipe' => 'Kecamatan', 'kode_pos' => '40283', 'deskripsi' => 'Kawasan perlintasan kereta api dan pemukiman padat.'],
-            ['nama' => 'Antapani', 'tipe' => 'Kecamatan', 'kode_pos' => '40291', 'deskripsi' => 'Kawasan pemukiman terencana di wilayah Bandung Timur.'],
-            ['nama' => 'Sumur Bandung', 'tipe' => 'Kecamatan', 'kode_pos' => '40111', 'deskripsi' => 'Jantung kota Bandung (Alun-alun & Asia Afrika).'],
+            ['nama' => 'Soreang', 'tipe' => 'Kecamatan', 'kode_pos' => '40911', 'deskripsi' => 'Pusat pemerintahan dan ibukota Kabupaten Bandung, area perkantoran Pemkab Bandung.'],
+            ['nama' => 'Dayeuhkolot', 'tipe' => 'Kecamatan', 'kode_pos' => '40257', 'deskripsi' => 'Kawasan padat industri dan pendidikan tinggi, berbatasan langsung dengan Sungai Citarum.'],
+            ['nama' => 'Baleendah', 'tipe' => 'Kecamatan', 'kode_pos' => '40375', 'deskripsi' => 'Kawasan permukiman padat dan pusat layanan publik di selatan Citarum.'],
+            ['nama' => 'Bojongsoang', 'tipe' => 'Kecamatan', 'kode_pos' => '40287', 'deskripsi' => 'Kawasan penyangga pendidikan dan pemukiman berkembang pesat.'],
+            ['nama' => 'Banjaran', 'tipe' => 'Kecamatan', 'kode_pos' => '40377', 'deskripsi' => 'Kawasan perniagaan tradisional dan jalur arteri penghubung Bandung selatan.'],
+            ['nama' => 'Cileunyi', 'tipe' => 'Kecamatan', 'kode_pos' => '40622', 'deskripsi' => 'Gerbang timur Kabupaten Bandung, simpul pertemuan jalan tol dan jalur arteri.'],
+            ['nama' => 'Ciwidey', 'tipe' => 'Kecamatan', 'kode_pos' => '40973', 'deskripsi' => 'Kawasan pariwisata alam dataran tinggi dan agrowisata unggulan.'],
+            ['nama' => 'Margahayu', 'tipe' => 'Kecamatan', 'kode_pos' => '40225', 'deskripsi' => 'Kawasan pemukiman perkotaan padat dan sentra perdagangan Kopo.'],
+            ['nama' => 'Margaasih', 'tipe' => 'Kecamatan', 'kode_pos' => '40215', 'deskripsi' => 'Wilayah perbatasan barat laut dengan akses tol Soroja.'],
+            ['nama' => 'Cangkuang', 'tipe' => 'Kecamatan', 'kode_pos' => '40238', 'deskripsi' => 'Wilayah pemukiman dan pertanian penghubung Soreang-Banjaran.'],
+            ['nama' => 'Pangalengan', 'tipe' => 'Kecamatan', 'kode_pos' => '40378', 'deskripsi' => 'Kawasan perkebunan teh, peternakan sapi perah, dan wisata alam.'],
+            ['nama' => 'Majalaya', 'tipe' => 'Kecamatan', 'kode_pos' => '40382', 'deskripsi' => 'Kota tekstil legendaris di Kabupaten Bandung bagian timur.'],
+            ['nama' => 'Rancaekek', 'tipe' => 'Kecamatan', 'kode_pos' => '40394', 'deskripsi' => 'Kawasan industri manufaktur dan pemukiman berskala besar.'],
+            ['nama' => 'Ciparay', 'tipe' => 'Kecamatan', 'kode_pos' => '40381', 'deskripsi' => 'Pusat perekonomian agraris dan permukiman strategis Bandung tenggara.'],
         ];
 
         foreach ($wilayahList as $w) {
@@ -210,14 +216,14 @@ class DatabaseSeeder extends Seeder
         ]);
         $lokasi1->kategoris()->syncWithoutDetaching([$katMacet->id, $katBanjir->id]);
 
-        $lokasi2 = Lokasi::firstOrCreate(['nama' => 'Kos Graha Dago Asri'], [
-            'alamat' => 'Jl. Tubagus Ismail VII No. 14, Coblong',
-            'wilayah' => 'Coblong',
-            'latitude' => -6.885120,
-            'longitude' => 107.619840,
-            'deskripsi' => 'Kos strategis dekat kampus ITB dan Unpad Dipatiukur, kamar mandi dalam, WiFi fiber optic, bebas banjir.',
-            'harga_per_bulan' => '1750000',
-            'kontak' => '081223344556',
+        $lokasi2 = Lokasi::firstOrCreate(['nama' => 'Pusat Pemerintahan Pemkab Bandung'], [
+            'alamat' => 'Jl. Raya Soreang No. 17, Pamekaran, Soreang',
+            'wilayah' => 'Soreang',
+            'latitude' => -7.025200,
+            'longitude' => 107.519700,
+            'deskripsi' => 'Komplek perkantoran Pemkab Bandung dan pusat layanan publik warga Kabupaten Bandung.',
+            'harga_per_bulan' => null,
+            'kontak' => '(022) 5891135',
             'is_active' => true,
         ]);
         $lokasi2->kategoris()->syncWithoutDetaching([$katPermukiman->id]);
@@ -260,16 +266,16 @@ class DatabaseSeeder extends Seeder
 
         // Laporan 2: Sedang Diproses / Ditindaklanjuti
         $lap2 = Laporan::updateOrCreate(
-            ['latitude' => -6.918200, 'longitude' => 107.649200],
+            ['latitude' => -6.998400, 'longitude' => 107.625300],
             [
                 'user_id' => $warga1->id,
                 'kategori_id' => $katJalan->id,
-                'judul' => 'Aspal Amblas dan Berlubang Bahayakan Pengendara Motor',
-                'wilayah' => 'Kiaracondong',
-                'deskripsi' => 'Lubang aspal berdiameter 1 meter dengan kedalaman 15 cm sangat membahayakan pengendara motor saat malam hari minim penerangan.',
+                'judul' => 'Aspal Amblas dan Berlubang Bahayakan Pengendara Motor di Baleendah',
+                'wilayah' => 'Baleendah',
+                'deskripsi' => 'Lubang aspal berdiameter 1 meter dengan kedalaman 15 cm di Jalan Raya Banjaran-Baleendah sangat membahayakan pengendara motor saat malam hari.',
                 'tingkat_keparahan' => 'tinggi',
                 'status' => 'diproses',
-                'tindak_lanjut' => 'Tim Unit Reaksi Cepat PU Kota Bandung sedang melakukan penambalan aspal sementara dan pemasangan rambu peringatan keselamatan kerja.',
+                'tindak_lanjut' => 'Tim Unit Reaksi Cepat DPUTR Kabupaten Bandung sedang melakukan penambalan aspal sementara dan pemasangan rambu peringatan.',
                 'created_at' => now()->subDays(2),
             ]
         );
@@ -285,23 +291,23 @@ class DatabaseSeeder extends Seeder
             ['user_id' => $warga1->id, 'laporan_id' => $lap2->id],
             [
                 'judul' => 'Laporan Sedang Diproses',
-                'pesan' => 'Laporan perbaikan aspal di Kiaracondong sedang dalam proses penanganan oleh petugas lapangan.',
+                'pesan' => 'Laporan perbaikan aspal di Baleendah sedang dalam proses penanganan oleh petugas lapangan.',
                 'is_read' => false,
             ]
         );
 
         // Laporan 3: Terverifikasi (Diverifikasi)
         $lap3 = Laporan::updateOrCreate(
-            ['latitude' => -6.887900, 'longitude' => 107.614500],
+            ['latitude' => -7.027800, 'longitude' => 107.525600],
             [
                 'user_id' => $warga2->id,
                 'kategori_id' => $katMacet->id,
-                'judul' => 'Kemacetan Kronis Simpang Cikapayang Menuju Dago Bawah',
-                'wilayah' => 'Coblong',
-                'deskripsi' => 'Kemacetan kronis dari arah Cikapayang menuju Dago Bawah akibat penyempitan jalan dan angkot ngetem sembarangan.',
+                'judul' => 'Kemacetan Simpang Al-Fathu Menuju Komplek Pemkab Bandung',
+                'wilayah' => 'Soreang',
+                'deskripsi' => 'Kemacetan parah di jam sibuk pagi dan sore hari akibat antrean traffic light dan peningkatan volume kendaraan di bundaran Al-Fathu Soreang.',
                 'tingkat_keparahan' => 'sedang',
                 'status' => 'diverifikasi',
-                'tindak_lanjut' => 'Laporan telah diverifikasi oleh administrator dan diteruskan ke Dinas Perhubungan untuk ploting petugas pengatur arus lalu lintas.',
+                'tindak_lanjut' => 'Laporan telah diverifikasi oleh administrator dan diteruskan ke Dinas Perhubungan Kabupaten Bandung untuk pengaturan durasi lampu lalu lintas.',
                 'created_at' => now()->subDay(),
             ]
         );
@@ -316,13 +322,13 @@ class DatabaseSeeder extends Seeder
 
         // Laporan 4: Menunggu Verifikasi (Pending)
         Laporan::updateOrCreate(
-            ['latitude' => -6.915000, 'longitude' => 107.658000],
+            ['latitude' => -6.942100, 'longitude' => 107.746500],
             [
                 'user_id' => $warga2->id,
                 'kategori_id' => $katSampah->id,
-                'judul' => 'Penumpukan Sampah Liar Sepanjang Bahu Jalan Raya',
-                'wilayah' => 'Antapani',
-                'deskripsi' => 'Tumpukan sampah liar menumpuk di bahu jalan raya sepanjang 20 meter menimbulkan aroma tak sedap dan mengundang lalat.',
+                'judul' => 'Penumpukan Sampah Liar Sepanjang Bahu Jalan Cileunyi',
+                'wilayah' => 'Cileunyi',
+                'deskripsi' => 'Tumpukan sampah liar menumpuk di bahu jalan raya sepanjang 20 meter dekat perbatasan Cileunyi menimbulkan aroma tak sedap.',
                 'tingkat_keparahan' => 'sedang',
                 'status' => 'pending',
                 'created_at' => now()->subHours(3),
@@ -331,13 +337,13 @@ class DatabaseSeeder extends Seeder
 
         // Laporan 5: Ditolak
         $lapTolak = Laporan::updateOrCreate(
-            ['latitude' => -6.917500, 'longitude' => 107.619100],
+            ['latitude' => -7.098200, 'longitude' => 107.458900],
             [
                 'user_id' => $warga3->id,
                 'kategori_id' => $katBanjir->id,
-                'judul' => 'Kabar Hoax Banjir Bandang di Alun-Alun',
-                'wilayah' => 'Sumur Bandung',
-                'deskripsi' => 'Ada banjir bandang menenggelamkan gedung tinggi di alun-alun Bandung.',
+                'judul' => 'Kabar Hoax Longsor Menutup Total Jalur Wisata Ciwidey',
+                'wilayah' => 'Ciwidey',
+                'deskripsi' => 'Informasi hoax mengenai bukit runtuh menutup total akses jalan utama menuju kawah putih.',
                 'tingkat_keparahan' => 'tinggi',
                 'status' => 'ditolak',
                 'created_at' => now()->subDays(4),

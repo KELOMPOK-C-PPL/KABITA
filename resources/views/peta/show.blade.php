@@ -175,9 +175,22 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('mini-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 16);
+const map = L.map('mini-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 15);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(map);
+
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        KabBandung.applyMask(map, geojson, {
+            opacity: 0.40,
+            borderColor: '#0052CC',
+            borderWeight: 2,
+            fitBounds: false
+        });
+    }
+});
+
 L.circleMarker([{{ $laporan->latitude }}, {{ $laporan->longitude }}], {
     radius: 12, fillColor: '{{ $laporan->kategori?->warna ?? "#0052CC" }}', color: 'white', weight: 3, fillOpacity: 0.9
 }).addTo(map).bindPopup('{{ $laporan->kategori?->nama_kategori ?? "Lokasi Laporan" }}').openPopup();

@@ -161,21 +161,42 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('picker-map').setView([-6.9175, 107.6191], 13);
+const map = L.map('picker-map').setView([-7.0252, 107.5197], 12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OSM'}).addTo(map);
 let marker = null;
+let _bandungCoords = null;
+
+// Terapkan bayangan hitam 40% di luar Kabupaten Bandung
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        const maskObj = KabBandung.applyMask(map, geojson, {
+            opacity: 0.40,
+            borderColor: '#0052CC',
+            borderWeight: 2.5,
+            fitBounds: (initLat && initLng) ? false : true
+        });
+        if (maskObj) {
+            _bandungCoords = maskObj.coordinates;
+        }
+    }
+});
 
 const initLat = {{ old('latitude', $initLat ?? 0) ?: 0 }};
 const initLng = {{ old('longitude', $initLng ?? 0) ?: 0 }};
 if (initLat && initLng) {
     marker = L.marker([initLat, initLng]).addTo(map);
-    map.setView([initLat, initLng], 16);
+    map.setView([initLat, initLng], 15);
     document.getElementById('lat-display').value = initLat;
     document.getElementById('lng-display').value = initLng;
 }
 
 map.on('click', e => {
+    if (_bandungCoords && !KabBandung.isInside(e.latlng.lat, e.latlng.lng, _bandungCoords)) {
+        KabBandung.showOutsideAlert(map, e.latlng, 'Lokasi berada di luar wilayah Kabupaten Bandung! Pelaporan Kabita hanya berlaku untuk wilayah Kabupaten Bandung.');
+        return;
+    }
     if (marker) map.removeLayer(marker);
     marker = L.marker(e.latlng).addTo(map);
     document.getElementById('lat-display').value = e.latlng.lat.toFixed(6);
@@ -233,6 +254,8 @@ function validateForm() {
     }
     if (!lat || !lat.value || !lng || !lng.value) {
         errors.push({ element: document.getElementById('picker-map'), message: 'Titik lokasi kejadian pada peta belum ditentukan' });
+    } else if (_bandungCoords && !KabBandung.isInside(parseFloat(lat.value), parseFloat(lng.value), _bandungCoords)) {
+        errors.push({ element: document.getElementById('picker-map'), message: 'Titik lokasi kejadian berada di luar wilayah Kabupaten Bandung' });
     }
 
     return errors;

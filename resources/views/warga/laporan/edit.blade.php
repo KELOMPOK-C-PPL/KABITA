@@ -105,11 +105,33 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('picker-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 15);
+let _bandungCoords = null;
+const map = L.map('picker-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 14);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OSM'}).addTo(map);
 let marker = L.marker([{{ $laporan->latitude }}, {{ $laporan->longitude }}]).addTo(map);
+
+// Terapkan bayangan hitam 40% di luar Kabupaten Bandung
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        const maskObj = KabBandung.applyMask(map, geojson, {
+            opacity: 0.40,
+            borderColor: '#0052CC',
+            borderWeight: 2.5,
+            fitBounds: false
+        });
+        if (maskObj) {
+            _bandungCoords = maskObj.coordinates;
+        }
+    }
+});
+
 map.on('click', e => {
+    if (_bandungCoords && !KabBandung.isInside(e.latlng.lat, e.latlng.lng, _bandungCoords)) {
+        KabBandung.showOutsideAlert(map, e.latlng, 'Lokasi berada di luar wilayah Kabupaten Bandung!');
+        return;
+    }
     marker.setLatLng(e.latlng);
     document.getElementById('lat-display').value = e.latlng.lat.toFixed(6);
     document.getElementById('lng-display').value = e.latlng.lng.toFixed(6);

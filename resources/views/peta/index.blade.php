@@ -83,13 +83,30 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('map').setView([-6.9350, 107.6250], 12);
+const map = L.map('map').setView([-7.0252, 107.5197], 11);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; OpenStreetMap contributors'
 }).addTo(map);
 
 let markers = L.layerGroup().addTo(map);
+let _bandungCoords = null;
+
+// Terapkan bayangan hitam 40% untuk wilayah di luar Kabupaten Bandung
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        const maskObj = KabBandung.applyMask(map, geojson, {
+            opacity: 0.40, // 40% shade hitam selain Kabupaten Bandung
+            borderColor: '#0052CC',
+            borderWeight: 2.5,
+            fitBounds: true
+        });
+        if (maskObj) {
+            _bandungCoords = maskObj.coordinates;
+        }
+    }
+});
 
 @auth
 const _isLoggedIn = true;
@@ -229,8 +246,17 @@ function loadMarkers() {
 }
 
 map.on('click', function(e) {
-    var lat = e.latlng.lat.toFixed(6);
-    var lng = e.latlng.lng.toFixed(6);
+    var rawLat = e.latlng.lat;
+    var rawLng = e.latlng.lng;
+
+    // Batasi pelaporan khusus Kabupaten Bandung saja.
+    if (_bandungCoords && !KabBandung.isInside(rawLat, rawLng, _bandungCoords)) {
+        KabBandung.showOutsideAlert(map, e.latlng);
+        return;
+    }
+
+    var lat = rawLat.toFixed(6);
+    var lng = rawLng.toFixed(6);
     var targetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
 
     var popupContent =

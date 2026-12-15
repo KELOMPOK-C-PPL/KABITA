@@ -209,20 +209,42 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
 const initLat = {{ old('latitude', $initLat) }};
 const initLng = {{ old('longitude', $initLng) }};
+let _bandungCoords = null;
 
-const map = L.map('guest-map').setView([initLat, initLng], 13);
+const map = L.map('guest-map').setView([initLat, initLng], 12);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(map);
 
 let marker = L.marker([initLat, initLng]).addTo(map);
 
+// Terapkan bayangan hitam 40% di luar Kabupaten Bandung
+KabBandung.loadGeoJson().then(function(geojson) {
+    if (geojson) {
+        const maskObj = KabBandung.applyMask(map, geojson, {
+            opacity: 0.40,
+            borderColor: '#0052CC',
+            borderWeight: 2.5,
+            fitBounds: false
+        });
+        if (maskObj) {
+            _bandungCoords = maskObj.coordinates;
+        }
+    }
+});
+
 function setPoint(lat, lng) {
+    if (_bandungCoords && !KabBandung.isInside(lat, lng, _bandungCoords)) {
+        KabBandung.showOutsideAlert(map, [lat, lng], 'Titik ini di luar Kabupaten Bandung! Pelaporan Kabita khusus untuk wilayah Kabupaten Bandung.');
+        return false;
+    }
     if (marker) map.removeLayer(marker);
     marker = L.marker([lat, lng]).addTo(map);
     document.getElementById('lat-input').value = Number(lat).toFixed(6);
     document.getElementById('lng-input').value = Number(lng).toFixed(6);
+    return true;
 }
 
 map.on('click', function(e) {
@@ -238,9 +260,12 @@ function deteksiLokasi() {
     gpsText.textContent = 'Mendeteksi...';
     navigator.geolocation.getCurrentPosition(
         function(pos) {
-            setPoint(pos.coords.latitude, pos.coords.longitude);
-            map.setView([pos.coords.latitude, pos.coords.longitude], 16);
-            gpsText.textContent = 'Lokasi Ditemukan';
+            if (setPoint(pos.coords.latitude, pos.coords.longitude)) {
+                map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+                gpsText.textContent = 'Lokasi Ditemukan';
+            } else {
+                gpsText.textContent = 'Gunakan Lokasi Saya';
+            }
         },
         function() {
             gpsText.textContent = 'Gunakan Lokasi Saya';
