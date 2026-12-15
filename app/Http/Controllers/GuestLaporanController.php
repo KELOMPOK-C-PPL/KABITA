@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -71,7 +72,7 @@ class GuestLaporanController extends Controller
 
         $kodeTiket = Laporan::generateKodeTiket();
 
-        Laporan::create([
+        $laporan = Laporan::create([
             'kode_tiket'        => $kodeTiket,
             'user_id'           => Auth::id(),
             'nama_pelapor'      => $validated['nama_pelapor'] ?? null,
@@ -86,6 +87,14 @@ class GuestLaporanController extends Controller
             'foto'              => $fotoPath,
             'tingkat_keparahan' => $validated['tingkat_keparahan'] ?? 'sedang',
             'status'            => 'pending',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
         ]);
 
         return redirect()->route('guest.laporan.konfirmasi', $kodeTiket)
