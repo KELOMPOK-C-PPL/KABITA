@@ -100,7 +100,7 @@
                         <p class="text-sm text-slate-800 leading-relaxed">
                             {{ $laporan->tindak_lanjut ?? $laporan->verifikasi->alasan_penolakan }}
                         </p>
-                        @if($laporan->tanggal_selesai)
+                        @if($laporan->isSelesai() && $laporan->tanggal_selesai)
                             <div class="mt-2 text-xs text-emerald-700 font-semibold">
                                 Penanganan dinyatakan selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
                             </div>

@@ -5,3 +5,4 @@ return [
     'password' => 'Kata sandi yang dimasukkan tidak tepat.',
     'throttle' => 'Terlalu banyak percobaan masuk. Silakan coba lagi dalam :seconds detik.',
 ];
+// KABITA
