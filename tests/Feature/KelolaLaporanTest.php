@@ -4,9 +4,12 @@ namespace Tests\Feature;
 
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class KelolaLaporanTest extends TestCase
@@ -252,5 +255,121 @@ class KelolaLaporanTest extends TestCase
         ])->assertRedirect(route('admin.antrian'));
 
         $this->assertSame(1, Notifikasi::where('user_id', $this->warga->id)->count());
+    }
+
+    public function test_dinas_dapat_verifikasi_dan_tolak_laporan_instansinya_serta_dibatasi_lintas_instansi(): void
+    {
+        $kategoriLain = Kategori::create([
+            'nama_kategori' => 'Sampah Menumpuk',
+            'ikon'          => '🗑️',
+            'warna'         => '#10B981',
+            'slug'          => 'sampah-menumpuk',
+            'dinas_terkait' => 'Dinas Lingkungan Hidup',
+        ]);
+
+        $laporanPu = Laporan::create([
+            'kode_tiket'        => 'KBT-2026PU01',
+            'user_id'           => null,
+            'nama_pelapor'      => 'Tamu PU',
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Jembatan Retak',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Jembatan mengalami retak di bagian penyangga.',
+            'tingkat_keparahan' => 'tinggi',
+            'status'            => 'pending',
+        ]);
+
+        $laporanLuar = Laporan::create([
+            'kode_tiket'        => 'KBT-2026DLH1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $kategoriLain->id,
+            'judul'             => 'TPS Penuh',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Sampah menumpuk belum diangkut.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => 'pending',
+        ]);
+
+        $this->actingAs($this->dinas);
+
+        // Dinas PU bisa approve laporan instansinya
+        $this->post(route('admin.laporan.approve', $laporanPu))
+            ->assertRedirect(route('admin.antrian'));
+        $this->assertSame('diverifikasi', $laporanPu->fresh()->status);
+
+        // Dinas PU ditolak (403) saat mencoba memproses laporan Dinas Lingkungan Hidup
+        $this->post(route('admin.laporan.approve', $laporanLuar))->assertStatus(403);
+        $this->post(route('admin.laporan.reject', $laporanLuar), [
+            'tindak_lanjut' => 'Bukan wewenang kami.',
+        ])->assertStatus(403);
+    }
+
+    public function test_riwayat_perubahan_status_tercatat_otomatis_dan_tampil_di_detail_admin_dan_warga(): void
+    {
+        Storage::fake('public');
+
+        // 1. Warga membuat laporan -> tercatat log awal pending
+        $this->actingAs($this->warga)->post(route('warga.laporan.store'), [
+            'judul'             => 'Lampu Jalan Mati',
+            'kategori_id'       => $this->kategori->id,
+            'wilayah'           => 'Bojongsoang',
+            'latitude'          => -6.9742,
+            'longitude'         => 107.6381,
+            'deskripsi'         => 'Lampu penerangan jalan padam selama tiga hari berturut-turut.',
+            'tingkat_keparahan' => 'sedang',
+        ])->assertRedirect(route('warga.laporan.index'));
+
+        $laporan = Laporan::where('judul', 'Lampu Jalan Mati')->firstOrFail();
+        $this->assertDatabaseHas('laporan_status_logs', [
+            'laporan_id'  => $laporan->id,
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
+        ]);
+
+        // 2. Admin approve -> log diverifikasi
+        $this->actingAs($this->admin)->post(route('admin.laporan.approve', $laporan))
+            ->assertRedirect(route('admin.antrian'));
+
+        // 3. Dinas update status ke diproses -> log diproses
+        $this->actingAs($this->dinas)->put(route('admin.laporan.update-status', $laporan), [
+            'status'        => 'diproses',
+            'tindak_lanjut' => 'Tim teknisi sedang menuju lokasi perbaikan.',
+        ])->assertRedirect(route('admin.antrian'));
+
+        // 4. Dinas update status ke selesai dengan foto penyelesaian -> log selesai
+        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+        $this->actingAs($this->dinas)->put(route('admin.laporan.update-status', $laporan), [
+            'status'            => 'selesai',
+            'tindak_lanjut'     => 'Lampu jalan sudah diganti dan menyala normal.',
+            'foto_penyelesaian' => UploadedFile::fake()->createWithContent('bukti-selesai.png', $png1x1),
+        ])->assertRedirect(route('admin.antrian'));
+
+        $laporan->refresh();
+        $this->assertSame('selesai', $laporan->status);
+        $this->assertNotNull($laporan->foto_penyelesaian);
+        Storage::disk('public')->assertExists($laporan->foto_penyelesaian);
+
+        $logs = LaporanStatusLog::where('laporan_id', $laporan->id)->orderBy('id')->get();
+        $this->assertCount(4, $logs);
+        $this->assertSame(['pending', 'diverifikasi', 'diproses', 'selesai'], $logs->pluck('status_ke')->all());
+
+        // 5. Tampil di detail Admin/Dinas dan detail Warga
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.show', $laporan))
+            ->assertOk()
+            ->assertSee('Riwayat Perubahan Status')
+            ->assertSee('Tim teknisi sedang menuju lokasi perbaikan.')
+            ->assertSee('Lampu jalan sudah diganti dan menyala normal.');
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.laporan.show', $laporan))
+            ->assertOk()
+            ->assertSee('Riwayat Perubahan Status')
+            ->assertSee('Lampu jalan sudah diganti dan menyala normal.');
     }
 }

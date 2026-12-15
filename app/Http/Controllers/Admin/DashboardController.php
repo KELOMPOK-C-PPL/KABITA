@@ -156,7 +156,7 @@ class DashboardController extends Controller
     public function show(Laporan $laporan)
     {
         $user = Auth::user();
-        $laporan->load(['user', 'kategori', 'komentars.user', 'verifikasi']);
+        $laporan->load(['user', 'kategori', 'komentars.user', 'verifikasi', 'statusLogs.changedByUser']);
 
         if ($user && $user->isDinas() && $user->instansi && $laporan->kategori?->dinas_terkait !== $user->instansi) {
             abort(403, 'Anda tidak memiliki akses ke laporan di luar instansi Anda.');
