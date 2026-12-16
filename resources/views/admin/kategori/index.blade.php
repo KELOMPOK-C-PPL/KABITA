@@ -83,6 +83,12 @@
                 <span class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full font-medium">{{ $kategoris->count() }} kategori</span>
             </div>
 
+            <form method="GET" class="px-6 py-3 border-b border-gray-100 flex gap-2">
+    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama kategori..."
+           class="flex-1 px-4 py-2 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30">
+    <button type="submit" class="px-4 py-2 rounded-xl bg-gray-800 text-white text-sm font-medium">Cari</button>
+</form>
+
             @if($kategoris->isEmpty())
                 <div class="text-center py-12">
                     <span class="text-4xl block mb-2">🏷️</span>
