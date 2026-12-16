@@ -142,3 +142,4 @@ php artisan test
 - **`Transportasi`** → data master moda, trayek, halte, jadwal, tarif, dan `status_operasional`
 - **`Wilayah`** → data master kecamatan/wilayah pelaporan
 - **`Lokasi`** → titik referensi/landmark (`belongsToMany` **`Kategori`**)
+

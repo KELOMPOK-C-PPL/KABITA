@@ -73,6 +73,26 @@ class ProposalFunctionalRequirementsTest extends TestCase
         $detailResponse->assertSee('Halte 1');
     }
 
+    public function test_pencarian_transportasi_mengabaikan_kata_kunci_berbentuk_array(): void
+    {
+        $transport = Transportasi::create($this->dataTransportasi());
+
+        $this->get(route('transportasi.index', ['q' => ['Terminal A']]))
+            ->assertOk()
+            ->assertSee($transport->nama_moda);
+    }
+
+    public function test_detail_rute_menampilkan_nama_halte_bertanda_hubung_secara_utuh(): void
+    {
+        $transport = Transportasi::create(array_replace($this->dataTransportasi(), [
+            'titik_pemberhentian' => 'Cicaheum - Alun-Alun Bandung - Leuwipanjang',
+        ]));
+
+        $this->get(route('transportasi.show', $transport))
+            ->assertOk()
+            ->assertSeeTextInOrder(['Cicaheum', 'Alun-Alun Bandung', 'Leuwipanjang']);
+    }
+
     public function test_admin_bisa_mengatur_visibilitas_transportasi_di_daftar_publik(): void
     {
         $data = $this->dataTransportasi();
