@@ -1,5 +1,10 @@
 <?php
 
+$selectedAttributeInvalid = 'Nilai :attribute yang dipilih tidak valid.';
+$fileTypeInvalid = 'Isian :attribute harus berupa berkas berformat: :values.';
+$invalidFormat = 'Format isian :attribute tidak valid.';
+$missingWithValues = 'Isian :attribute tidak boleh diisi jika terdapat :values.';
+
 return [
 
     /*
@@ -48,11 +53,11 @@ return [
     'doesnt_start_with' => 'Isian :attribute tidak boleh diawali dengan: :values.',
     'email' => 'Isian :attribute harus berupa alamat email yang valid.',
     'ends_with' => 'Isian :attribute harus diakhiri dengan salah satu dari: :values.',
-    'enum' => 'Nilai :attribute yang dipilih tidak valid.',
+    'enum' => $selectedAttributeInvalid,
     'exists' => 'Nilai :attribute yang dipilih tidak valid atau tidak ditemukan.',
     'extensions' => 'Isian :attribute harus memiliki ekstensi salah satu dari: :values.',
     'file' => 'Isian :attribute harus berupa berkas.',
-    'filled' => 'Isian :attribute wajib diisi.',
+    'filled' => 'Isian :attribute harus memiliki nilai.',
     'gt' => [
         'array' => 'Isian :attribute harus memiliki lebih dari :value butir.',
         'file' => 'Isian :attribute harus lebih besar dari :value kilobita.',
@@ -66,7 +71,7 @@ return [
         'string' => 'Isian :attribute harus memiliki :value karakter atau lebih.',
     ],
     'image' => 'Isian :attribute harus berupa gambar.',
-    'in' => 'Nilai :attribute yang dipilih tidak valid.',
+    'in' => $selectedAttributeInvalid,
     'in_array' => 'Isian :attribute tidak terdapat dalam :other.',
     'integer' => 'Isian :attribute harus berupa bilangan bulat.',
     'ip' => 'Isian :attribute harus berupa alamat IP yang valid.',
@@ -94,8 +99,8 @@ return [
         'string' => 'Isian :attribute tidak boleh lebih dari :max karakter.',
     ],
     'max_digits' => 'Isian :attribute tidak boleh memiliki lebih dari :max digit.',
-    'mimes' => 'Isian :attribute harus berupa berkas berformat: :values.',
-    'mimetypes' => 'Isian :attribute harus berupa berkas berformat: :values.',
+    'mimes' => $fileTypeInvalid,
+    'mimetypes' => $fileTypeInvalid,
     'min' => [
         'array' => 'Isian :attribute minimal harus memiliki :min butir.',
         'file' => 'Isian :attribute minimal harus berukuran :min kilobita.',
@@ -106,11 +111,11 @@ return [
     'missing' => 'Isian :attribute tidak boleh diisi.',
     'missing_if' => 'Isian :attribute tidak boleh diisi jika :other adalah :value.',
     'missing_unless' => 'Isian :attribute tidak boleh diisi kecuali :other adalah :value.',
-    'missing_with' => 'Isian :attribute tidak boleh diisi jika terdapat :values.',
-    'missing_with_all' => 'Isian :attribute tidak boleh diisi jika terdapat :values.',
+    'missing_with' => $missingWithValues,
+    'missing_with_all' => $missingWithValues,
     'multiple_of' => 'Isian :attribute harus merupakan kelipatan dari :value.',
-    'not_in' => 'Nilai :attribute yang dipilih tidak valid.',
-    'not_regex' => 'Format isian :attribute tidak valid.',
+    'not_in' => $selectedAttributeInvalid,
+    'not_regex' => $invalidFormat,
     'numeric' => 'Isian :attribute harus berupa angka.',
     'password' => [
         'letters' => 'Isian :attribute harus mengandung setidaknya satu huruf.',
@@ -128,7 +133,7 @@ return [
     'prohibited_if' => 'Isian :attribute dilarang diisi jika :other adalah :value.',
     'prohibited_unless' => 'Isian :attribute dilarang diisi kecuali :other bernilai salah satu dari :values.',
     'prohibits' => 'Isian :attribute melarang :other untuk ada.',
-    'regex' => 'Format isian :attribute tidak valid.',
+    'regex' => $invalidFormat,
     'required' => 'Isian :attribute wajib diisi.',
     'required_array_keys' => 'Isian :attribute harus memuat entri untuk: :values.',
     'required_if' => 'Isian :attribute wajib diisi ketika :other bernilai :value.',

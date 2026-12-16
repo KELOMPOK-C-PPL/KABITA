@@ -11,12 +11,11 @@ use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\GuestLaporanController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InformasiLayananController;
+use App\Http\Controllers\KomentarController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PetaController;
-use App\Http\Controllers\PetaKomentarController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TransportasiController;
-use App\Http\Controllers\Warga\KomentarController;
 use App\Http\Controllers\Warga\LaporanController;
 use Illuminate\Support\Facades\Route;
 
@@ -37,7 +36,7 @@ Route::get('/lapor/konfirmasi/{kode_tiket}', [GuestLaporanController::class, 'ko
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
 Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
 Route::get('/peta/{laporan}', [PetaController::class, 'show'])->name('peta.show');
-Route::post('/peta/{laporan}/komentar', [PetaKomentarController::class, 'store'])->name('peta.komentar.store')->middleware('auth');
+Route::post('/peta/{laporan}/komentar', [KomentarController::class, 'store'])->name('peta.komentar.store')->middleware('auth');
 
 // Pemantauan Transportasi Umum Terpadu
 Route::get('/transportasi', [TransportasiController::class, 'index'])->name('transportasi.index');
