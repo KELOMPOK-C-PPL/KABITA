@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Tests\TestCase;
 
 /**
- * SCRUM-36: Melihat Persebaran Laporan (FR-19)
+ * SCRUM-50: Melihat Persebaran Laporan (FR-19)
  */
 class PersebaranLaporanTest extends TestCase
 {
@@ -59,21 +59,23 @@ class PersebaranLaporanTest extends TestCase
         ]);
     }
 
-    /** SCRUM-36 / FR-19: Halaman peta persebaran laporan dapat diakses publik */
+    /** SCRUM-50 / FR-19: Halaman peta persebaran laporan dapat diakses publik */
     public function test_pengunjung_bisa_membuka_halaman_peta_persebaran_laporan(): void
     {
         $response = $this->get(route('peta.index'));
 
         $response->assertStatus(200);
         $response->assertSee('Filter Peta:');
+        $response->assertSee('Lapor Cepat');
         $response->assertSee('Dayeuhkolot');
         $response->assertSee('Banjir & Genangan Air');
     }
 
-    /** SCRUM-36 / FR-19: Endpoint JSON data peta hanya mengembalikan laporan terverifikasi/diproses/selesai */
+    /** SCRUM-50 / FR-19: Endpoint JSON data peta hanya mengembalikan laporan terverifikasi/diproses/selesai */
     public function test_api_data_peta_hanya_mengembalikan_laporan_terverifikasi(): void
     {
         Laporan::create([
+            'kode_tiket' => 'KBT-2026MAP1',
             'user_id' => $this->warga->id,
             'kategori_id' => $this->katBanjir->id,
             'judul' => 'Genangan Air Jalan Raya Dayeuhkolot',
@@ -86,6 +88,7 @@ class PersebaranLaporanTest extends TestCase
         ]);
 
         Laporan::create([
+            'kode_tiket' => 'KBT-2026MAP2',
             'user_id' => $this->warga->id,
             'kategori_id' => $this->katJalan->id,
             'judul' => 'Laporan Pending Belum Diverifikasi',
@@ -101,14 +104,18 @@ class PersebaranLaporanTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonCount(1);
-        $response->assertJsonFragment(['judul' => 'Genangan Air Jalan Raya Dayeuhkolot']);
+        $response->assertJsonFragment([
+            'judul' => 'Genangan Air Jalan Raya Dayeuhkolot',
+            'kode_tiket' => 'KBT-2026MAP1',
+        ]);
         $response->assertJsonMissing(['judul' => 'Laporan Pending Belum Diverifikasi']);
     }
 
-    /** SCRUM-36 / FR-19: Filter peta berdasarkan wilayah, kategori, dan tingkat keparahan */
+    /** SCRUM-50 / FR-19: Filter peta berdasarkan wilayah, kategori, dan kata kunci / kode tiket */
     public function test_api_data_peta_dapat_difilter_berdasarkan_wilayah_dan_kategori(): void
     {
         Laporan::create([
+            'kode_tiket' => 'KBT-2026BJR1',
             'user_id' => $this->warga->id,
             'kategori_id' => $this->katBanjir->id,
             'judul' => 'Banjir Bojongsoang',
@@ -121,6 +128,7 @@ class PersebaranLaporanTest extends TestCase
         ]);
 
         Laporan::create([
+            'kode_tiket' => 'KBT-2026JLN2',
             'user_id' => $this->warga->id,
             'kategori_id' => $this->katJalan->id,
             'judul' => 'Jalan Berlubang Dago',
@@ -141,18 +149,26 @@ class PersebaranLaporanTest extends TestCase
         $resKategori->assertStatus(200);
         $resKategori->assertJsonCount(1);
         $resKategori->assertJsonFragment(['judul' => 'Jalan Berlubang Dago']);
+
+        $resTiket = $this->getJson(route('peta.data', ['q' => 'KBT-2026JLN2']));
+        $resTiket->assertStatus(200);
+        $resTiket->assertJsonCount(1);
+        $resTiket->assertJsonFragment(['judul' => 'Jalan Berlubang Dago']);
     }
 
-    /** SCRUM-36 / FR-19: Detail titik laporan di peta dapat dilihat oleh pengunjung */
+    /** SCRUM-50 / FR-19: Detail titik laporan di peta mendukung laporan warga maupun tamu (guest) */
     public function test_pengunjung_bisa_melihat_detail_titik_laporan_di_peta(): void
     {
         $laporan = Laporan::create([
-            'user_id' => $this->warga->id,
+            'kode_tiket' => 'KBT-2026GST1',
+            'user_id' => null,
+            'nama_pelapor' => 'Rina Pelapor Tamu',
             'kategori_id' => $this->katBanjir->id,
             'judul' => 'Genangan Banjir Soreang',
             'latitude' => -7.025,
             'longitude' => 107.519,
             'wilayah' => 'Dayeuhkolot',
+            'alamat_detail' => 'Depan Kantor Kecamatan',
             'deskripsi' => 'Detail kondisi genangan banjir di lapangan.',
             'tingkat_keparahan' => 'tinggi',
             'status' => 'diverifikasi',
@@ -162,6 +178,8 @@ class PersebaranLaporanTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Genangan Banjir Soreang');
+        $response->assertSee('KBT-2026GST1');
+        $response->assertSee('Rina Pelapor Tamu');
         $response->assertSee('Badan Penanggulangan Bencana Daerah (BPBD)');
     }
 }

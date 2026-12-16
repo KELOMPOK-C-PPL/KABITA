@@ -10,17 +10,26 @@ use Illuminate\Http\Request;
 class PetaController extends Controller
 {
     /**
-     * Menampilkan peta persebaran laporan masalah (FR-19 / SCRUM-36)
+     * Menampilkan peta persebaran laporan masalah (FR-19 / SCRUM-50)
      */
     public function index()
     {
         $kategoris = Kategori::all();
         $wilayahs = Wilayah::orderBy('nama')->get();
-        return view('peta.index', compact('kategoris', 'wilayahs'));
+
+        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+        $ringkasan = [
+            'total'        => Laporan::whereIn('status', $allowedStatuses)->count(),
+            'diverifikasi' => Laporan::where('status', 'diverifikasi')->count(),
+            'diproses'     => Laporan::where('status', 'diproses')->count(),
+            'selesai'      => Laporan::where('status', 'selesai')->count(),
+        ];
+
+        return view('peta.index', compact('kategoris', 'wilayahs', 'ringkasan'));
     }
 
     /**
-     * API data laporan untuk peta interaktif Leaflet (FR-17, FR-18, FR-19 / SCRUM-36)
+     * API data laporan untuk peta interaktif Leaflet (FR-17, FR-18, FR-19 / SCRUM-50)
      */
     public function data(Request $request)
     {
@@ -30,11 +39,13 @@ class PetaController extends Controller
             ->whereIn('status', $allowedStatuses);
 
         if ($request->filled('q')) {
-            $q = $request->q;
+            $q = trim($request->q);
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('deskripsi', 'like', "%{$q}%")
-                    ->orWhere('wilayah', 'like', "%{$q}%");
+                    ->orWhere('wilayah', 'like', "%{$q}%")
+                    ->orWhere('alamat_detail', 'like', "%{$q}%")
+                    ->orWhere('kode_tiket', 'like', "%{$q}%");
             });
         }
 
@@ -54,27 +65,29 @@ class PetaController extends Controller
             $query->where('tingkat_keparahan', $request->keparahan);
         }
 
-        $laporans = $query->latest()->get()->map(function ($laporan) {
+        $laporans = $query->latest()->get()->map(function (Laporan $laporan) {
             return [
-                'id'               => $laporan->id,
-                'judul'            => $laporan->judul ?? 'Laporan Masalah #' . $laporan->id,
-                'latitude'         => $laporan->latitude,
-                'longitude'        => $laporan->longitude,
-                'kategori'         => $laporan->kategori->nama_kategori ?? 'Umum',
-                'dinas'            => $laporan->kategori->dinas_terkait ?? null,
-                'warna'            => $laporan->kategori->warna ?? '#0052CC',
-                'ikon'             => $laporan->kategori->ikon ?? '📍',
-                'wilayah'          => $laporan->wilayah,
-                'deskripsi'        => mb_strlen($laporan->deskripsi) > 120 ? mb_substr($laporan->deskripsi, 0, 120) . '...' : $laporan->deskripsi,
-                'status'           => $laporan->status,
-                'status_label'     => $laporan->status_label,
-                'tindak_lanjut'    => $laporan->tindak_lanjut,
-                'tingkat_keparahan'=> $laporan->tingkat_keparahan,
-                'tanggal'          => $laporan->created_at?->format('d M Y') ?? '-',
-                'pelapor'          => $laporan->user->name ?? 'Warga',
-                'foto'             => $laporan->foto ? asset('storage/' . $laporan->foto) : null,
-                'url'              => route('peta.show', $laporan->id),
-                'komentar_count'   => $laporan->komentars()->count(),
+                'id'                => $laporan->id,
+                'kode_tiket'        => $laporan->kode_tiket,
+                'judul'             => $laporan->judul ?? 'Laporan Masalah #' . $laporan->id,
+                'latitude'          => $laporan->latitude,
+                'longitude'         => $laporan->longitude,
+                'kategori'          => $laporan->kategori->nama_kategori ?? 'Umum',
+                'dinas'             => $laporan->kategori->dinas_terkait ?? null,
+                'warna'             => $laporan->kategori->warna ?? '#0052CC',
+                'ikon'              => $laporan->kategori->ikon ?? '📍',
+                'wilayah'           => $laporan->wilayah,
+                'alamat_detail'     => $laporan->alamat_detail,
+                'deskripsi'         => mb_strlen($laporan->deskripsi) > 120 ? mb_substr($laporan->deskripsi, 0, 120) . '...' : $laporan->deskripsi,
+                'status'            => $laporan->status,
+                'status_label'      => $laporan->status_label,
+                'tindak_lanjut'     => $laporan->tindak_lanjut,
+                'tingkat_keparahan' => $laporan->tingkat_keparahan,
+                'tanggal'           => $laporan->created_at?->format('d M Y') ?? '-',
+                'pelapor'           => $laporan->nama_pelapor_display,
+                'foto'              => $laporan->foto ? asset('storage/' . $laporan->foto) : null,
+                'url'               => route('peta.show', $laporan->id),
+                'komentar_count'    => $laporan->komentars()->count(),
             ];
         });
 
@@ -82,7 +95,7 @@ class PetaController extends Controller
     }
 
     /**
-     * Melihat detail laporan publik (FR-10, FR-30)
+     * Melihat detail titik laporan publik pada peta (FR-10, FR-19, FR-30 / SCRUM-50)
      */
     public function show($id)
     {

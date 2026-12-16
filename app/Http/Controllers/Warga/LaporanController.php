@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Warga;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Wilayah;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
@@ -31,14 +32,26 @@ class LaporanController extends Controller
         return array_unique(array_merge($fromDb, self::DEFAULT_KECAMATAN));
     }
 
-    public function index()
+    public function index(Request $request)
     {
-        $laporans = Laporan::with('kategori')
-            ->where('user_id', Auth::id())
-            ->latest()
-            ->paginate(10);
+        $base = Laporan::where('user_id', Auth::id());
+        $stats = [
+            'total'   => (clone $base)->count(),
+            'pending' => (clone $base)->where('status', 'pending')->count(),
+            'proses'  => (clone $base)->whereIn('status', ['diverifikasi', 'diproses'])->count(),
+            'selesai' => (clone $base)->where('status', 'selesai')->count(),
+        ];
 
-        return view('warga.laporan.index', compact('laporans'));
+        $query = Laporan::with('kategori')
+            ->where('user_id', Auth::id());
+
+        if ($request->filled('status') && in_array($request->status, ['pending', 'diverifikasi', 'diproses', 'selesai', 'ditolak'], true)) {
+            $query->where('status', $request->status);
+        }
+
+        $laporans = $query->latest()->paginate(10)->withQueryString();
+
+        return view('warga.laporan.index', compact('laporans', 'stats'));
     }
 
     public function cepat(Request $request)
@@ -57,6 +70,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'nullable|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:5|max:1000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
@@ -76,17 +90,27 @@ class LaporanController extends Controller
             $fotoPath = $request->file('foto')->store('fotos', 'public');
         }
 
-        Laporan::create([
+        $laporan = Laporan::create([
+            'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $kategori->id,
             'judul' => $judul,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan ?: 'sedang',
             'status' => 'pending',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
         ]);
 
         return redirect()->route('warga.laporan.index')
@@ -110,6 +134,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'required|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:15|max:2000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
@@ -124,17 +149,27 @@ class LaporanController extends Controller
             $fotoPath = $request->file('foto')->store('fotos', 'public');
         }
 
-        Laporan::create([
+        $laporan = Laporan::create([
+            'kode_tiket' => Laporan::generateKodeTiket(),
             'user_id' => Auth::id(),
             'kategori_id' => $request->kategori_id,
             'judul' => $request->judul,
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $request->wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan,
             'status' => 'pending',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => 'pending',
+            'catatan'     => 'Laporan diterima sistem',
         ]);
 
         return redirect()->route('warga.laporan.index')
@@ -144,7 +179,7 @@ class LaporanController extends Controller
     public function show(Laporan $laporan)
     {
         Gate::authorize('view', $laporan);
-        $laporan->load(['kategori', 'komentars.user', 'verifikasi.administrator']);
+        $laporan->load(['kategori', 'komentars.user', 'verifikasi.administrator', 'statusLogs.changedByUser']);
         return view('warga.laporan.show', compact('laporan'));
     }
 
@@ -166,6 +201,7 @@ class LaporanController extends Controller
             'latitude' => 'required|numeric',
             'longitude' => 'required|numeric',
             'wilayah' => 'required|string',
+            'alamat_detail' => 'nullable|string|max:255',
             'deskripsi' => 'required|string|min:15|max:2000',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
@@ -185,6 +221,7 @@ class LaporanController extends Controller
             'latitude' => $request->latitude,
             'longitude' => $request->longitude,
             'wilayah' => $request->wilayah,
+            'alamat_detail' => $request->alamat_detail,
             'deskripsi' => $request->deskripsi,
             'foto' => $fotoPath,
             'tingkat_keparahan' => $request->tingkat_keparahan,
@@ -200,6 +237,9 @@ class LaporanController extends Controller
 
         if ($laporan->foto) {
             Storage::disk('public')->delete($laporan->foto);
+        }
+        if ($laporan->foto_penyelesaian) {
+            Storage::disk('public')->delete($laporan->foto_penyelesaian);
         }
 
         $laporan->delete();

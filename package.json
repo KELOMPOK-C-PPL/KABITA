@@ -1,6 +1,7 @@
 {
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
+    "description": "KABITA - Kabupaten Bandung Informasi Transformasi dan Aspirasi",
     "type": "module",
     "scripts": {
         "build": "vite build",

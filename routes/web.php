@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VerifikasiController;
 use App\Http\Controllers\Admin\WilayahController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\GuestLaporanController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InformasiLayananController;
 use App\Http\Controllers\NotifikasiController;
@@ -23,6 +24,14 @@ use Illuminate\Support\Facades\Route;
 // 1. Publik / Pengunjung (Tanpa Login / Guest)
 // ─────────────────────────────────────────────────────────────
 Route::get('/', [HomeController::class, 'index'])->name('home');
+
+// Lapor Cepat Tanpa Login (Guest)
+Route::get('/lapor', [GuestLaporanController::class, 'create'])->name('guest.laporan.create');
+Route::post('/lapor', [GuestLaporanController::class, 'store'])
+    ->middleware('throttle:10,1')
+    ->name('guest.laporan.store');
+Route::get('/lapor/konfirmasi/{kode_tiket}', [GuestLaporanController::class, 'konfirmasi'])
+    ->name('guest.laporan.konfirmasi');
 
 // Peta Persebaran Masalah Lingkungan & Fasilitas
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
@@ -119,3 +128,4 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Pengelolaan Data Master Wilayah
     Route::resource('wilayah', WilayahController::class)->except(['show']);
 });
+// KABITA

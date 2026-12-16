@@ -63,10 +63,11 @@
                         <span>🚏</span> Titik Pemberhentian & Urutan Halte
                     </h2>
                     @php
-                        $halteList = array_map('trim', explode('-', $transportasi->titik_pemberhentian));
-                        if (count($halteList) <= 1) {
-                            $halteList = array_map('trim', explode(',', $transportasi->titik_pemberhentian));
+                        $halteList = preg_split('/\s+-\s+/', $transportasi->titik_pemberhentian);
+                        if (count($halteList) === 1) {
+                            $halteList = explode(',', $transportasi->titik_pemberhentian);
                         }
+                        $halteList = array_map('trim', $halteList);
                     @endphp
                     <div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200">
                         @foreach($halteList as $idx => $halte)

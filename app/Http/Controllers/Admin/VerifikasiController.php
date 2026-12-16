@@ -56,13 +56,15 @@ class VerifikasiController extends Controller
             'tindak_lanjut' => $request->tindak_lanjut ?? 'Laporan telah diverifikasi oleh administrator dan diteruskan ke dinas terkait.',
         ]);
 
-        // Kirim notifikasi ke warga (FR-29)
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'laporan_id' => $laporan->id,
-            'judul' => 'Laporan Berhasil Diverifikasi',
-            'pesan' => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" telah disetujui dan dipublikasikan.',
-        ]);
+        // Kirim notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'laporan_id' => $laporan->id,
+                'judul' => 'Laporan Berhasil Diverifikasi',
+                'pesan' => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" telah disetujui dan dipublikasikan.',
+            ]);
+        }
 
         return redirect()->route('admin.antrian')
             ->with('success', 'Laporan berhasil diverifikasi dan dipublikasikan.');
@@ -72,8 +74,10 @@ class VerifikasiController extends Controller
     {
         $this->authorizeForDinas($laporan);
 
-        $request->validate([
-            'alasan_penolakan' => 'required|string|min:10|max:500',
+        $validated = $request->validate([
+            'tindak_lanjut' => 'required|string|min:5|max:1000',
+        ], [
+            'tindak_lanjut.required' => 'Alasan penolakan wajib diisi saat menolak laporan.',
         ]);
 
         if ($laporan->status !== 'pending') {
@@ -85,20 +89,25 @@ class VerifikasiController extends Controller
             [
                 Verifikasi::administratorColumn() => Auth::id(),
                 'status' => 'ditolak',
-                'alasan_penolakan' => $request->alasan_penolakan,
+                'alasan_penolakan' => $validated['tindak_lanjut'],
                 'tanggal_verifikasi' => now(),
             ]
         );
 
-        $laporan->update(['status' => 'ditolak']);
-
-        // Kirim notifikasi ke warga (FR-29)
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'laporan_id' => $laporan->id,
-            'judul' => 'Laporan Ditolak',
-            'pesan' => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" ditolak dengan alasan: ' . $request->alasan_penolakan,
+        $laporan->update([
+            'status' => 'ditolak',
+            'tindak_lanjut' => $validated['tindak_lanjut'],
         ]);
+
+        // Kirim notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
+        if ($laporan->user_id) {
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'laporan_id' => $laporan->id,
+                'judul' => 'Laporan Ditolak',
+                'pesan' => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" ditolak dengan alasan: ' . $validated['tindak_lanjut'],
+            ]);
+        }
 
         return redirect()->route('admin.antrian')
             ->with('success', 'Laporan telah ditolak.');
@@ -113,7 +122,9 @@ class VerifikasiController extends Controller
 
         $validated = $request->validate([
             'status' => 'required|in:pending,diverifikasi,diproses,selesai,ditolak',
-            'tindak_lanjut' => 'nullable|string|max:1000',
+            'tindak_lanjut' => 'required_if:status,ditolak|nullable|string|max:1000',
+        ], [
+            'tindak_lanjut.required_if' => 'Alasan penolakan wajib diisi jika status laporan ditolak.',
         ]);
 
         $status = $validated['status'];
@@ -135,27 +146,31 @@ class VerifikasiController extends Controller
             ['laporan_id' => $laporan->id],
             [
                 Verifikasi::administratorColumn() => Auth::id(),
-                'status' => $status === 'ditolak' ? 'ditolak' : 'diverifikasi',
-                'alasan_penolakan' => $status === 'ditolak' ? $tindakLanjut : null,
+                'status' => $validated['status'] === 'ditolak' ? 'ditolak' : 'diverifikasi',
+                'alasan_penolakan' => $validated['status'] === 'ditolak' ? ($validated['tindak_lanjut'] ?? null) : null,
                 'tanggal_verifikasi' => now(),
             ]
         );
 
-        // Notifikasi ke warga (FR-29)
-        $statusLabels = [
-            'diverifikasi' => 'Terverifikasi',
-            'diproses' => 'Sedang Diproses / Ditindaklanjuti',
-            'selesai' => 'Selesai Ditangani',
-            'ditolak' => 'Ditolak',
-            'pending' => 'Menunggu Verifikasi',
-        ];
+        // Notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
+        if ($laporan->user_id) {
+            $statusLabels = [
+                'diverifikasi' => 'Terverifikasi',
+                'diproses' => 'Sedang Diproses / Ditindaklanjuti',
+                'selesai' => 'Selesai Ditangani',
+                'ditolak' => 'Ditolak',
+                'pending' => 'Menunggu Verifikasi',
+            ];
 
-        Notifikasi::create([
-            'user_id' => $laporan->user_id,
-            'laporan_id' => $laporan->id,
-            'judul' => 'Status Laporan: ' . $statusLabels[$status],
-            'pesan' => 'Laporan "' . ($laporan->judul ?? 'Laporan #' . $laporan->id) . '" statusnya kini ' . $statusLabels[$status] . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : ''),
-        ]);
+            $catatan = $validated['tindak_lanjut'] ?? null;
+
+            Notifikasi::create([
+                'user_id' => $laporan->user_id,
+                'laporan_id' => $laporan->id,
+                'judul' => 'Status Laporan: ' . ($statusLabels[$validated['status']] ?? $validated['status']),
+                'pesan' => 'Laporan "' . ($laporan->judul ?? 'Laporan #' . $laporan->id) . '" statusnya kini ' . ($statusLabels[$validated['status']] ?? $validated['status']) . ($catatan ? '. Catatan: ' . $catatan : ''),
+            ]);
+        }
 
         if ($request->filled('redirect_to')) {
             return redirect($request->redirect_to)->with('success', 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!');

@@ -8,11 +8,17 @@ use Illuminate\Http\Request;
 
 class KategoriController extends Controller
 {
-    public function index()
-    {
-        $kategoris = Kategori::withCount('laporans')->get();
-        return view('admin.kategori.index', compact('kategoris'));
+    public function index(Request $request)
+{
+    $query = Kategori::withCount('laporans');
+
+    if ($request->filled('q')) {
+        $query->where('nama_kategori', 'like', '%' . trim($request->q) . '%');
     }
+
+    $kategoris = $query->get();
+    return view('admin.kategori.index', compact('kategoris'));
+}
 
     public function store(Request $request)
     {

@@ -76,9 +76,20 @@ class DashboardController extends Controller
     public function kelolaLaporan(Request $request)
     {
         $user = Auth::user();
+        $isDinas = $user && $user->isDinas() && $user->instansi;
+        $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
+
+        $metrik = [
+            'total'        => $scopeDinas(Laporan::query())->count(),
+            'pending'      => $scopeDinas(Laporan::where('status', 'pending'))->count(),
+            'diverifikasi' => $scopeDinas(Laporan::where('status', 'diverifikasi'))->count(),
+            'diproses'     => $scopeDinas(Laporan::where('status', 'diproses'))->count(),
+            'selesai'      => $scopeDinas(Laporan::where('status', 'selesai'))->count(),
+        ];
+
         $query = Laporan::with(['user', 'kategori']);
 
-        if ($user && $user->isDinas() && $user->instansi) {
+        if ($isDinas) {
             $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
         }
 
@@ -87,8 +98,18 @@ class DashboardController extends Controller
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('deskripsi', 'like', "%{$q}%")
-                    ->orWhere('wilayah', 'like', "%{$q}%");
+                    ->orWhere('wilayah', 'like', "%{$q}%")
+                    ->orWhere('kode_tiket', 'like', "%{$q}%")
+                    ->orWhere('nama_pelapor', 'like', "%{$q}%");
             });
+        }
+
+        if ($request->filled('tipe_pelapor')) {
+            if ($request->tipe_pelapor === 'tamu') {
+                $query->whereNull('user_id');
+            } elseif ($request->tipe_pelapor === 'warga') {
+                $query->whereNotNull('user_id');
+            }
         }
 
         if ($request->filled('status')) {
@@ -107,7 +128,7 @@ class DashboardController extends Controller
         $kategoris = Kategori::all();
         $wilayahs = Wilayah::orderBy('nama')->get();
 
-        return view('admin.laporan.index', compact('laporans', 'kategoris', 'wilayahs'));
+        return view('admin.laporan.index', compact('laporans', 'kategoris', 'wilayahs', 'metrik'));
     }
 
     public function antrian()
@@ -135,16 +156,12 @@ class DashboardController extends Controller
     public function show(Laporan $laporan)
     {
         $user = Auth::user();
+        $laporan->load(['user', 'kategori', 'komentars.user', 'verifikasi']);
 
-        // Dinas hanya boleh melihat detail laporan yang sesuai instansinya
-        if ($user && $user->isDinas() && $user->instansi) {
-            $laporan->loadMissing('kategori');
-            if ($laporan->kategori?->dinas_terkait !== $user->instansi) {
-                abort(403, 'Laporan ini bukan wewenang instansi ' . $user->instansi . '.');
-            }
+        if ($user && $user->isDinas() && $user->instansi && $laporan->kategori?->dinas_terkait !== $user->instansi) {
+            abort(403, 'Anda tidak memiliki akses ke laporan di luar instansi Anda.');
         }
 
-        $laporan->load(['user', 'kategori', 'komentars.user', 'verifikasi']);
         return view('admin.verifikasi.show', compact('laporan'));
     }
 

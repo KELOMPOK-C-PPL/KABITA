@@ -13,10 +13,11 @@ class TransportasiController extends Controller
     public function index(Request $request)
     {
         $query = Transportasi::query()->where('is_active', true);
+        $q = $request->query('q');
+        $q = is_string($q) ? $q : '';
 
         // Pencarian rute berdasarkan asal, tujuan, atau nama moda (FR-22)
-        if ($request->filled('q')) {
-            $q = $request->q;
+        if ($q !== '') {
             $query->where(function ($sub) use ($q) {
                 $sub->where('nama_moda', 'like', "%{$q}%")
                     ->orWhere('kode_trayek', 'like', "%{$q}%")
@@ -45,7 +46,7 @@ class TransportasiController extends Controller
             'perbaikan' => Transportasi::where('is_active', true)->where('status_operasional', 'perbaikan')->count(),
         ];
 
-        return view('transportasi.index', compact('transportasis', 'stats'));
+        return view('transportasi.index', compact('transportasis', 'stats', 'q'));
     }
 
     /**

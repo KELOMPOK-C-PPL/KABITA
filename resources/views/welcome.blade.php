@@ -58,7 +58,7 @@
                             Buka Peta Laporan
                         </a>
                         @guest
-                            <a href="{{ route('warga.laporan.cepat') }}"
+                            <a href="{{ route('guest.laporan.create') }}"
                                class="px-5 py-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30 font-semibold text-sm transition-colors">
                                 + Lapor Masalah Warga
                             </a>
@@ -110,10 +110,7 @@
                                         <span class="text-[11px] font-medium text-slate-600">
                                             Kec. {{ $lv->wilayah }}
                                         </span>
-                                        <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full
-                                            {{ $lv->status === 'selesai' ? 'bg-emerald-100 text-emerald-800' : ($lv->status === 'diproses' ? 'bg-amber-100 text-amber-800' : 'bg-blue-100 text-[#0052CC]') }}">
-                                            {{ $lv->status === 'selesai' ? 'Selesai' : ($lv->status === 'diproses' ? 'Diproses' : 'Terverifikasi') }}
-                                        </span>
+                                        <x-status-badge :status="$lv->status" class="!px-2.5 !py-0.5 !text-[11px]" />
                                     </div>
                                     <p class="text-sm font-semibold text-slate-900 line-clamp-1">
                                         {{ $lv->judul ?? $lv->kategori?->nama_kategori ?? 'Laporan #' . $lv->id }}
