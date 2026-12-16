@@ -94,15 +94,27 @@
                 </div>
 
                 {{-- Catatan Tindak Lanjut Saat Ini --}}
-                @if($laporan->tindak_lanjut || ($laporan->verifikasi && $laporan->verifikasi->alasan_penolakan))
-                    <div class="p-4 rounded-2xl bg-[#EBF3FF] border border-blue-200">
-                        <h3 class="text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1.5">Catatan Tindak Lanjut</h3>
-                        <p class="text-sm text-slate-800 leading-relaxed">
-                            {{ $laporan->tindak_lanjut ?? $laporan->verifikasi->alasan_penolakan }}
-                        </p>
-                        @if($laporan->isSelesai() && $laporan->tanggal_selesai)
-                            <div class="mt-2 text-xs text-emerald-700 font-semibold">
-                                Penanganan dinyatakan selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
+                @if($laporan->tindak_lanjut || ($laporan->verifikasi && $laporan->verifikasi->alasan_penolakan) || $laporan->foto_penyelesaian)
+                    <div class="p-4 rounded-2xl bg-[#EBF3FF] border border-blue-200 space-y-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-[#0052CC] uppercase tracking-wider mb-1.5">Catatan Tindak Lanjut</h3>
+                            @if($laporan->tindak_lanjut || ($laporan->verifikasi && $laporan->verifikasi->alasan_penolakan))
+                                <p class="text-sm text-slate-800 leading-relaxed">
+                                    {{ $laporan->tindak_lanjut ?? $laporan->verifikasi->alasan_penolakan }}
+                                </p>
+                            @endif
+                            @if($laporan->isSelesai() && $laporan->tanggal_selesai)
+                                <div class="mt-2 text-xs text-emerald-700 font-semibold">
+                                    Penanganan dinyatakan selesai pada: {{ $laporan->tanggal_selesai->format('d M Y, H:i') }} WIB
+                                </div>
+                            @endif
+                        </div>
+
+                        @if($laporan->foto_penyelesaian)
+                            <div class="pt-2 border-t border-blue-200/70">
+                                <p class="text-xs font-semibold text-[#0052CC] mb-2">Foto Bukti Penyelesaian</p>
+                                <img src="{{ asset('storage/' . $laporan->foto_penyelesaian) }}" alt="Foto Bukti Penyelesaian"
+                                     class="max-h-64 rounded-xl border border-blue-200 object-cover">
                             </div>
                         @endif
                     </div>
@@ -116,14 +128,14 @@
                 <h3 class="text-base font-bold text-slate-900 mb-1">Panel Penanganan Laporan</h3>
                 <p class="text-xs text-slate-500 mb-5">Perbarui status penanganan laporan. Jika status ditolak, alasan penolakan wajib diisi.</p>
 
-                <form method="POST" action="{{ route('admin.laporan.update-status', $laporan) }}" class="space-y-4">
+                <form method="POST" action="{{ route('admin.laporan.update-status', $laporan) }}" enctype="multipart/form-data" class="space-y-4">
                     @csrf
                     @method('PUT')
 
                     <div>
                         <label for="status-select" class="block text-xs font-semibold text-slate-700 mb-1.5">Status Penanganan <span class="text-rose-500">*</span></label>
                         <select id="status-select" name="status" required
-                                onchange="toggleRejectionRequirement()"
+                                onchange="toggleStatusFields()"
                                 class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-[#0052CC] focus:ring-2 focus:ring-[#0052CC]/25 text-sm text-slate-800 focus:outline-none">
                             <option value="pending" {{ $laporan->status == 'pending' ? 'selected' : '' }}>Menunggu Verifikasi</option>
                             <option value="diverifikasi" {{ $laporan->status == 'diverifikasi' ? 'selected' : '' }}>Terverifikasi (Disetujui)</option>
@@ -147,6 +159,15 @@
                         </p>
                     </div>
 
+                    <div id="foto-penyelesaian-group" class="{{ $laporan->status === 'selesai' ? '' : 'hidden' }}">
+                        <label for="foto-penyelesaian-input" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                            Foto Bukti Penyelesaian (Opsional)
+                        </label>
+                        <input id="foto-penyelesaian-input" type="file" name="foto_penyelesaian" accept="image/jpeg,image/png,image/jpg,image/webp"
+                               class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-[#EBF3FF] file:text-[#0052CC] hover:file:bg-blue-100">
+                        <p class="text-[11px] text-slate-400 mt-1">Maks. 5MB · JPG, PNG, WebP</p>
+                    </div>
+
                     <div class="flex flex-col gap-2.5 pt-2">
                         <button type="submit" name="redirect_to" value="{{ route('admin.laporan.show', $laporan) }}"
                                 class="w-full py-2.5 px-4 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
@@ -160,18 +181,40 @@
                 </form>
 
                 @if($laporan->status === 'pending')
-                    <div class="mt-5 pt-5 border-t border-slate-100">
-                        <p class="text-xs font-semibold text-slate-500 mb-2.5">Aksi Cepat Verifikasi</p>
-                        <form method="POST" action="{{ route('admin.laporan.approve', $laporan) }}">
+                    <div class="mt-5 pt-5 border-t border-slate-100 space-y-3">
+                        <p class="text-xs font-semibold text-slate-500">Aksi Cepat Verifikasi</p>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <form method="POST" action="{{ route('admin.laporan.approve', $laporan) }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold transition-colors">
+                                    Verifikasi
+                                </button>
+                            </form>
+                            <button type="button"
+                                    onclick="toggleRejectBox()"
+                                    class="w-full py-2.5 px-3 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs sm:text-sm font-semibold transition-colors">
+                                Tolak Laporan
+                            </button>
+                        </div>
+
+                        <form id="quick-reject-form" method="POST" action="{{ route('admin.laporan.reject', $laporan) }}" class="hidden pt-2 space-y-2.5">
                             @csrf
+                            <label class="block text-xs font-semibold text-rose-700">Alasan Penolakan <span class="text-rose-500">*</span></label>
+                            <textarea name="tindak_lanjut" rows="3" required minlength="5" maxlength="1000"
+                                      placeholder="Jelaskan alasan penolakan laporan ini (min. 5 karakter)..."
+                                      class="w-full px-3.5 py-2.5 rounded-xl bg-rose-50/50 border border-rose-200 focus:bg-white focus:border-rose-500 focus:ring-2 focus:ring-rose-200 text-xs text-slate-800 focus:outline-none"></textarea>
                             <button type="submit"
-                                    class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition-colors">
-                                Setujui &amp; Verifikasi Sekarang
+                                    class="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+                                Konfirmasi Tolak Laporan
                             </button>
                         </form>
                     </div>
                 @endif
             </div>
+
+            {{-- Timeline Riwayat Perubahan Status (SCRUM-46) --}}
+            <x-timeline-status :logs="$laporan->statusLogs" />
         </div>
     </div>
 
@@ -196,11 +239,12 @@ L.circleMarker([{{ $laporan->latitude }}, {{ $laporan->longitude }}], {
     radius: 10, fillColor: '{{ $laporan->kategori?->warna ?? '#0052CC' }}', color: 'white', weight: 3, fillOpacity: 0.9
 }).addTo(map);
 
-function toggleRejectionRequirement() {
+function toggleStatusFields() {
     const status = document.getElementById('status-select').value;
     const textarea = document.getElementById('tindak-lanjut-input');
     const star = document.getElementById('alasan-required-star');
     const hint = document.getElementById('alasan-hint');
+    const fotoGroup = document.getElementById('foto-penyelesaian-group');
 
     if (status === 'ditolak') {
         textarea.setAttribute('required', 'required');
@@ -210,6 +254,17 @@ function toggleRejectionRequirement() {
         textarea.removeAttribute('required');
         star.classList.add('hidden');
         hint.classList.add('hidden');
+    }
+
+    if (fotoGroup) {
+        fotoGroup.classList.toggle('hidden', status !== 'selesai');
+    }
+}
+
+function toggleRejectBox() {
+    const form = document.getElementById('quick-reject-form');
+    if (form) {
+        form.classList.toggle('hidden');
     }
 }
 </script>
