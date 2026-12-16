@@ -70,6 +70,11 @@ class UserController extends Controller
             'password' => ['nullable', Password::min(8)],
         ]);
 
+            if ($user->id === auth()->id()
+        && ($request->role !== $user->role || ! $request->boolean('is_active'))) {
+        return back()->with('error', 'Tidak dapat mengubah role atau menonaktifkan akun sendiri.');
+    }
+
         $data = [
             'name' => $request->name,
             'email' => $request->email,
