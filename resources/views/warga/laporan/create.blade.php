@@ -5,7 +5,137 @@
 
 @push('styles')
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-<style>#picker-map { height: 260px; border-radius: 16px; overflow: hidden; }</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" />
+<style>
+#picker-map { height: 260px; border-radius: 16px; overflow: hidden; }
+
+/* Tom Select — disamakan ukuran & tampilannya dengan field Kategori KABITA */
+.ts-wrapper {
+    width: 100%;
+    display: block;
+    overflow: visible;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+.ts-wrapper.single .ts-control {
+    width: 100%;
+    min-height: 46px;
+    height: 46px;
+    padding: 0.75rem 2.5rem 0.75rem 1rem;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background-color: #f1f5f9;
+    background-image: none;
+    border: 1px solid transparent;
+    box-shadow: none;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: #1e293b;
+    transition: all 0.15s ease;
+    cursor: text;
+}
+.ts-wrapper.single .ts-control::after {
+    content: '';
+    position: absolute;
+    right: 0.95rem;
+    top: 50%;
+    width: 0.45rem;
+    height: 0.45rem;
+    margin-top: 0;
+    border-style: solid;
+    border-width: 0 1.75px 1.75px 0;
+    border-color: #475569;
+    transform: translateY(-65%) rotate(45deg);
+    transition: transform 0.15s ease;
+    pointer-events: none;
+}
+.ts-wrapper.single.dropdown-active .ts-control::after {
+    transform: translateY(-25%) rotate(-135deg);
+}
+.ts-wrapper.single.input-active .ts-control,
+.ts-wrapper.single.focus .ts-control {
+    background-color: #ffffff;
+    border-color: #0052CC;
+    box-shadow: 0 0 0 2px rgba(0, 82, 204, 0.25);
+}
+.ts-wrapper.has-error.single .ts-control {
+    background-color: rgba(255, 241, 242, 0.5);
+    border-color: #fda4af;
+}
+.ts-wrapper.has-error.single.input-active .ts-control,
+.ts-wrapper.has-error.single.focus .ts-control {
+    border-color: #f43f5e;
+    box-shadow: 0 0 0 2px rgba(254, 205, 211, 0.9);
+}
+.ts-wrapper.single .ts-control > .item {
+    margin: 0;
+    padding: 0;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+    color: #1e293b;
+}
+.ts-wrapper.single .ts-control > input {
+    margin: 0 !important;
+    padding: 0 !important;
+    height: 1.25rem;
+    line-height: 1.25rem;
+    color: #1e293b;
+    font-size: 0.875rem;
+    align-self: center;
+}
+.ts-wrapper.single .ts-control > input::placeholder {
+    color: #64748b;
+    line-height: 1.25rem;
+}
+.ts-dropdown {
+    width: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 0.375rem;
+    border-radius: 0.75rem;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.1), 0 4px 10px -6px rgba(15, 23, 42, 0.06);
+    background-color: #ffffff;
+    font-size: 0.875rem;
+    overflow: hidden;
+    z-index: 1050;
+}
+.ts-dropdown .ts-dropdown-content {
+    max-height: 220px;
+}
+.ts-dropdown .option {
+    padding: 0.55rem 0.95rem;
+    color: #334155;
+    cursor: pointer;
+}
+.ts-dropdown .option.active,
+.ts-dropdown .option:hover {
+    background-color: #EBF3FF;
+    color: #0052CC;
+    font-weight: 500;
+}
+.ts-dropdown .option.selected {
+    background-color: #0052CC;
+    color: #ffffff;
+}
+.ts-dropdown .no-results {
+    padding: 0.65rem 0.95rem;
+    color: #64748b;
+    font-size: 0.8125rem;
+}
+</style>
 @endpush
 
 @section('content')
@@ -29,7 +159,7 @@
                 placeholder="Contoh: Aspal Rusak Berlubang Parah di Depan Puskesmas"
             />
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 [&>*]:min-w-0">
                 <x-form-select name="kategori_id" label="Kategori" :required="true">
                     <option value="">Pilih kategori...</option>
                     @foreach($kategoris as $k)
@@ -161,7 +291,46 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script>
+const wilayahSelectEl = document.getElementById('wilayah');
+let wilayahTomSelect = null;
+if (wilayahSelectEl && typeof TomSelect !== 'undefined') {
+    wilayahTomSelect = new TomSelect(wilayahSelectEl, {
+        create: false,
+        allowEmptyOption: false,
+        maxOptions: null,
+        copyClassesToDropdown: false,
+        placeholder: 'Pilih kecamatan...',
+        sortField: { field: 'text', direction: 'asc' },
+        render: {
+            no_results: function (data, escape) {
+                return '<div class="no-results">Kecamatan "' + escape(data.input) + '" tidak ditemukan</div>';
+            }
+        }
+    });
+
+    // Hapus class Tailwind yang disalin otomatis dari <select> ke wrapper agar tidak terjadi double bingkai/padding
+    wilayahTomSelect.wrapper.classList.remove(
+        'px-4', 'py-3', 'rounded-xl', 'bg-slate-100', 'bg-rose-50/50',
+        'border', 'border-transparent', 'border-rose-300',
+        'focus:outline-none', 'focus:ring-2', 'focus:bg-white',
+        'focus:ring-[#0052CC]/25', 'focus:border-[#0052CC]',
+        'focus:ring-rose-200', 'focus:border-rose-500'
+    );
+
+    const hasWilayahError = @json($errors->has('wilayah'));
+    if (hasWilayahError) {
+        wilayahTomSelect.wrapper.classList.add('has-error');
+    }
+
+    wilayahTomSelect.on('change', function (value) {
+        if (value) {
+            wilayahTomSelect.wrapper.classList.remove('has-error');
+        }
+    });
+}
+
 const map = L.map('picker-map').setView([-6.9175, 107.6191], 13);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OSM'}).addTo(map);
 let marker = null;
@@ -264,8 +433,13 @@ function hidePeringatanModal() {
     setTimeout(() => {
         modal.classList.add('hidden');
         if (firstInvalidElement) {
-            firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            firstInvalidElement.focus();
+            const scrollTarget = firstInvalidElement.tomselect ? firstInvalidElement.tomselect.wrapper : firstInvalidElement;
+            scrollTarget.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (firstInvalidElement.tomselect) {
+                firstInvalidElement.tomselect.focus();
+            } else {
+                firstInvalidElement.focus();
+            }
         }
     }, 200);
 }
