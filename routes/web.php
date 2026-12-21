@@ -89,7 +89,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
 });
 
 // ─────────────────────────────────────────────────────────────
-// 5. Role: Admin / Pemerintah & Dinas Terkait
+// 5. Role: Admin & Dinas — Akses Verifikasi & Laporan
 // ─────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:admin,dinas'])->prefix('admin')->name('admin.')->group(function () {
     // Dashboard Utama Analitik
@@ -109,8 +109,13 @@ Route::middleware(['auth', 'role:admin,dinas'])->prefix('admin')->name('admin.')
     Route::get('/permohonan-hapus', [AdminDashboard::class, 'permohonanHapus'])->name('permohonan-hapus');
     Route::post('/laporan/{laporan}/approve-delete', [VerifikasiController::class, 'approveDelete'])->name('laporan.approve-delete');
     Route::post('/laporan/{laporan}/reject-delete', [VerifikasiController::class, 'rejectDelete'])->name('laporan.reject-delete');
+});
 
-    // Pengelolaan Data Pengguna & Hak Akses
+// ─────────────────────────────────────────────────────────────
+// 6. Role: Admin Saja — Data Master & Pengelolaan Sistem
+// ─────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Pengelolaan Data Pengguna & Hak Akses (FR-28)
     Route::resource('users', UserController::class)->except(['show']);
 
     // Pengelolaan Kategori Masalah
