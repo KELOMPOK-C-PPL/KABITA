@@ -21,6 +21,7 @@
         <option value="">Semua Role</option>
         <option value="warga" {{ request('role') === 'warga' ? 'selected' : '' }}>Warga</option>
         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
+        <option value="dinas" {{ request('role') === 'dinas' ? 'selected' : '' }}>Petugas Dinas</option>
     </select>
     <button type="submit" class="px-4 py-2.5 rounded-xl bg-gray-800 text-white text-sm font-medium">Filter</button>
 </form>

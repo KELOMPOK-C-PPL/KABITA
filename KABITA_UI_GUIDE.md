@@ -378,3 +378,4 @@ Karena UI harus seragam di **keseluruhan website**, berikut perbaikan yang diper
 - [ ] `resources/views/admin/verifikasi/riwayat.blade.php`
 - [ ] `resources/views/admin/verifikasi/permohonan-hapus.blade.php`
 - [ ] `resources/views/admin/users/*`, `kategori/*`, `wilayah/*`, `transportasi/*`, `lokasi/*` (penyelarasan input & tombol)
+
