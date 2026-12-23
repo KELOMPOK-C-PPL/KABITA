@@ -67,7 +67,7 @@ class GuestLaporanController extends Controller
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('fotos', 'public');
+            $fotoPath = $request->file('foto')->store(Laporan::FOTO_DIR, Laporan::FOTO_DISK);
         }
 
         $kodeTiket = Laporan::generateKodeTiket();
@@ -86,14 +86,14 @@ class GuestLaporanController extends Controller
             'deskripsi'         => $validated['deskripsi'],
             'foto'              => $fotoPath,
             'tingkat_keparahan' => $validated['tingkat_keparahan'] ?? 'sedang',
-            'status'            => 'pending',
+            'status'            => Laporan::STATUS_PENDING,
         ]);
 
         LaporanStatusLog::create([
             'laporan_id'  => $laporan->id,
             'changed_by'  => Auth::id(),
             'status_dari' => null,
-            'status_ke'   => 'pending',
+            'status_ke'   => Laporan::STATUS_PENDING,
             'catatan'     => 'Laporan diterima sistem',
         ]);
 

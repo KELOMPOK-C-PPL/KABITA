@@ -17,6 +17,10 @@ class LaporanController extends Controller
 {
     use AuthorizesRequests;
 
+    private const ROUTE_INDEX = 'warga.laporan.index';
+    private const RULE_NUMERIC = 'required|numeric';
+    private const RULE_IMAGE_5MB = 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120';
+
     const DEFAULT_KECAMATAN = [
         'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 
         'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
@@ -32,26 +36,65 @@ class LaporanController extends Controller
         return array_unique(array_merge($fromDb, self::DEFAULT_KECAMATAN));
     }
 
+    private function uploadFoto(Request $request, ?string $existingPath = null): ?string
+    {
+        if (! $request->hasFile('foto')) {
+            return $existingPath;
+        }
+
+        if ($existingPath) {
+            Storage::disk(Laporan::FOTO_DISK)->delete($existingPath);
+        }
+
+        return $request->file('foto')->store(Laporan::FOTO_DIR, Laporan::FOTO_DISK);
+    }
+
+    private function recordInitialStatusLog(Laporan $laporan): void
+    {
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => Auth::id(),
+            'status_dari' => null,
+            'status_ke'   => Laporan::STATUS_PENDING,
+            'catatan'     => 'Laporan diterima sistem',
+        ]);
+    }
+
+    private function standardLaporanRules(): array
+    {
+        return [
+            'judul'             => 'required|string|min:5|max:255',
+            'kategori_id'       => 'required|exists:kategoris,id',
+            'latitude'          => self::RULE_NUMERIC,
+            'longitude'         => self::RULE_NUMERIC,
+            'wilayah'           => 'required|string',
+            'alamat_detail'     => 'nullable|string|max:255',
+            'deskripsi'         => 'required|string|min:15|max:2000',
+            'foto'              => self::RULE_IMAGE_5MB,
+            'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
+        ];
+    }
+
     public function index(Request $request)
     {
         $base = Laporan::where('user_id', Auth::id());
         $stats = [
             'total'   => (clone $base)->count(),
-            'pending' => (clone $base)->where('status', 'pending')->count(),
-            'proses'  => (clone $base)->whereIn('status', ['diverifikasi', 'diproses'])->count(),
-            'selesai' => (clone $base)->where('status', 'selesai')->count(),
+            'pending' => (clone $base)->where('status', Laporan::STATUS_PENDING)->count(),
+            'proses'  => (clone $base)->whereIn('status', [Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_DIPROSES])->count(),
+            'selesai' => (clone $base)->where('status', Laporan::STATUS_SELESAI)->count(),
         ];
 
         $query = Laporan::with('kategori')
             ->where('user_id', Auth::id());
 
-        if ($request->filled('status') && in_array($request->status, ['pending', 'diverifikasi', 'diproses', 'selesai', 'ditolak'], true)) {
+        if ($request->filled('status') && in_array($request->status, Laporan::STATUSES, true)) {
             $query->where('status', $request->status);
         }
 
         $laporans = $query->latest()->paginate(10)->withQueryString();
 
-        return view('warga.laporan.index', compact('laporans', 'stats'));
+        return view(self::ROUTE_INDEX, compact('laporans', 'stats'));
     }
 
     public function cepat(Request $request)
@@ -66,54 +109,43 @@ class LaporanController extends Controller
     public function storeCepat(Request $request)
     {
         $request->validate([
-            'kategori_id' => 'required|exists:kategoris,id',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'wilayah' => 'nullable|string',
-            'alamat_detail' => 'nullable|string|max:255',
-            'deskripsi' => 'required|string|min:5|max:1000',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'kategori_id'       => 'required|exists:kategoris,id',
+            'latitude'          => self::RULE_NUMERIC,
+            'longitude'         => self::RULE_NUMERIC,
+            'wilayah'           => 'nullable|string',
+            'alamat_detail'     => 'nullable|string|max:255',
+            'deskripsi'         => 'required|string|min:5|max:1000',
+            'foto'              => self::RULE_IMAGE_5MB,
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
         ], [
             'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
-            'deskripsi.required' => 'Keterangan singkat kejadian wajib diisi.',
-            'latitude.required' => 'Titik lokasi belum ditentukan.',
-            'longitude.required' => 'Titik lokasi belum ditentukan.',
+            'deskripsi.required'   => 'Keterangan singkat kejadian wajib diisi.',
+            'latitude.required'    => 'Titik lokasi belum ditentukan.',
+            'longitude.required'   => 'Titik lokasi belum ditentukan.',
         ]);
 
         $kategori = Kategori::findOrFail($request->kategori_id);
         $wilayah = $request->wilayah ?: 'Kabupaten Bandung';
         $judul = $request->filled('judul') ? $request->judul : ($kategori->nama_kategori . ' di ' . $wilayah);
 
-        $fotoPath = null;
-        if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('fotos', 'public');
-        }
-
         $laporan = Laporan::create([
-            'kode_tiket' => Laporan::generateKodeTiket(),
-            'user_id' => Auth::id(),
-            'kategori_id' => $kategori->id,
-            'judul' => $judul,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'wilayah' => $wilayah,
-            'alamat_detail' => $request->alamat_detail,
-            'deskripsi' => $request->deskripsi,
-            'foto' => $fotoPath,
+            'kode_tiket'        => Laporan::generateKodeTiket(),
+            'user_id'           => Auth::id(),
+            'kategori_id'       => $kategori->id,
+            'judul'             => $judul,
+            'latitude'          => $request->latitude,
+            'longitude'         => $request->longitude,
+            'wilayah'           => $wilayah,
+            'alamat_detail'     => $request->alamat_detail,
+            'deskripsi'         => $request->deskripsi,
+            'foto'              => $this->uploadFoto($request),
             'tingkat_keparahan' => $request->tingkat_keparahan ?: 'sedang',
-            'status' => 'pending',
+            'status'            => Laporan::STATUS_PENDING,
         ]);
 
-        LaporanStatusLog::create([
-            'laporan_id'  => $laporan->id,
-            'changed_by'  => Auth::id(),
-            'status_dari' => null,
-            'status_ke'   => 'pending',
-            'catatan'     => 'Laporan diterima sistem',
-        ]);
+        $this->recordInitialStatusLog($laporan);
 
-        return redirect()->route('warga.laporan.index')
+        return redirect()->route(self::ROUTE_INDEX)
             ->with('success', '⚡ Laporan Cepat Anda berhasil dikirim dan otomatis masuk dalam antrean verifikasi!');
     }
 
@@ -128,51 +160,30 @@ class LaporanController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
-            'judul' => 'required|string|min:5|max:255',
-            'kategori_id' => 'required|exists:kategoris,id',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'wilayah' => 'required|string',
-            'alamat_detail' => 'nullable|string|max:255',
-            'deskripsi' => 'required|string|min:15|max:2000',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
-        ], [
-            'judul.required' => 'Judul laporan wajib diisi.',
+        $request->validate($this->standardLaporanRules(), [
+            'judul.required'       => 'Judul laporan wajib diisi.',
             'kategori_id.required' => 'Kategori permasalahan wajib dipilih.',
-            'deskripsi.required' => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
+            'deskripsi.required'   => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
         ]);
-
-        $fotoPath = null;
-        if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('fotos', 'public');
-        }
 
         $laporan = Laporan::create([
-            'kode_tiket' => Laporan::generateKodeTiket(),
-            'user_id' => Auth::id(),
-            'kategori_id' => $request->kategori_id,
-            'judul' => $request->judul,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'wilayah' => $request->wilayah,
-            'alamat_detail' => $request->alamat_detail,
-            'deskripsi' => $request->deskripsi,
-            'foto' => $fotoPath,
+            'kode_tiket'        => Laporan::generateKodeTiket(),
+            'user_id'           => Auth::id(),
+            'kategori_id'       => $request->kategori_id,
+            'judul'             => $request->judul,
+            'latitude'          => $request->latitude,
+            'longitude'         => $request->longitude,
+            'wilayah'           => $request->wilayah,
+            'alamat_detail'     => $request->alamat_detail,
+            'deskripsi'         => $request->deskripsi,
+            'foto'              => $this->uploadFoto($request),
             'tingkat_keparahan' => $request->tingkat_keparahan,
-            'status' => 'pending',
+            'status'            => Laporan::STATUS_PENDING,
         ]);
 
-        LaporanStatusLog::create([
-            'laporan_id'  => $laporan->id,
-            'changed_by'  => Auth::id(),
-            'status_dari' => null,
-            'status_ke'   => 'pending',
-            'catatan'     => 'Laporan diterima sistem',
-        ]);
+        $this->recordInitialStatusLog($laporan);
 
-        return redirect()->route('warga.laporan.index')
+        return redirect()->route(self::ROUTE_INDEX)
             ->with('success', 'Laporan berhasil dikirim dan kini masuk dalam antrean verifikasi.');
     }
 
@@ -195,35 +206,17 @@ class LaporanController extends Controller
     {
         Gate::authorize('update', $laporan);
 
-        $request->validate([
-            'judul' => 'required|string|min:5|max:255',
-            'kategori_id' => 'required|exists:kategoris,id',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'wilayah' => 'required|string',
-            'alamat_detail' => 'nullable|string|max:255',
-            'deskripsi' => 'required|string|min:15|max:2000',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
-            'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
-        ]);
-
-        $fotoPath = $laporan->foto;
-        if ($request->hasFile('foto')) {
-            if ($laporan->foto) {
-                Storage::disk('public')->delete($laporan->foto);
-            }
-            $fotoPath = $request->file('foto')->store('fotos', 'public');
-        }
+        $request->validate($this->standardLaporanRules());
 
         $laporan->update([
-            'judul' => $request->judul,
-            'kategori_id' => $request->kategori_id,
-            'latitude' => $request->latitude,
-            'longitude' => $request->longitude,
-            'wilayah' => $request->wilayah,
-            'alamat_detail' => $request->alamat_detail,
-            'deskripsi' => $request->deskripsi,
-            'foto' => $fotoPath,
+            'judul'             => $request->judul,
+            'kategori_id'       => $request->kategori_id,
+            'latitude'          => $request->latitude,
+            'longitude'         => $request->longitude,
+            'wilayah'           => $request->wilayah,
+            'alamat_detail'     => $request->alamat_detail,
+            'deskripsi'         => $request->deskripsi,
+            'foto'              => $this->uploadFoto($request, $laporan->foto),
             'tingkat_keparahan' => $request->tingkat_keparahan,
         ]);
 
@@ -235,16 +228,15 @@ class LaporanController extends Controller
     {
         Gate::authorize('delete', $laporan);
 
-        if ($laporan->foto) {
-            Storage::disk('public')->delete($laporan->foto);
-        }
-        if ($laporan->foto_penyelesaian) {
-            Storage::disk('public')->delete($laporan->foto_penyelesaian);
+        foreach ([$laporan->foto, $laporan->foto_penyelesaian] as $file) {
+            if ($file) {
+                Storage::disk(Laporan::FOTO_DISK)->delete($file);
+            }
         }
 
         $laporan->delete();
 
-        return redirect()->route('warga.laporan.index')
+        return redirect()->route(self::ROUTE_INDEX)
             ->with('success', 'Laporan berhasil dihapus.');
     }
 

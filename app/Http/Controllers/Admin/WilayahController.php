@@ -8,6 +8,19 @@ use Illuminate\Http\Request;
 
 class WilayahController extends Controller
 {
+    private const ROUTE_INDEX = 'admin.wilayah.index';
+
+    private function validationRules(?Wilayah $wilayah = null): array
+    {
+        $uniqueRule = $wilayah ? 'unique:wilayahs,nama,' . $wilayah->id : 'unique:wilayahs,nama';
+
+        return [
+            'nama'      => 'required|string|max:255|' . $uniqueRule,
+            'tipe'      => 'required|in:Kecamatan,Kelurahan,Desa,Kota/Kabupaten',
+            'kode_pos'  => 'nullable|string|max:10',
+            'deskripsi' => 'nullable|string',
+        ];
+    }
     /**
      * Menampilkan daftar wilayah (FR-34)
      */
@@ -35,16 +48,11 @@ class WilayahController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:255|unique:wilayahs,nama',
-            'tipe' => 'required|in:Kecamatan,Kelurahan,Desa,Kota/Kabupaten',
-            'kode_pos' => 'nullable|string|max:10',
-            'deskripsi' => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->validationRules());
 
         Wilayah::create($validated);
 
-        return redirect()->route('admin.wilayah.index')->with('success', 'Data wilayah berhasil ditambahkan!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data wilayah berhasil ditambahkan!');
     }
 
     public function edit(Wilayah $wilayah)
@@ -54,21 +62,16 @@ class WilayahController extends Controller
 
     public function update(Request $request, Wilayah $wilayah)
     {
-        $validated = $request->validate([
-            'nama' => 'required|string|max:255|unique:wilayahs,nama,' . $wilayah->id,
-            'tipe' => 'required|in:Kecamatan,Kelurahan,Desa,Kota/Kabupaten',
-            'kode_pos' => 'nullable|string|max:10',
-            'deskripsi' => 'nullable|string',
-        ]);
+        $validated = $request->validate($this->validationRules($wilayah));
 
         $wilayah->update($validated);
 
-        return redirect()->route('admin.wilayah.index')->with('success', 'Data wilayah berhasil diperbarui!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data wilayah berhasil diperbarui!');
     }
 
     public function destroy(Wilayah $wilayah)
     {
         $wilayah->delete();
-        return redirect()->route('admin.wilayah.index')->with('success', 'Data wilayah berhasil dihapus!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data wilayah berhasil dihapus!');
     }
 }

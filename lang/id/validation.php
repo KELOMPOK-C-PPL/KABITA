@@ -1,6 +1,6 @@
 <?php
 
-$invalidSelection = 'Nilai :attribute yang dipilih tidak valid.';
+$invalidSelected = 'Nilai :attribute yang dipilih tidak valid.';
 
 return [
 
@@ -50,7 +50,7 @@ return [
     'doesnt_start_with' => 'Isian :attribute tidak boleh diawali dengan: :values.',
     'email' => 'Isian :attribute harus berupa alamat email yang valid.',
     'ends_with' => 'Isian :attribute harus diakhiri dengan salah satu dari: :values.',
-    'enum' => $invalidSelection,
+    'enum' => $invalidSelected,
     'exists' => 'Nilai :attribute yang dipilih tidak valid atau tidak ditemukan.',
     'extensions' => 'Isian :attribute harus memiliki ekstensi salah satu dari: :values.',
     'file' => 'Isian :attribute harus berupa berkas.',
@@ -68,7 +68,7 @@ return [
         'string' => 'Isian :attribute harus memiliki :value karakter atau lebih.',
     ],
     'image' => 'Isian :attribute harus berupa gambar.',
-    'in' => $invalidSelection,
+    'in' => $invalidSelected,
     'in_array' => 'Isian :attribute tidak terdapat dalam :other.',
     'integer' => 'Isian :attribute harus berupa bilangan bulat.',
     'ip' => 'Isian :attribute harus berupa alamat IP yang valid.',
@@ -111,7 +111,7 @@ return [
     'missing_with' => 'Isian :attribute tidak boleh diisi jika terdapat :values.',
     'missing_with_all' => 'Isian :attribute tidak boleh diisi jika terdapat :values.',
     'multiple_of' => 'Isian :attribute harus merupakan kelipatan dari :value.',
-    'not_in' => $invalidSelection,
+    'not_in' => $invalidSelected,
     'not_regex' => 'Format isian :attribute tidak valid.',
     'numeric' => 'Isian :attribute harus berupa angka.',
     'password' => [

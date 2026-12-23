@@ -8,6 +8,26 @@ use Illuminate\Http\Request;
 
 class TransportasiController extends Controller
 {
+    private const ROUTE_INDEX = 'admin.transportasi.index';
+    private const RULE_STRING_255 = 'required|string|max:255';
+    private const RULE_STRING_100 = 'required|string|max:100';
+
+    private function validationRules(): array
+    {
+        return [
+            'nama_moda'              => self::RULE_STRING_255,
+            'tipe'                   => 'required|in:Bus,Angkot,Kereta,Feeder',
+            'kode_trayek'            => self::RULE_STRING_100,
+            'rute_asal'              => self::RULE_STRING_255,
+            'rute_tujuan'            => self::RULE_STRING_255,
+            'titik_pemberhentian'    => 'required|string',
+            'jadwal_operasional'     => self::RULE_STRING_255,
+            'tarif'                  => self::RULE_STRING_100,
+            'status_operasional'     => 'required|in:normal,terkendala,perbaikan,tidak_beroperasi',
+            'keterangan_operasional' => 'nullable|string',
+            'is_active'              => 'boolean',
+        ];
+    }
     /**
      * Menampilkan daftar transportasi umum untuk dikelola Admin (FR-24)
      */
@@ -44,23 +64,11 @@ class TransportasiController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'nama_moda' => 'required|string|max:255',
-            'tipe' => 'required|in:Bus,Angkot,Kereta,Feeder',
-            'kode_trayek' => 'required|string|max:100',
-            'rute_asal' => 'required|string|max:255',
-            'rute_tujuan' => 'required|string|max:255',
-            'titik_pemberhentian' => 'required|string',
-            'jadwal_operasional' => 'required|string|max:255',
-            'tarif' => 'required|string|max:100',
-            'status_operasional' => 'required|in:normal,terkendala,perbaikan,tidak_beroperasi',
-            'keterangan_operasional' => 'nullable|string',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate($this->validationRules());
 
         Transportasi::create($validated);
 
-        return redirect()->route('admin.transportasi.index')->with('success', 'Data transportasi berhasil ditambahkan!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data transportasi berhasil ditambahkan!');
     }
 
     public function edit(Transportasi $transportasi)
@@ -73,28 +81,16 @@ class TransportasiController extends Controller
      */
     public function update(Request $request, Transportasi $transportasi)
     {
-        $validated = $request->validate([
-            'nama_moda' => 'required|string|max:255',
-            'tipe' => 'required|in:Bus,Angkot,Kereta,Feeder',
-            'kode_trayek' => 'required|string|max:100',
-            'rute_asal' => 'required|string|max:255',
-            'rute_tujuan' => 'required|string|max:255',
-            'titik_pemberhentian' => 'required|string',
-            'jadwal_operasional' => 'required|string|max:255',
-            'tarif' => 'required|string|max:100',
-            'status_operasional' => 'required|in:normal,terkendala,perbaikan,tidak_beroperasi',
-            'keterangan_operasional' => 'nullable|string',
-            'is_active' => 'boolean',
-        ]);
+        $validated = $request->validate($this->validationRules());
 
         $transportasi->update($validated);
 
-        return redirect()->route('admin.transportasi.index')->with('success', 'Data transportasi berhasil diperbarui!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data transportasi berhasil diperbarui!');
     }
 
     public function destroy(Transportasi $transportasi)
     {
         $transportasi->delete();
-        return redirect()->route('admin.transportasi.index')->with('success', 'Data transportasi berhasil dihapus!');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data transportasi berhasil dihapus!');
     }
 }
