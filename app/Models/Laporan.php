@@ -10,6 +10,24 @@ class Laporan extends Model
 {
     use HasFactory;
 
+    public const STATUS_PENDING = 'pending';
+    public const STATUS_DIVERIFIKASI = 'diverifikasi';
+    public const STATUS_DIPROSES = 'diproses';
+    public const STATUS_SELESAI = 'selesai';
+    public const STATUS_DITOLAK = 'ditolak';
+
+    public const STATUSES = [
+        self::STATUS_PENDING,
+        self::STATUS_DIVERIFIKASI,
+        self::STATUS_DIPROSES,
+        self::STATUS_SELESAI,
+        self::STATUS_DITOLAK,
+    ];
+
+    public const FOTO_DISK = 'public';
+    public const FOTO_DIR = 'fotos';
+    public const FOTO_PENYELESAIAN_DIR = 'fotos-penyelesaian';
+
     protected $fillable = [
         'kode_tiket',
         'user_id',
@@ -73,27 +91,27 @@ class Laporan extends Model
 
     public function isPending(): bool
     {
-        return $this->status === 'pending';
+        return $this->status === self::STATUS_PENDING;
     }
 
     public function isVerified(): bool
     {
-        return $this->status === 'diverifikasi';
+        return $this->status === self::STATUS_DIVERIFIKASI;
     }
 
     public function isDiproses(): bool
     {
-        return $this->status === 'diproses';
+        return $this->status === self::STATUS_DIPROSES;
     }
 
     public function isSelesai(): bool
     {
-        return $this->status === 'selesai';
+        return $this->status === self::STATUS_SELESAI;
     }
 
     public function isDitolak(): bool
     {
-        return $this->status === 'ditolak';
+        return $this->status === self::STATUS_DITOLAK;
     }
 
     public function isMenungguHapus(): bool
@@ -127,11 +145,11 @@ class Laporan extends Model
     public function getBadgeColorAttribute(): string
     {
         return match($this->status) {
-            'pending' => 'yellow',
-            'diverifikasi' => 'blue',
-            'diproses' => 'purple',
-            'selesai' => 'green',
-            'ditolak' => 'red',
+            self::STATUS_PENDING => 'yellow',
+            self::STATUS_DIVERIFIKASI => 'blue',
+            self::STATUS_DIPROSES => 'purple',
+            self::STATUS_SELESAI => 'green',
+            self::STATUS_DITOLAK => 'red',
             default => 'gray',
         };
     }
@@ -139,11 +157,11 @@ class Laporan extends Model
     public function getStatusLabelAttribute(): string
     {
         return match($this->status) {
-            'pending' => 'Menunggu Verifikasi',
-            'diverifikasi' => 'Terverifikasi',
-            'diproses' => 'Sedang Ditindaklanjuti',
-            'selesai' => 'Selesai Ditangani',
-            'ditolak' => 'Ditolak',
+            self::STATUS_PENDING => 'Menunggu Verifikasi',
+            self::STATUS_DIVERIFIKASI => 'Terverifikasi',
+            self::STATUS_DIPROSES => 'Sedang Ditindaklanjuti',
+            self::STATUS_SELESAI => 'Selesai Ditangani',
+            self::STATUS_DITOLAK => 'Ditolak',
             default => ucfirst($this->status),
         };
     }

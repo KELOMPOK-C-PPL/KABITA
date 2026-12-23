@@ -257,6 +257,69 @@ class KelolaLaporanTest extends TestCase
         $this->assertSame(1, Notifikasi::where('user_id', $this->warga->id)->count());
     }
 
+    public function test_penolakan_memvalidasi_batas_alasan_dan_tidak_mengubah_laporan_saat_gagal(): void
+    {
+        $laporan = Laporan::create([
+            'kode_tiket' => 'KBT-2026REJ1', 'user_id' => $this->warga->id,
+            'kategori_id' => $this->kategori->id, 'judul' => 'Laporan untuk uji alasan',
+            'latitude' => -6.9175, 'longitude' => 107.6191, 'wilayah' => 'Soreang',
+            'deskripsi' => 'Deskripsi laporan yang cukup panjang untuk pengujian.',
+            'tingkat_keparahan' => 'sedang', 'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->admin);
+
+        $this->post(route('admin.laporan.reject', $laporan), ['tindak_lanjut' => 'tidak'])
+            ->assertSessionHasErrors('tindak_lanjut');
+        $this->post(route('admin.laporan.reject', $laporan), ['tindak_lanjut' => str_repeat('a', 1001)])
+            ->assertSessionHasErrors('tindak_lanjut');
+
+        $this->assertSame('pending', $laporan->fresh()->status);
+        $this->assertDatabaseCount('laporan_status_logs', 0);
+        $this->assertDatabaseCount('verifikasis', 0);
+        $this->assertDatabaseCount('notifikasis', 0);
+
+        $alasan = 'Lokasi tidak jelas dan perlu dilengkapi.';
+        $this->post(route('admin.laporan.reject', $laporan), ['tindak_lanjut' => $alasan])
+            ->assertRedirect(route('admin.antrian'));
+
+        $this->assertDatabaseHas('laporan_status_logs', [
+            'laporan_id' => $laporan->id, 'changed_by' => $this->admin->id,
+            'status_dari' => 'pending', 'status_ke' => 'ditolak', 'catatan' => $alasan,
+        ]);
+        $this->assertDatabaseHas('verifikasis', [
+            'laporan_id' => $laporan->id, 'status' => 'ditolak', 'alasan_penolakan' => $alasan,
+        ]);
+        $this->assertDatabaseHas('notifikasis', [
+            'user_id' => $this->warga->id, 'laporan_id' => $laporan->id,
+        ]);
+    }
+
+    public function test_laporan_yang_sudah_diproses_tidak_dapat_diverifikasi_atau_ditolak_ulang(): void
+    {
+        $laporan = Laporan::create([
+            'kode_tiket' => 'KBT-2026REJ2', 'user_id' => $this->warga->id,
+            'kategori_id' => $this->kategori->id, 'judul' => 'Laporan sudah terverifikasi',
+            'latitude' => -6.9175, 'longitude' => 107.6191, 'wilayah' => 'Soreang',
+            'deskripsi' => 'Deskripsi laporan yang cukup panjang untuk pengujian.',
+            'tingkat_keparahan' => 'sedang', 'status' => 'diverifikasi',
+        ]);
+        LaporanStatusLog::create([
+            'laporan_id' => $laporan->id, 'changed_by' => $this->admin->id,
+            'status_dari' => 'pending', 'status_ke' => 'diverifikasi', 'catatan' => 'Sudah diperiksa.',
+        ]);
+
+        $this->actingAs($this->admin)
+            ->post(route('admin.laporan.approve', $laporan))->assertRedirect();
+        $this->post(route('admin.laporan.reject', $laporan), ['tindak_lanjut' => 'Alasan penolakan valid.'])
+            ->assertRedirect();
+
+        $this->assertSame('diverifikasi', $laporan->fresh()->status);
+        $this->assertDatabaseCount('laporan_status_logs', 1);
+        $this->assertDatabaseCount('verifikasis', 0);
+        $this->assertDatabaseCount('notifikasis', 0);
+    }
+
     public function test_dinas_dapat_verifikasi_dan_tolak_laporan_instansinya_serta_dibatasi_lintas_instansi(): void
     {
         $kategoriLain = Kategori::create([
@@ -357,12 +420,18 @@ class KelolaLaporanTest extends TestCase
         $logs = LaporanStatusLog::where('laporan_id', $laporan->id)->orderBy('id')->get();
         $this->assertCount(4, $logs);
         $this->assertSame(['pending', 'diverifikasi', 'diproses', 'selesai'], $logs->pluck('status_ke')->all());
+        $this->assertSame([null, 'pending', 'diverifikasi', 'diproses'], $logs->pluck('status_dari')->all());
+        $this->assertSame([
+            $this->warga->id, $this->admin->id, $this->dinas->id, $this->dinas->id,
+        ], $logs->pluck('changed_by')->all());
 
         // 5. Tampil di detail Admin/Dinas dan detail Warga
         $this->actingAs($this->admin)
             ->get(route('admin.laporan.show', $laporan))
             ->assertOk()
             ->assertSee('Riwayat Perubahan Status')
+            ->assertSee('Admin Sprint 1')
+            ->assertSee('Petugas Dinas PU')
             ->assertSee('Tim teknisi sedang menuju lokasi perbaikan.')
             ->assertSee('Lampu jalan sudah diganti dan menyala normal.');
 
@@ -371,5 +440,24 @@ class KelolaLaporanTest extends TestCase
             ->assertOk()
             ->assertSee('Riwayat Perubahan Status')
             ->assertSee('Lampu jalan sudah diganti dan menyala normal.');
+    }
+
+    public function test_warga_hanya_dapat_melihat_riwayat_laporan_miliknya(): void
+    {
+        $laporanWargaLain = Laporan::create([
+            'kode_tiket' => 'KBT-2026OTH1', 'user_id' => $this->dinas->id,
+            'kategori_id' => $this->kategori->id, 'judul' => 'Laporan privat warga lain',
+            'latitude' => -6.9175, 'longitude' => 107.6191, 'wilayah' => 'Soreang',
+            'deskripsi' => 'Deskripsi laporan privat yang cukup panjang.',
+            'tingkat_keparahan' => 'sedang', 'status' => 'ditolak',
+        ]);
+        LaporanStatusLog::create([
+            'laporan_id' => $laporanWargaLain->id, 'changed_by' => $this->admin->id,
+            'status_dari' => 'pending', 'status_ke' => 'ditolak', 'catatan' => 'Catatan yang bersifat privat.',
+        ]);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.laporan.show', $laporanWargaLain))
+            ->assertForbidden();
     }
 }

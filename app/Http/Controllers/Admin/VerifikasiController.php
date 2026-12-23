@@ -7,12 +7,18 @@ use App\Models\Laporan;
 use App\Models\LaporanStatusLog;
 use App\Models\Notifikasi;
 use App\Models\Verifikasi;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class VerifikasiController extends Controller
 {
+    private const ROUTE_ANTRIAN = 'admin.antrian';
+    private const ROUTE_PERMOHONAN_HAPUS = 'admin.permohonan-hapus';
+    private const MSG_SUDAH_DIPROSES = 'Laporan ini sudah diproses.';
+    private const MSG_TIDAK_MENGHAPUS = 'Laporan ini tidak sedang dalam permohonan penghapusan.';
+
     private function authorizeDinasScope(Laporan $laporan): void
     {
         $user = Auth::user();
@@ -35,108 +41,126 @@ class VerifikasiController extends Controller
         ]);
     }
 
-    public function approve(Request $request, Laporan $laporan)
+    private function syncVerifikasi(Laporan $laporan, string $status, ?string $alasanPenolakan = null): void
+    {
+        Verifikasi::updateOrCreate(
+            ['laporan_id' => $laporan->id],
+            [
+                Verifikasi::administratorColumn() => Auth::id(),
+                'status'             => $status,
+                'alasan_penolakan'   => $alasanPenolakan,
+                'tanggal_verifikasi' => now(),
+            ]
+        );
+    }
+
+    private function formatLaporanLabel(Laporan $laporan, string $fallbackPrefix = 'Masalah #'): string
+    {
+        return 'Laporan "' . ($laporan->judul ?? $fallbackPrefix . $laporan->id) . '"';
+    }
+
+    private function notifyReporter(Laporan $laporan, string $judul, string $pesan): void
+    {
+        if (! $laporan->user_id) {
+            return;
+        }
+
+        Notifikasi::create([
+            'user_id'    => $laporan->user_id,
+            'laporan_id' => $laporan->id,
+            'judul'      => $judul,
+            'pesan'      => $pesan,
+        ]);
+    }
+
+    private function deleteLaporanFiles(Laporan $laporan): void
+    {
+        foreach ([$laporan->foto, $laporan->foto_penyelesaian] as $file) {
+            if ($file) {
+                Storage::disk(Laporan::FOTO_DISK)->delete($file);
+            }
+        }
+    }
+
+    public function approve(Request $request, Laporan $laporan): RedirectResponse
     {
         $this->authorizeDinasScope($laporan);
 
-        if ($laporan->status !== 'pending') {
-            return back()->with('error', 'Laporan ini sudah diproses.');
+        if (! $laporan->isPending()) {
+            return back()->with('error', self::MSG_SUDAH_DIPROSES);
         }
 
         $statusLama = $laporan->status;
         $tindakLanjut = $request->tindak_lanjut ?? 'Laporan telah diverifikasi oleh administrator dan diteruskan ke dinas terkait.';
 
-        Verifikasi::updateOrCreate(
-            ['laporan_id' => $laporan->id],
-            [
-                Verifikasi::administratorColumn() => Auth::id(),
-                'status'             => 'diverifikasi',
-                'alasan_penolakan'   => null,
-                'tanggal_verifikasi' => now(),
-            ]
-        );
+        $this->syncVerifikasi($laporan, Laporan::STATUS_DIVERIFIKASI);
 
         $laporan->update([
-            'status'          => 'diverifikasi',
+            'status'          => Laporan::STATUS_DIVERIFIKASI,
             'tindak_lanjut'   => $tindakLanjut,
             'tanggal_selesai' => null,
         ]);
 
-        $this->recordStatusLog($laporan, $statusLama, 'diverifikasi', $tindakLanjut);
+        $this->recordStatusLog($laporan, $statusLama, Laporan::STATUS_DIVERIFIKASI, $tindakLanjut);
 
-        // Kirim notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
-        if ($laporan->user_id) {
-            Notifikasi::create([
-                'user_id'    => $laporan->user_id,
-                'laporan_id' => $laporan->id,
-                'judul'      => 'Laporan Berhasil Diverifikasi',
-                'pesan'      => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" telah disetujui dan dipublikasikan.',
-            ]);
-        }
+        $this->notifyReporter(
+            $laporan,
+            'Laporan Berhasil Diverifikasi',
+            $this->formatLaporanLabel($laporan) . ' telah disetujui dan dipublikasikan.'
+        );
 
-        return redirect()->route('admin.antrian')
+        return redirect()->route(self::ROUTE_ANTRIAN)
             ->with('success', 'Laporan berhasil diverifikasi dan dipublikasikan.');
     }
 
-    public function reject(Request $request, Laporan $laporan)
+    public function reject(Request $request, Laporan $laporan): RedirectResponse
     {
         $this->authorizeDinasScope($laporan);
 
         $validated = $request->validate([
-            'tindak_lanjut' => 'required|string|min:5|max:1000',
+            'tindak_lanjut' => 'required|string|min:10|max:1000',
         ], [
             'tindak_lanjut.required' => 'Alasan penolakan wajib diisi saat menolak laporan.',
-            'tindak_lanjut.min'      => 'Alasan penolakan minimal 5 karakter.',
+            'tindak_lanjut.min'      => 'Alasan penolakan minimal 10 karakter.',
         ]);
 
-        if ($laporan->status !== 'pending') {
-            return back()->with('error', 'Laporan ini sudah diproses.');
+        if (! $laporan->isPending()) {
+            return back()->with('error', self::MSG_SUDAH_DIPROSES);
         }
 
         $statusLama = $laporan->status;
+        $alasan = $validated['tindak_lanjut'];
 
-        Verifikasi::updateOrCreate(
-            ['laporan_id' => $laporan->id],
-            [
-                Verifikasi::administratorColumn() => Auth::id(),
-                'status'             => 'ditolak',
-                'alasan_penolakan'   => $validated['tindak_lanjut'],
-                'tanggal_verifikasi' => now(),
-            ]
-        );
+        $this->syncVerifikasi($laporan, Laporan::STATUS_DITOLAK, $alasan);
 
         $laporan->update([
-            'status'          => 'ditolak',
-            'tindak_lanjut'   => $validated['tindak_lanjut'],
+            'status'          => Laporan::STATUS_DITOLAK,
+            'tindak_lanjut'   => $alasan,
             'tanggal_selesai' => null,
         ]);
 
-        $this->recordStatusLog($laporan, $statusLama, 'ditolak', $validated['tindak_lanjut']);
+        $this->recordStatusLog($laporan, $statusLama, Laporan::STATUS_DITOLAK, $alasan);
 
-        // Kirim notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
-        if ($laporan->user_id) {
-            Notifikasi::create([
-                'user_id'    => $laporan->user_id,
-                'laporan_id' => $laporan->id,
-                'judul'      => 'Laporan Ditolak',
-                'pesan'      => 'Laporan "' . ($laporan->judul ?? 'Masalah #' . $laporan->id) . '" ditolak dengan alasan: ' . $validated['tindak_lanjut'],
-            ]);
-        }
+        $this->notifyReporter(
+            $laporan,
+            'Laporan Ditolak',
+            $this->formatLaporanLabel($laporan) . ' ditolak dengan alasan: ' . $alasan
+        );
 
-        return redirect()->route('admin.antrian')
+        return redirect()->route(self::ROUTE_ANTRIAN)
             ->with('success', 'Laporan telah ditolak.');
     }
 
     /**
      * Memperbarui status penanganan dan mencatat tindak lanjut laporan (FR-14, FR-15)
      */
-    public function updateStatus(Request $request, Laporan $laporan)
+    public function updateStatus(Request $request, Laporan $laporan): RedirectResponse
     {
         $this->authorizeDinasScope($laporan);
 
         $validated = $request->validate([
-            'status'            => 'required|in:pending,diverifikasi,diproses,selesai,ditolak',
-            'tindak_lanjut'     => 'required_if:status,ditolak|nullable|string|max:1000',
+            'status'            => 'required|in:' . implode(',', Laporan::STATUSES),
+            'tindak_lanjut'     => 'required_if:status,' . Laporan::STATUS_DITOLAK . '|nullable|string|max:1000',
             'foto_penyelesaian' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
         ], [
             'tindak_lanjut.required_if' => 'Alasan penolakan wajib diisi jika status laporan ditolak.',
@@ -147,16 +171,16 @@ class VerifikasiController extends Controller
         $statusLama = $laporan->status;
         $status = $validated['status'];
         $tindakLanjut = $validated['tindak_lanjut'] ?? null;
-        $tanggalSelesai = $status === 'selesai'
+        $tanggalSelesai = $status === Laporan::STATUS_SELESAI
             ? (($laporan->isSelesai() ? $laporan->tanggal_selesai : null) ?? now())
             : null;
 
         $fotoPenyelesaian = $laporan->foto_penyelesaian;
         if ($request->hasFile('foto_penyelesaian')) {
             if ($laporan->foto_penyelesaian) {
-                Storage::disk('public')->delete($laporan->foto_penyelesaian);
+                Storage::disk(Laporan::FOTO_DISK)->delete($laporan->foto_penyelesaian);
             }
-            $fotoPenyelesaian = $request->file('foto_penyelesaian')->store('fotos-penyelesaian', 'public');
+            $fotoPenyelesaian = $request->file('foto_penyelesaian')->store(Laporan::FOTO_PENYELESAIAN_DIR, Laporan::FOTO_DISK);
         }
 
         $laporan->update([
@@ -166,67 +190,55 @@ class VerifikasiController extends Controller
             'foto_penyelesaian' => $fotoPenyelesaian,
         ]);
 
-        // Buat atau perbarui catatan verifikasi
-        Verifikasi::updateOrCreate(
-            ['laporan_id' => $laporan->id],
-            [
-                Verifikasi::administratorColumn() => Auth::id(),
-                'status'             => $status === 'ditolak' ? 'ditolak' : 'diverifikasi',
-                'alasan_penolakan'   => $status === 'ditolak' ? $tindakLanjut : null,
-                'tanggal_verifikasi' => now(),
-            ]
+        $isDitolak = $status === Laporan::STATUS_DITOLAK;
+        $this->syncVerifikasi(
+            $laporan,
+            $isDitolak ? Laporan::STATUS_DITOLAK : Laporan::STATUS_DIVERIFIKASI,
+            $isDitolak ? $tindakLanjut : null
         );
 
         $this->recordStatusLog($laporan, $statusLama, $status, $tindakLanjut);
 
-        // Notifikasi ke warga (FR-29) — hanya jika laporan memiliki user_id terdaftar
-        if ($laporan->user_id) {
-            $statusLabels = [
-                'diverifikasi' => 'Terverifikasi',
-                'diproses'     => 'Sedang Diproses / Ditindaklanjuti',
-                'selesai'      => 'Selesai Ditangani',
-                'ditolak'      => 'Ditolak',
-                'pending'      => 'Menunggu Verifikasi',
-            ];
+        $statusLabels = [
+            Laporan::STATUS_DIVERIFIKASI => 'Terverifikasi',
+            Laporan::STATUS_DIPROSES     => 'Sedang Diproses / Ditindaklanjuti',
+            Laporan::STATUS_SELESAI      => 'Selesai Ditangani',
+            Laporan::STATUS_DITOLAK      => 'Ditolak',
+            Laporan::STATUS_PENDING      => 'Menunggu Verifikasi',
+        ];
+        $statusLabel = $statusLabels[$status] ?? $status;
 
-            Notifikasi::create([
-                'user_id'    => $laporan->user_id,
-                'laporan_id' => $laporan->id,
-                'judul'      => 'Status Laporan: ' . ($statusLabels[$status] ?? $status),
-                'pesan'      => 'Laporan "' . ($laporan->judul ?? 'Laporan #' . $laporan->id) . '" statusnya kini ' . ($statusLabels[$status] ?? $status) . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : ''),
-            ]);
-        }
+        $this->notifyReporter(
+            $laporan,
+            'Status Laporan: ' . $statusLabel,
+            $this->formatLaporanLabel($laporan, 'Laporan #') . ' statusnya kini ' . $statusLabel . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : '')
+        );
 
+        $pesanSukses = 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!';
         if ($request->filled('redirect_to')) {
-            return redirect($request->redirect_to)->with('success', 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!');
+            return redirect($request->redirect_to)->with('success', $pesanSukses);
         }
 
-        return redirect()->route('admin.antrian')->with('success', 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!');
+        return redirect()->route(self::ROUTE_ANTRIAN)->with('success', $pesanSukses);
     }
 
-    public function approveDelete(Laporan $laporan)
+    public function approveDelete(Laporan $laporan): RedirectResponse
     {
         if (! $laporan->isMenungguHapus()) {
-            return back()->with('error', 'Laporan ini tidak sedang dalam permohonan penghapusan.');
+            return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
         }
 
-        if ($laporan->foto) {
-            Storage::disk('public')->delete($laporan->foto);
-        }
-        if ($laporan->foto_penyelesaian) {
-            Storage::disk('public')->delete($laporan->foto_penyelesaian);
-        }
-
+        $this->deleteLaporanFiles($laporan);
         $laporan->delete();
 
-        return redirect()->route('admin.permohonan-hapus')
+        return redirect()->route(self::ROUTE_PERMOHONAN_HAPUS)
             ->with('success', 'Laporan berhasil dihapus sesuai permohonan warga.');
     }
 
-    public function rejectDelete(Request $request, Laporan $laporan)
+    public function rejectDelete(Request $request, Laporan $laporan): RedirectResponse
     {
         if (! $laporan->isMenungguHapus()) {
-            return back()->with('error', 'Laporan ini tidak sedang dalam permohonan penghapusan.');
+            return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
         }
 
         $request->validate([
@@ -241,7 +253,7 @@ class VerifikasiController extends Controller
             'tanggal_pengajuan_hapus' => null,
         ]);
 
-        return redirect()->route('admin.permohonan-hapus')
+        return redirect()->route(self::ROUTE_PERMOHONAN_HAPUS)
             ->with('success', 'Permohonan hapus laporan telah ditolak. Laporan tetap aktif.');
     }
 }

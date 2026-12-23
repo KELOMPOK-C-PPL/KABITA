@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Storage;
 
 class LokasiController extends Controller
 {
+    private const ROUTE_INDEX = 'admin.lokasi.index';
+    private const FOTO_DISK = 'public';
+    private const FOTO_DIR = 'lokasi';
+    private const RULE_NUMERIC = 'required|numeric';
+
     const KECAMATAN = [
         'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 
         'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
@@ -32,26 +37,36 @@ class LokasiController extends Controller
         return view('admin.lokasi.create', compact('kategoris', 'kecamatan'));
     }
 
+    private function validationRules(bool $withRelations = false): array
+    {
+        $rules = [
+            'nama'            => 'required|string|max:200',
+            'alamat'          => 'required|string|max:500',
+            'wilayah'         => 'required|string',
+            'latitude'        => self::RULE_NUMERIC,
+            'longitude'       => self::RULE_NUMERIC,
+            'deskripsi'       => 'nullable|string',
+            'harga_per_bulan' => 'nullable|string|max:50',
+            'kontak'          => 'nullable|string|max:20',
+            'foto'            => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
+        ];
+
+        if ($withRelations) {
+            $rules['is_active'] = 'boolean';
+            $rules['kategoris'] = 'nullable|array';
+            $rules['kategoris.*'] = 'exists:kategoris,id';
+        }
+
+        return $rules;
+    }
+
     public function store(Request $request)
     {
-        $request->validate([
-            'nama' => 'required|string|max:200',
-            'alamat' => 'required|string|max:500',
-            'wilayah' => 'required|string',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'deskripsi' => 'nullable|string',
-            'harga_per_bulan' => 'nullable|string|max:50',
-            'kontak' => 'nullable|string|max:20',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-            'is_active' => 'boolean',
-            'kategoris' => 'nullable|array',
-            'kategoris.*' => 'exists:kategoris,id',
-        ]);
+        $request->validate($this->validationRules(true));
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
-            $fotoPath = $request->file('foto')->store('lokasi', 'public');
+            $fotoPath = $request->file('foto')->store(self::FOTO_DIR, self::FOTO_DISK);
         }
 
         $lokasi = Lokasi::create([
@@ -71,7 +86,7 @@ class LokasiController extends Controller
             $lokasi->kategoris()->attach($request->kategoris);
         }
 
-        return redirect()->route('admin.lokasi.index')->with('success', 'Lokasi kos berhasil ditambahkan.');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Lokasi kos berhasil ditambahkan.');
     }
 
     public function edit(Lokasi $lokasi)
@@ -84,24 +99,14 @@ class LokasiController extends Controller
 
     public function update(Request $request, Lokasi $lokasi)
     {
-        $request->validate([
-            'nama' => 'required|string|max:200',
-            'alamat' => 'required|string|max:500',
-            'wilayah' => 'required|string',
-            'latitude' => 'required|numeric',
-            'longitude' => 'required|numeric',
-            'deskripsi' => 'nullable|string',
-            'harga_per_bulan' => 'nullable|string|max:50',
-            'kontak' => 'nullable|string|max:20',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg|max:5120',
-        ]);
+        $request->validate($this->validationRules());
 
         $fotoPath = $lokasi->foto;
         if ($request->hasFile('foto')) {
             if ($lokasi->foto) {
-                Storage::disk('public')->delete($lokasi->foto);
+                Storage::disk(self::FOTO_DISK)->delete($lokasi->foto);
             }
-            $fotoPath = $request->file('foto')->store('lokasi', 'public');
+            $fotoPath = $request->file('foto')->store(self::FOTO_DIR, self::FOTO_DISK);
         }
 
         $lokasi->update([
@@ -119,13 +124,13 @@ class LokasiController extends Controller
 
         $lokasi->kategoris()->sync($request->kategoris ?? []);
 
-        return redirect()->route('admin.lokasi.index')->with('success', 'Lokasi kos berhasil diperbarui.');
+        return redirect()->route(self::ROUTE_INDEX)->with('success', 'Lokasi kos berhasil diperbarui.');
     }
 
     public function destroy(Lokasi $lokasi)
     {
         if ($lokasi->foto) {
-            Storage::disk('public')->delete($lokasi->foto);
+            Storage::disk(self::FOTO_DISK)->delete($lokasi->foto);
         }
         $lokasi->kategoris()->detach();
         $lokasi->delete();

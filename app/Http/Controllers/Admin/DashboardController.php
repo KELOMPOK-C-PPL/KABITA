@@ -14,19 +14,24 @@ use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
+    private function isDinasScoped(?\App\Models\User $user): bool
+    {
+        return (bool) ($user && $user->isDinas() && $user->instansi);
+    }
+
     public function index()
     {
         $user = Auth::user();
-        $isDinas = $user && $user->isDinas() && $user->instansi;
+        $isDinas = $this->isDinasScoped($user);
         $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
 
         $stats = [
             'total_laporan' => $scopeDinas(Laporan::query())->count(),
-            'pending' => $scopeDinas(Laporan::where('status', 'pending'))->count(),
-            'diverifikasi' => $scopeDinas(Laporan::where('status', 'diverifikasi'))->count(),
-            'diproses' => $scopeDinas(Laporan::where('status', 'diproses'))->count(),
-            'selesai' => $scopeDinas(Laporan::where('status', 'selesai'))->count(),
-            'ditolak' => $scopeDinas(Laporan::where('status', 'ditolak'))->count(),
+            'pending' => $scopeDinas(Laporan::where('status', Laporan::STATUS_PENDING))->count(),
+            'diverifikasi' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIVERIFIKASI))->count(),
+            'diproses' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIPROSES))->count(),
+            'selesai' => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
+            'ditolak' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DITOLAK))->count(),
             'total_transportasi' => Transportasi::where('is_active', true)->count(),
             'total_wilayah' => Wilayah::count(),
             'total_warga' => User::where('role', 'warga')->count(),
@@ -76,15 +81,15 @@ class DashboardController extends Controller
     public function kelolaLaporan(Request $request)
     {
         $user = Auth::user();
-        $isDinas = $user && $user->isDinas() && $user->instansi;
+        $isDinas = $this->isDinasScoped($user);
         $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
 
         $metrik = [
             'total'        => $scopeDinas(Laporan::query())->count(),
-            'pending'      => $scopeDinas(Laporan::where('status', 'pending'))->count(),
-            'diverifikasi' => $scopeDinas(Laporan::where('status', 'diverifikasi'))->count(),
-            'diproses'     => $scopeDinas(Laporan::where('status', 'diproses'))->count(),
-            'selesai'      => $scopeDinas(Laporan::where('status', 'selesai'))->count(),
+            'pending'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_PENDING))->count(),
+            'diverifikasi' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIVERIFIKASI))->count(),
+            'diproses'     => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIPROSES))->count(),
+            'selesai'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
         ];
 
         $query = Laporan::with(['user', 'kategori']);
@@ -134,8 +139,8 @@ class DashboardController extends Controller
     public function antrian()
     {
         $user = Auth::user();
-        $query = Laporan::with(['user', 'kategori'])->where('status', 'pending');
-        if ($user && $user->isDinas() && $user->instansi) {
+        $query = Laporan::with(['user', 'kategori'])->where('status', Laporan::STATUS_PENDING);
+        if ($this->isDinasScoped($user)) {
             $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
         }
         $laporans = $query->latest()->paginate(15);
@@ -158,7 +163,7 @@ class DashboardController extends Controller
         $user = Auth::user();
         $laporan->load(['user', 'kategori', 'komentars.user', 'verifikasi', 'statusLogs.changedByUser']);
 
-        if ($user && $user->isDinas() && $user->instansi && $laporan->kategori?->dinas_terkait !== $user->instansi) {
+        if ($this->isDinasScoped($user) && $laporan->kategori?->dinas_terkait !== $user->instansi) {
             abort(403, 'Anda tidak memiliki akses ke laporan di luar instansi Anda.');
         }
 
