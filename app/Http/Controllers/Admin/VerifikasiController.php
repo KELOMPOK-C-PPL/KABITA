@@ -22,10 +22,17 @@ class VerifikasiController extends Controller
     private function authorizeDinasScope(Laporan $laporan): void
     {
         $user = Auth::user();
-        if ($user && $user->isDinas() && $user->instansi) {
+
+        if ($user && $user->isDinas()) {
+            // Jika dinas tidak memiliki instansi terdaftar, tolak semua akses
+            if (! $user->instansi) {
+                abort(403, 'Akun dinas Anda belum memiliki instansi terdaftar. Hubungi administrator.');
+            }
+
+            // Pastikan laporan masuk dalam kategori yang menjadi wewenang instansi ini
             $laporan->loadMissing('kategori');
             if ($laporan->kategori?->dinas_terkait !== $user->instansi) {
-                abort(403, 'Anda tidak memiliki akses untuk memproses laporan di luar instansi Anda.');
+                abort(403, 'Laporan ini bukan wewenang instansi ' . $user->instansi . '.');
             }
         }
     }
@@ -115,7 +122,7 @@ class VerifikasiController extends Controller
 
     public function reject(Request $request, Laporan $laporan): RedirectResponse
     {
-        $this->authorizeDinasScope($laporan);
+        $this->authorizeForDinas($laporan);
 
         $validated = $request->validate([
             'tindak_lanjut' => 'required|string|min:10|max:1000',
@@ -156,7 +163,7 @@ class VerifikasiController extends Controller
      */
     public function updateStatus(Request $request, Laporan $laporan): RedirectResponse
     {
-        $this->authorizeDinasScope($laporan);
+        $this->authorizeForDinas($laporan);
 
         $validated = $request->validate([
             'status'            => 'required|in:' . implode(',', Laporan::STATUSES),
@@ -224,6 +231,8 @@ class VerifikasiController extends Controller
 
     public function approveDelete(Laporan $laporan): RedirectResponse
     {
+        $this->authorizeForDinas($laporan);
+
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
         }
@@ -237,6 +246,8 @@ class VerifikasiController extends Controller
 
     public function rejectDelete(Request $request, Laporan $laporan): RedirectResponse
     {
+        $this->authorizeForDinas($laporan);
+
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
         }

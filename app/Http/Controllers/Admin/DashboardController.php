@@ -172,10 +172,16 @@ class DashboardController extends Controller
 
     public function permohonanHapus()
     {
-        $laporans = Laporan::with(['user', 'kategori'])
-            ->where('status_penghapusan', 'menunggu_verifikasi')
-            ->latest('tanggal_pengajuan_hapus')
-            ->paginate(15);
+        $user = Auth::user();
+        $query = Laporan::with(['user', 'kategori'])
+            ->where('status_penghapusan', 'menunggu_verifikasi');
+
+        // Dinas hanya melihat permohonan hapus laporan sesuai instansinya
+        if ($user && $user->isDinas() && $user->instansi) {
+            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
+        }
+
+        $laporans = $query->latest('tanggal_pengajuan_hapus')->paginate(15);
 
         return view('admin.verifikasi.permohonan-hapus', compact('laporans'));
     }

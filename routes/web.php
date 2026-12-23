@@ -13,7 +13,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InformasiLayananController;
 use App\Http\Controllers\NotifikasiController;
 use App\Http\Controllers\PetaController;
-use App\Http\Controllers\PetaKomentarController;
 use App\Http\Controllers\ProfilController;
 use App\Http\Controllers\TransportasiController;
 use App\Http\Controllers\Warga\KomentarController;
@@ -37,7 +36,7 @@ Route::get('/lapor/konfirmasi/{kode_tiket}', [GuestLaporanController::class, 'ko
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
 Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
 Route::get('/peta/{laporan}', [PetaController::class, 'show'])->name('peta.show');
-Route::post('/peta/{laporan}/komentar', [PetaKomentarController::class, 'store'])->name('peta.komentar.store')->middleware('auth');
+Route::post('/peta/{laporan}/komentar', [KomentarController::class, 'store'])->name('peta.komentar.store')->middleware('auth');
 
 // Pemantauan Transportasi Umum Terpadu
 Route::get('/transportasi', [TransportasiController::class, 'index'])->name('transportasi.index');
@@ -90,7 +89,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
 });
 
 // ─────────────────────────────────────────────────────────────
-// 5. Role: Admin / Pemerintah & Dinas Terkait
+// 5. Role: Admin & Dinas — Akses Verifikasi & Laporan
 // ─────────────────────────────────────────────────────────────
 Route::middleware(['auth', 'role:admin,dinas'])->prefix('admin')->name('admin.')->group(function () {
     // Dashboard Utama Analitik
@@ -110,8 +109,13 @@ Route::middleware(['auth', 'role:admin,dinas'])->prefix('admin')->name('admin.')
     Route::get('/permohonan-hapus', [AdminDashboard::class, 'permohonanHapus'])->name('permohonan-hapus');
     Route::post('/laporan/{laporan}/approve-delete', [VerifikasiController::class, 'approveDelete'])->name('laporan.approve-delete');
     Route::post('/laporan/{laporan}/reject-delete', [VerifikasiController::class, 'rejectDelete'])->name('laporan.reject-delete');
+});
 
-    // Pengelolaan Data Pengguna & Hak Akses
+// ─────────────────────────────────────────────────────────────
+// 6. Role: Admin Saja — Data Master & Pengelolaan Sistem
+// ─────────────────────────────────────────────────────────────
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    // Pengelolaan Data Pengguna & Hak Akses (FR-28)
     Route::resource('users', UserController::class)->except(['show']);
 
     // Pengelolaan Kategori Masalah
