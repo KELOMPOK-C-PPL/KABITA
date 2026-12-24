@@ -291,7 +291,7 @@
         const sidebar = document.getElementById('dashboard-sidebar');
         const backdrop = document.getElementById('sidebar-backdrop');
         if (!sidebar) return;
-        const saved = localStorage.getItem('sigap_sidebar_state');
+        const saved = localStorage.getItem('kabita_sidebar_state');
         if (window.innerWidth >= 1024) {
             if (saved === 'closed') {
                 sidebar.classList.add('sidebar-collapsed');
@@ -319,16 +319,16 @@
             if (isOpen) {
                 sidebar.classList.remove('sidebar-open');
                 if (backdrop) backdrop.classList.add('hidden');
-                localStorage.setItem('sigap_sidebar_state', 'closed');
+                localStorage.setItem('kabita_sidebar_state', 'closed');
             } else {
                 sidebar.classList.add('sidebar-open');
                 if (backdrop) backdrop.classList.remove('hidden');
-                localStorage.setItem('sigap_sidebar_state', 'open');
+                localStorage.setItem('kabita_sidebar_state', 'open');
             }
         } else {
             sidebar.classList.toggle('sidebar-collapsed');
             const isCollapsed = sidebar.classList.contains('sidebar-collapsed');
-            localStorage.setItem('sigap_sidebar_state', isCollapsed ? 'closed' : 'open');
+            localStorage.setItem('kabita_sidebar_state', isCollapsed ? 'closed' : 'open');
         }
     }
 
@@ -359,7 +359,7 @@
             if (sidebar && sidebar.classList.contains('sidebar-open')) {
                 sidebar.classList.remove('sidebar-open');
                 if (backdrop) backdrop.classList.add('hidden');
-                localStorage.setItem('sigap_sidebar_state', 'closed');
+                localStorage.setItem('kabita_sidebar_state', 'closed');
             }
         }
     });
