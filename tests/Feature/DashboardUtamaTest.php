@@ -30,7 +30,7 @@ class DashboardUtamaTest extends TestCase
     {
         return User::create([
             'name' => 'Warga Uji',
-            'email' => 'warga_dashboard@sigap.id',
+            'email' => 'warga_dashboard@kabita.id',
             'password' => bcrypt('password'),
             'role' => 'warga',
             'is_active' => true,
