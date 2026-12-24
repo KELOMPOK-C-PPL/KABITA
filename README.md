@@ -58,14 +58,14 @@
 
 | Role | Email | Instansi / Keterangan |
 |------|-------|-----------------------|
-| **Admin** | `admin@sigap.id` | Administrator Utama |
+| **Admin** | `admin@kabita.id` | Administrator Utama |
 | **Dinas** | `dlh@bandung.go.id` | Dinas Lingkungan Hidup Kabupaten Bandung |
 | **Dinas** | `dputr@bandung.go.id` | Dinas Pekerjaan Umum dan Tata Ruang (DPUTR) |
 | **Dinas** | `bpbd@bandung.go.id` | Badan Penanggulangan Bencana Daerah (BPBD) |
 | **Dinas** | `dishub@bandung.go.id` | Dinas Perhubungan Kabupaten Bandung |
-| **Warga** | `warga@sigap.id` | Ahmad Fauzi (Mahasiswa) |
-| **Warga** | `siti@sigap.id` | Siti Nurhaliza |
-| **Warga** | `budi@sigap.id` | Budi Santoso |
+| **Warga** | `warga@kabita.id` | Ahmad Fauzi (Mahasiswa) |
+| **Warga** | `siti@kabita.id` | Siti Nurhaliza |
+| **Warga** | `budi@kabita.id` | Budi Santoso |
 
 ---
 
