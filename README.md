@@ -103,13 +103,13 @@ Konfigurasi `.env.example` menggunakan SQLite. Buat file database lokal jika bel
 php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 ```
 
-Untuk MySQL / MariaDB, buat database `sigap_bandung` terlebih dahulu, lalu sesuaikan konfigurasi di `.env` dengan server dan kredensial database yang digunakan.
+Untuk MySQL / MariaDB, buat database `kabita_bandung` terlebih dahulu, lalu sesuaikan konfigurasi di `.env` dengan server dan kredensial database yang digunakan.
 
 ```env
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=sigap_bandung
+DB_DATABASE=kabita_bandung
 DB_USERNAME=root
 DB_PASSWORD=
 ```
