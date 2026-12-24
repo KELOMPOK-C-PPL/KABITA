@@ -24,7 +24,7 @@ class DatabaseSeeder extends Seeder
         $admin = User::firstOrCreate(
             ['email' => 'admin@sigap.id'],
             [
-                'name' => 'Administrator SIGAP',
+                'name' => 'Administrator KABITA',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
                 'is_active' => true,
