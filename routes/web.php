@@ -32,6 +32,9 @@ Route::post('/lapor', [GuestLaporanController::class, 'store'])
 Route::get('/lapor/konfirmasi/{kode_tiket}', [GuestLaporanController::class, 'konfirmasi'])
     ->name('guest.laporan.konfirmasi');
 
+Route::get('/lacak', [GuestLaporanController::class, 'lacakForm'])->name('guest.laporan.lacak');
+Route::get('/lacak/{kode_tiket}', [GuestLaporanController::class, 'lacakHasil'])->name('guest.laporan.lacak.hasil');
+
 // Peta Persebaran Masalah Lingkungan & Fasilitas
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
 Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');

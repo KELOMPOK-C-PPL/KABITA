@@ -59,9 +59,9 @@
 
         {{-- CTAs --}}
         <div class="mt-7 flex flex-col sm:flex-row gap-3">
-            <a href="{{ route('guest.laporan.create') }}"
+            <a href="{{ route('guest.laporan.lacak.hasil', $laporan->kode_tiket) }}"
                class="flex-1 py-3 px-4 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
-                Buat Laporan Lain
+                Lacak Status Laporan
             </a>
             <a href="{{ route('home') }}"
                class="flex-1 py-3 px-4 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">

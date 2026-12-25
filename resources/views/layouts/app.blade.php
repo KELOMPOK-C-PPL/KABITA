@@ -97,6 +97,10 @@
            class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('peta.*') ? 'active' : '' }}">
             <span>Peta Laporan Warga</span>
         </a>
+        <a href="{{ route('guest.laporan.lacak') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('guest.laporan.lacak*') ? 'active' : '' }}">
+            <span>Lacak Laporan</span>
+        </a>
         <a href="{{ route('transportasi.index') }}"
            class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('transportasi.*') ? 'active' : '' }}">
             <span>Transportasi Publik</span>
@@ -189,29 +193,33 @@
             </div>
 
             {{-- Center Navigation Links (Clean like JAKI) --}}
-            <nav class="hidden md:flex items-center gap-7 text-[15px]">
+            <nav class="hidden md:flex items-center gap-5 lg:gap-6 text-sm">
                 <a href="{{ route('home') }}"
-                   class="py-1 transition-colors {{ request()->routeIs('home') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                   class="py-1 whitespace-nowrap transition-colors {{ request()->routeIs('home') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
                     Beranda
                 </a>
                 <a href="{{ route('peta.index') }}"
-                   class="py-1 transition-colors {{ request()->routeIs('peta.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                   class="py-1 whitespace-nowrap transition-colors {{ request()->routeIs('peta.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
                     Peta Laporan
                 </a>
+                <a href="{{ route('guest.laporan.lacak') }}"
+                   class="py-1 whitespace-nowrap transition-colors {{ request()->routeIs('guest.laporan.lacak*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Lacak Laporan
+                </a>
                 <a href="{{ route('transportasi.index') }}"
-                   class="py-1 transition-colors {{ request()->routeIs('transportasi.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                   class="py-1 whitespace-nowrap transition-colors {{ request()->routeIs('transportasi.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
                     Transportasi
                 </a>
                 <a href="{{ route('informasi-layanan.index') }}"
-                   class="py-1 transition-colors {{ request()->routeIs('informasi-layanan.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                   class="py-1 whitespace-nowrap transition-colors {{ request()->routeIs('informasi-layanan.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
                     Informasi Layanan
                 </a>
             </nav>
 
             {{-- Right Actions --}}
-            <div class="flex items-center gap-3">
+            <div class="flex items-center gap-2.5 flex-shrink-0">
                 <a href="{{ route('guest.laporan.create') }}"
-                   class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#EBF3FF] hover:bg-blue-100 text-[#0052CC] text-sm font-semibold transition-colors">
+                   class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#EBF3FF] hover:bg-blue-100 text-[#0052CC] text-sm font-semibold whitespace-nowrap transition-colors">
                     <span>Lapor Cepat</span>
                 </a>
 

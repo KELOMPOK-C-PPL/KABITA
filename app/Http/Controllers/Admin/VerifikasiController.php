@@ -122,7 +122,7 @@ class VerifikasiController extends Controller
 
     public function reject(Request $request, Laporan $laporan): RedirectResponse
     {
-        $this->authorizeForDinas($laporan);
+        $this->authorizeDinasScope($laporan);
 
         $validated = $request->validate([
             'tindak_lanjut' => 'required|string|min:10|max:1000',
@@ -163,7 +163,7 @@ class VerifikasiController extends Controller
      */
     public function updateStatus(Request $request, Laporan $laporan): RedirectResponse
     {
-        $this->authorizeForDinas($laporan);
+        $this->authorizeDinasScope($laporan);
 
         $validated = $request->validate([
             'status'            => 'required|in:' . implode(',', Laporan::STATUSES),
@@ -231,7 +231,7 @@ class VerifikasiController extends Controller
 
     public function approveDelete(Laporan $laporan): RedirectResponse
     {
-        $this->authorizeForDinas($laporan);
+        $this->authorizeDinasScope($laporan);
 
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
@@ -246,7 +246,7 @@ class VerifikasiController extends Controller
 
     public function rejectDelete(Request $request, Laporan $laporan): RedirectResponse
     {
-        $this->authorizeForDinas($laporan);
+        $this->authorizeDinasScope($laporan);
 
         if (! $laporan->isMenungguHapus()) {
             return back()->with('error', self::MSG_TIDAK_MENGHAPUS);

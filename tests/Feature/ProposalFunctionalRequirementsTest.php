@@ -23,7 +23,7 @@ class ProposalFunctionalRequirementsTest extends TestCase
 
         $this->admin = User::create([
             'name' => 'Admin Test',
-            'email' => 'admin_test@sigap.id',
+            'email' => 'admin_test@kabita.id',
             'password' => bcrypt('password'),
             'role' => 'admin',
             'is_active' => true,
@@ -31,7 +31,7 @@ class ProposalFunctionalRequirementsTest extends TestCase
 
         $this->warga = User::create([
             'name' => 'Warga Test',
-            'email' => 'warga_test@sigap.id',
+            'email' => 'warga_test@kabita.id',
             'password' => bcrypt('password'),
             'role' => 'warga',
             'is_active' => true,

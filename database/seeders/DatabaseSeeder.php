@@ -22,9 +22,9 @@ class DatabaseSeeder extends Seeder
         // 1. Akun Pengguna (Multi-Role)
         // ──────────────────────────────
         $admin = User::firstOrCreate(
-            ['email' => 'admin@sigap.id'],
+            ['email' => 'admin@kabita.id'],
             [
-                'name' => 'Administrator SIGAP',
+                'name' => 'Administrator KABITA',
                 'password' => Hash::make('password'),
                 'role' => 'admin',
                 'is_active' => true,
@@ -32,7 +32,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $warga1 = User::firstOrCreate(
-            ['email' => 'warga@sigap.id'],
+            ['email' => 'warga@kabita.id'],
             [
                 'name' => 'Ahmad Fauzi (Mahasiswa)',
                 'password' => Hash::make('password'),
@@ -42,7 +42,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $warga2 = User::firstOrCreate(
-            ['email' => 'siti@sigap.id'],
+            ['email' => 'siti@kabita.id'],
             [
                 'name' => 'Siti Nurhaliza',
                 'password' => Hash::make('password'),
@@ -52,7 +52,7 @@ class DatabaseSeeder extends Seeder
         );
 
         $warga3 = User::firstOrCreate(
-            ['email' => 'budi@sigap.id'],
+            ['email' => 'budi@kabita.id'],
             [
                 'name' => 'Budi Santoso',
                 'password' => Hash::make('password'),
