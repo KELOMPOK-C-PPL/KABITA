@@ -109,4 +109,29 @@ class GuestLaporanController extends Controller
 
         return view('guest.laporan.konfirmasi', compact('laporan'));
     }
+
+    public function lacakForm(Request $request)
+    {
+        if ($request->filled('kode')) {
+            return redirect()->route('guest.laporan.lacak.hasil', strtoupper(trim((string) $request->query('kode'))));
+        }
+
+        return view('guest.laporan.lacak');
+    }
+
+    public function lacakHasil(string $kode_tiket)
+    {
+        $kode = strtoupper(trim($kode_tiket));
+        $laporan = Laporan::with(['kategori', 'statusLogs.changedByUser', 'verifikasi'])
+            ->where('kode_tiket', $kode)
+            ->first();
+
+        if (! $laporan) {
+            return redirect()->route('guest.laporan.lacak')
+                ->with('error', 'Kode tiket "' . $kode . '" tidak ditemukan. Periksa kembali kode tiket Anda.')
+                ->withInput(['kode' => $kode]);
+        }
+
+        return view('guest.laporan.lacak', compact('laporan', 'kode'));
+    }
 }
