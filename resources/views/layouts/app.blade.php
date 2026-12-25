@@ -97,6 +97,10 @@
            class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('peta.*') ? 'active' : '' }}">
             <span>Peta Laporan Warga</span>
         </a>
+        <a href="{{ route('guest.laporan.lacak') }}"
+           class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('guest.laporan.lacak*') ? 'active' : '' }}">
+            <span>Lacak Laporan</span>
+        </a>
         <a href="{{ route('transportasi.index') }}"
            class="sidebar-nav-link flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[15px] text-slate-700 hover:bg-slate-50 transition-colors {{ request()->routeIs('transportasi.*') ? 'active' : '' }}">
             <span>Transportasi Publik</span>
@@ -197,6 +201,10 @@
                 <a href="{{ route('peta.index') }}"
                    class="py-1 transition-colors {{ request()->routeIs('peta.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
                     Peta Laporan
+                </a>
+                <a href="{{ route('guest.laporan.lacak') }}"
+                   class="py-1 transition-colors {{ request()->routeIs('guest.laporan.lacak*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">
+                    Lacak Laporan
                 </a>
                 <a href="{{ route('transportasi.index') }}"
                    class="py-1 transition-colors {{ request()->routeIs('transportasi.*') ? 'text-[#0057D8] font-semibold' : 'text-slate-600 hover:text-[#0057D8] font-medium' }}">

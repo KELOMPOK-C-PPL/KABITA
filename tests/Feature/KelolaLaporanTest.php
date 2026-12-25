@@ -460,4 +460,46 @@ class KelolaLaporanTest extends TestCase
             ->get(route('warga.laporan.show', $laporanWargaLain))
             ->assertForbidden();
     }
+
+    public function test_publik_dapat_melacak_tiket_dan_kontak_pelapor_tidak_terekspos(): void
+    {
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026TRK1',
+            'user_id'           => null,
+            'nama_pelapor'      => 'Rina Tamu',
+            'kontak_pelapor'    => '081299998888',
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Pipa Air Bocor',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Pipa air bersih bocor di pinggir jalan utama.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => 'diverifikasi',
+            'tindak_lanjut'     => 'Diteruskan ke petugas teknis.',
+        ]);
+
+        // Halaman form /lacak dapat dibuka
+        $this->get(route('guest.laporan.lacak'))
+            ->assertOk()
+            ->assertSee('Lacak Status Laporan');
+
+        // Query ?kode= mengarahkan ke hasil lacak
+        $this->get(route('guest.laporan.lacak', ['kode' => 'kbt-2026trk1']))
+            ->assertRedirect(route('guest.laporan.lacak.hasil', 'KBT-2026TRK1'));
+
+        // Halaman hasil lacak menampilkan status & tindak lanjut, tanpa kontak_pelapor
+        $this->get(route('guest.laporan.lacak.hasil', 'KBT-2026TRK1'))
+            ->assertOk()
+            ->assertSee('KBT-2026TRK1')
+            ->assertSee('Pipa Air Bocor')
+            ->assertSee('Terverifikasi')
+            ->assertSee('Diteruskan ke petugas teknis.')
+            ->assertDontSee('081299998888');
+
+        // Kode tidak ditemukan mengembalikan error
+        $this->get(route('guest.laporan.lacak.hasil', 'KBT-9999XXXX'))
+            ->assertRedirect(route('guest.laporan.lacak'))
+            ->assertSessionHas('error');
+    }
 }

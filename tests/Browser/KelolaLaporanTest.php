@@ -73,6 +73,10 @@ class KelolaLaporanTest extends DuskTestCase
                 ->waitForText('Laporan Berhasil Dikirim')
                 ->assertSee('KBT-')
                 ->assertSee('Lampu Jalan Padam Dusk')
+                ->assertSee('Menunggu Verifikasi')
+                ->clickLink('Lacak Status Laporan')
+                ->waitForText('Riwayat Perubahan Status')
+                ->assertSee('Lampu Jalan Padam Dusk')
                 ->assertSee('Menunggu Verifikasi');
         });
 
