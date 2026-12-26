@@ -60,7 +60,10 @@
                                     <form method="POST" action="{{ route('admin.wilayah.destroy', $w->id) }}" class="inline" onsubmit="return confirm('Hapus data wilayah ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors">
+                                        @php($dipakai = in_array($w->nama, $wilayahDipakai))
+                                        <button type="submit" {{ $dipakai ? 'disabled' : '' }}
+                                                title="{{ $dipakai ? 'Tidak dapat dihapus karena dipakai oleh laporan' : 'Hapus Wilayah' }}"
+                                                class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
                                             Hapus
                                         </button>
                                     </form>

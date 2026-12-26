@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Laporan;
 use App\Models\Wilayah;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,12 @@ class WilayahController extends Controller
 
         $wilayahs = $query->orderBy('nama')->paginate(10)->withQueryString();
 
-        return view('admin.wilayah.index', compact('wilayahs'));
+        $wilayahDipakai = Laporan::whereIn('wilayah', $wilayahs->pluck('nama'))
+            ->distinct()
+            ->pluck('wilayah')
+            ->all();
+
+        return view('admin.wilayah.index', compact('wilayahs', 'wilayahDipakai'));
     }
 
     public function create()
@@ -71,6 +77,11 @@ class WilayahController extends Controller
 
     public function destroy(Wilayah $wilayah)
     {
+        if (Laporan::where('wilayah', $wilayah->nama)->exists()) {
+            return redirect()->route(self::ROUTE_INDEX)
+                ->with('error', 'Wilayah tidak dapat dihapus karena sudah dipakai oleh laporan.');
+        }
+
         $wilayah->delete();
         return redirect()->route(self::ROUTE_INDEX)->with('success', 'Data wilayah berhasil dihapus!');
     }
