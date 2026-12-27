@@ -93,6 +93,10 @@
     </form>
 </div>
 
+<p class="mb-3 px-1 text-xs text-slate-500">
+    {{ $laporans->total() }} laporan ditemukan{{ request('q') ? ' untuk "' . request('q') . '"' : '' }}
+</p>
+
 {{-- Tabel & Card List Laporan --}}
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     {{-- Desktop Table --}}
