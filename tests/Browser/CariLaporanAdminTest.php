@@ -77,4 +77,29 @@ class CariLaporanAdminTest extends DuskTestCase
                 ->assertDontSee('Got Tersumbat Dusk');
         });
     }
-}
+
+    public function test_placeholder_menyebut_semua_kolom_pencarian(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->loginSebagaiAdmin($browser)
+                ->visit('/admin/semua-laporan')
+                ->waitFor('input[name=q]')
+                ->assertAttribute('input[name=q]', 'placeholder', 'Kode tiket, judul, deskripsi, wilayah, pelapor...');
+        });
+    }
+
+    public function test_menampilkan_jumlah_hasil_pencarian(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->cari($browser, 'Lampu')
+                ->assertSee('1 laporan ditemukan');
+        });
+    }
+
+    public function test_jumlah_hasil_nol_jika_tidak_ditemukan(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $this->cari($browser, 'zzzxxx')
+                ->assertSee('0 laporan ditemukan');
+        });
+    }}
