@@ -37,7 +37,7 @@
     <form method="GET" action="{{ route('admin.laporan.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1.5">Cari Kata Kunci / Tiket</label>
-            <input type="text" name="q" value="{{ request('q') }}" placeholder="Kode tiket, judul, pelapor..."
+            <input type="text" name="q" value="{{ request('q') }}" placeholder="Kode tiket, judul, deskripsi, wilayah, pelapor..."
                    class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-[#0052CC] focus:ring-2 focus:ring-[#0052CC]/25 text-xs text-slate-800 focus:outline-none">
         </div>
 
@@ -92,6 +92,10 @@
         </div>
     </form>
 </div>
+
+<p class="mb-3 px-1 text-xs text-slate-500">
+    {{ $laporans->total() }} laporan ditemukan{{ request('q') ? ' untuk "' . request('q') . '"' : '' }}
+</p>
 
 {{-- Tabel & Card List Laporan --}}
 <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
