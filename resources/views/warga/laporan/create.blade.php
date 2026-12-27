@@ -232,6 +232,7 @@
                                class="w-full px-3 py-2 rounded-xl bg-slate-100 text-sm text-slate-700 focus:outline-none">
                     </div>
                 </div>
+                <div id="wilayah-check-status" class="hidden mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2" role="status" aria-live="polite"></div>
             </div>
 
             <div class="flex gap-3 pt-2">
@@ -328,12 +329,113 @@ if (wilayahSelectEl && typeof TomSelect !== 'undefined') {
         if (value) {
             wilayahTomSelect.wrapper.classList.remove('has-error');
         }
+        scheduleWilayahCheck();
     });
 }
 
 const map = L.map('picker-map').setView([-6.9175, 107.6191], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OSM'}).addTo(map);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+}).addTo(map);
 let marker = null;
+
+const cekWilayahUrl = @json(route('warga.laporan.cek-wilayah'));
+const wilayahStatusEl = document.getElementById('wilayah-check-status');
+let wilayahCheckState = 'idle'; // idle | loading | valid | invalid
+let wilayahCheckMessage = '';
+let wilayahCheckTimer = null;
+let wilayahCheckSeq = 0;
+
+function renderWilayahStatus(tone, message) {
+    if (!wilayahStatusEl) return;
+
+    const styles = {
+        loading: 'bg-slate-50 border-slate-200 text-slate-600',
+        valid: 'bg-emerald-50 border-emerald-200 text-emerald-700',
+        mismatch: 'bg-rose-50 border-rose-200 text-rose-700',
+        warning: 'bg-amber-50 border-amber-200 text-amber-800',
+    };
+
+    wilayahStatusEl.className = 'mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2 ' + (styles[tone] || styles.warning);
+    wilayahStatusEl.textContent = message;
+}
+
+function resetWilayahStatus() {
+    wilayahCheckState = 'idle';
+    wilayahCheckMessage = '';
+    if (wilayahStatusEl) {
+        wilayahStatusEl.className = 'hidden mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2';
+        wilayahStatusEl.textContent = '';
+    }
+}
+
+function scheduleWilayahCheck() {
+    if (wilayahCheckTimer) {
+        clearTimeout(wilayahCheckTimer);
+    }
+
+    const wilayahVal = wilayahSelectEl ? wilayahSelectEl.value.trim() : '';
+    const latVal = document.getElementById('lat-display').value.trim();
+    const lngVal = document.getElementById('lng-display').value.trim();
+
+    if (!wilayahVal || !latVal || !lngVal) {
+        resetWilayahStatus();
+        return;
+    }
+
+    wilayahCheckState = 'loading';
+    wilayahCheckMessage = 'Memeriksa kesesuaian kecamatan dengan titik peta...';
+    renderWilayahStatus('loading', wilayahCheckMessage);
+
+    wilayahCheckTimer = setTimeout(() => {
+        runWilayahCheck(wilayahVal, latVal, lngVal);
+    }, 350);
+}
+
+async function runWilayahCheck(wilayahVal, latVal, lngVal) {
+    const reqId = ++wilayahCheckSeq;
+    const params = new URLSearchParams({
+        wilayah: wilayahVal,
+        lat: latVal,
+        lng: lngVal,
+    });
+
+    try {
+        const res = await fetch(`${cekWilayahUrl}?${params.toString()}`, {
+            headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+
+        if (reqId !== wilayahCheckSeq) return;
+
+        if (!res.ok) {
+            wilayahCheckState = 'invalid';
+            wilayahCheckMessage = data.message || 'Lokasi belum dapat diverifikasi. Silakan coba lagi.';
+            renderWilayahStatus('warning', wilayahCheckMessage);
+            return;
+        }
+
+        if (data.valid) {
+            wilayahCheckState = 'valid';
+            wilayahCheckMessage = data.message;
+            renderWilayahStatus('valid', wilayahCheckMessage);
+            if (wilayahTomSelect) wilayahTomSelect.wrapper.classList.remove('has-error');
+        } else {
+            wilayahCheckState = 'invalid';
+            wilayahCheckMessage = data.message || 'Lokasi belum dapat diverifikasi.';
+            const tone = data.status === 'mismatch' ? 'mismatch' : 'warning';
+            renderWilayahStatus(tone, wilayahCheckMessage);
+            if (data.status === 'mismatch' && wilayahTomSelect) {
+                wilayahTomSelect.wrapper.classList.add('has-error');
+            }
+        }
+    } catch (err) {
+        if (reqId !== wilayahCheckSeq) return;
+        wilayahCheckState = 'invalid';
+        wilayahCheckMessage = 'Lokasi belum dapat diverifikasi karena koneksi ke server gagal. Silakan coba lagi.';
+        renderWilayahStatus('warning', wilayahCheckMessage);
+    }
+}
 
 const initLat = {{ old('latitude', $initLat ?? 0) ?: 0 }};
 const initLng = {{ old('longitude', $initLng ?? 0) ?: 0 }};
@@ -342,6 +444,7 @@ if (initLat && initLng) {
     map.setView([initLat, initLng], 16);
     document.getElementById('lat-display').value = initLat;
     document.getElementById('lng-display').value = initLng;
+    scheduleWilayahCheck();
 }
 
 map.on('click', e => {
@@ -349,6 +452,7 @@ map.on('click', e => {
     marker = L.marker(e.latlng).addTo(map);
     document.getElementById('lat-display').value = e.latlng.lat.toFixed(6);
     document.getElementById('lng-display').value = e.latlng.lng.toFixed(6);
+    scheduleWilayahCheck();
 });
 
 function showKonfirmasiModal() {
@@ -402,6 +506,12 @@ function validateForm() {
     }
     if (!lat || !lat.value || !lng || !lng.value) {
         errors.push({ element: document.getElementById('picker-map'), message: 'Titik lokasi kejadian pada peta belum ditentukan' });
+    } else if (wilayah && wilayah.value) {
+        if (wilayahCheckState === 'loading') {
+            errors.push({ element: document.getElementById('picker-map'), message: 'Verifikasi kesesuaian kecamatan dengan titik peta masih berlangsung, mohon tunggu sebentar' });
+        } else if (wilayahCheckState !== 'valid') {
+            errors.push({ element: wilayah, message: wilayahCheckMessage || 'Kecamatan yang dipilih belum terverifikasi sesuai dengan titik lokasi pada peta' });
+        }
     }
 
     return errors;
