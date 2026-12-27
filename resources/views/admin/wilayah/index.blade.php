@@ -21,7 +21,19 @@
         <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
             <span>✓</span> {{ session('success') }}
         </div>
-    @endif
+        @endif
+
+    <form method="GET" class="flex flex-col sm:flex-row gap-3 mb-6">
+        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama wilayah..."
+               class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30">
+        <select name="tipe" class="px-3 py-2.5 rounded-xl border border-gray-200 text-xs">
+            <option value="">Semua Tipe</option>
+            @foreach(['Kota/Kabupaten', 'Kecamatan', 'Kelurahan', 'Desa'] as $t)
+                <option value="{{ $t }}" {{ request('tipe') === $t ? 'selected' : '' }}>{{ $t }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-gray-800 text-white text-xs font-bold">Cari</button>
+    </form>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
