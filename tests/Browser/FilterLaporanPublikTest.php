@@ -82,4 +82,13 @@ class FilterLaporanPublikTest extends DuskTestCase
             $browser->waitForText('2 titik laporan')->assertSee('2 titik laporan');
         });
     }
-}
+
+    public function test_nilai_keparahan_tidak_dikenal_diabaikan(): void
+    {
+        $this->browse(function (Browser $browser): void {
+            $browser->visit('/peta/data?keparahan=asal-asalan')
+                ->assertSee('Jalan Soreang Dusk')
+                ->assertSee('Jalan Bojongsoang Dusk')
+                ->assertDontSee('Laporan Pending Dusk');
+        });
+    }}
