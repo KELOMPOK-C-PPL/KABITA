@@ -85,6 +85,9 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     Route::get('laporan/cepat', [LaporanController::class, 'cepat'])->name('laporan.cepat');
     Route::post('laporan/cepat', [LaporanController::class, 'storeCepat'])->name('laporan.store-cepat');
 
+    // Verifikasi awal titik peta dan kecamatan pada formulir laporan.
+    // Didefinisikan sebelum resource route agar tidak dianggap sebagai ID laporan.
+    Route::get('laporan/cek-wilayah', [LaporanController::class, 'cekWilayah'])->name('laporan.cek-wilayah');
     Route::resource('laporan', LaporanController::class);
     Route::post('laporan/{laporan}/komentar', [KomentarController::class, 'store'])->name('komentar.store');
     Route::post('laporan/{laporan}/ajukan-hapus', [LaporanController::class, 'ajukanHapus'])->name('laporan.ajukan-hapus');

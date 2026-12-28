@@ -158,6 +158,56 @@ class LaporanController extends Controller
         return view('warga.laporan.create', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
     }
 
+    /**
+     * Memastikan kecamatan tersedia dan titik peta masih berada di area Bandung.
+     *
+     * Data wilayah pada aplikasi belum menyimpan polygon/geometri kecamatan,
+     * sehingga endpoint ini melakukan validasi aman yang dapat dilakukan tanpa
+     * layanan geocoding eksternal. Pemeriksaan kecamatan-versus-titik secara
+     * lebih presisi dapat ditambahkan ketika data geometri tersedia.
+     */
+    public function cekWilayah(Request $request)
+    {
+        $validated = $request->validate([
+            'wilayah' => 'required|string|max:100',
+            'lat'     => 'required|numeric|between:-90,90',
+            'lng'     => 'required|numeric|between:-180,180',
+        ]);
+
+        $wilayah = trim($validated['wilayah']);
+        $latitude = (float) $validated['lat'];
+        $longitude = (float) $validated['lng'];
+
+        if (! in_array($wilayah, $this->getDaftarWilayah(), true)) {
+            return response()->json([
+                'valid'   => false,
+                'status'  => 'invalid',
+                'message' => 'Kecamatan yang dipilih belum tersedia dalam data wilayah.',
+            ], 422);
+        }
+
+        // Batas longgar area Bandung dan sekitarnya untuk mencegah titik yang
+        // tidak sengaja dipilih jauh dari area layanan KABITA.
+        $isBandungArea = $latitude >= -7.35
+            && $latitude <= -6.55
+            && $longitude >= 107.20
+            && $longitude <= 108.05;
+
+        if (! $isBandungArea) {
+            return response()->json([
+                'valid'   => false,
+                'status'  => 'out_of_area',
+                'message' => 'Titik peta berada di luar area layanan Bandung. Silakan pilih titik di sekitar Bandung.',
+            ], 422);
+        }
+
+        return response()->json([
+            'valid'   => true,
+            'status'  => 'valid',
+            'message' => "Kecamatan {$wilayah} terdaftar dan titik peta berada di area layanan Bandung.",
+        ]);
+    }
+
     public function store(Request $request)
     {
         $request->validate($this->standardLaporanRules(), [
