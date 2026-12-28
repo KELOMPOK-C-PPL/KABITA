@@ -9,6 +9,7 @@ use App\Models\Notifikasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -132,6 +133,16 @@ class KelolaLaporanTest extends TestCase
 
     public function test_warga_dapat_memverifikasi_wilayah_sebelum_membuka_form_laporan(): void
     {
+        Http::fake([
+            'https://nominatim.openstreetmap.org/reverse*' => Http::response([
+                'address' => [
+                    'suburb'   => 'Sekeloa',
+                    'district' => 'Coblong',
+                    'city'     => 'Kota Bandung',
+                ],
+            ], 200),
+        ]);
+
         $this->actingAs($this->warga);
 
         $this->get(route('warga.laporan.create'))
@@ -145,17 +156,23 @@ class KelolaLaporanTest extends TestCase
         ]))
             ->assertOk()
             ->assertJson([
-                'valid'  => true,
-                'status' => 'valid',
+                'valid'            => true,
+                'status'           => 'valid',
+                'detected_wilayah' => 'Coblong',
             ]);
 
         $this->get(route('warga.laporan.cek-wilayah', [
-            'wilayah' => 'Coblong',
-            'lat'     => 0,
-            'lng'     => 0,
+            'wilayah' => 'Bojongsoang',
+            'lat'     => -6.9175,
+            'lng'     => 107.6191,
         ]))
-            ->assertStatus(422)
-            ->assertJson(['valid' => false]);
+            ->assertOk()
+            ->assertJson([
+                'valid'            => false,
+                'status'           => 'mismatch',
+                'detected_wilayah' => 'Coblong',
+            ])
+            ->assertJsonPath('message', 'Titik peta terdeteksi di Coblong, bukan Kecamatan Bojongsoang. Silakan sesuaikan pilihan wilayah atau pindahkan titik peta.');
     }
 
     public function test_admin_dan_dinas_dapat_melihat_dan_mencari_laporan_guest_maupun_warga(): void
