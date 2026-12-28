@@ -61,7 +61,7 @@ class PetaController extends Controller
             $query->where('wilayah', $request->wilayah);
         }
 
-        if ($request->filled('keparahan')) {
+        if ($request->filled('keparahan') && in_array($request->keparahan, ['rendah', 'sedang', 'tinggi'], true)) {
             $query->where('tingkat_keparahan', $request->keparahan);
         }
 
