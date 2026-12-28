@@ -157,7 +157,9 @@ function loadMarkers() {
         .then(function(r) { return r.json(); })
         .then(function(data) {
             markers.clearLayers();
-            document.getElementById('count-info').textContent = data.length + ' titik laporan';
+            document.getElementById('count-info').textContent = data.length
+                ? data.length + ' titik laporan'
+                : 'Tidak ada laporan yang cocok dengan filter';
 
             data.forEach(function(l) {
                 var icon = makeIcon(l.warna, l.ikon);
