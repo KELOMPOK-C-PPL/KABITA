@@ -217,6 +217,9 @@
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Pinpoint Lokasi di Peta <span class="text-rose-500">*</span></label>
                 <p class="text-xs text-slate-400 mb-2">Klik pada peta untuk menentukan titik kejadian</p>
+                <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
+                    Pastikan kecamatan yang dipilih sesuai dengan titik pada peta. Laporan tidak dapat dikirim jika keduanya berbeda.
+                </p>
                 <div id="picker-map" class="border border-slate-200"></div>
                 <div class="grid grid-cols-2 gap-3 mt-3">
                     <div>
@@ -345,6 +348,7 @@ let wilayahCheckState = 'idle'; // idle | loading | valid | invalid
 let wilayahCheckMessage = '';
 let wilayahCheckTimer = null;
 let wilayahCheckSeq = 0;
+let wilayahCheckController = null;
 
 function renderWilayahStatus(tone, message) {
     if (!wilayahStatusEl) return;
@@ -394,6 +398,10 @@ function scheduleWilayahCheck() {
 
 async function runWilayahCheck(wilayahVal, latVal, lngVal) {
     const reqId = ++wilayahCheckSeq;
+    if (wilayahCheckController) {
+        wilayahCheckController.abort();
+    }
+    wilayahCheckController = new AbortController();
     const params = new URLSearchParams({
         wilayah: wilayahVal,
         lat: latVal,
@@ -403,6 +411,7 @@ async function runWilayahCheck(wilayahVal, latVal, lngVal) {
     try {
         const res = await fetch(`${cekWilayahUrl}?${params.toString()}`, {
             headers: { 'Accept': 'application/json' },
+            signal: wilayahCheckController.signal,
         });
         const data = await res.json();
 
@@ -431,9 +440,14 @@ async function runWilayahCheck(wilayahVal, latVal, lngVal) {
         }
     } catch (err) {
         if (reqId !== wilayahCheckSeq) return;
+        if (err.name === 'AbortError') return;
         wilayahCheckState = 'invalid';
         wilayahCheckMessage = 'Lokasi belum dapat diverifikasi karena koneksi ke server gagal. Silakan coba lagi.';
         renderWilayahStatus('warning', wilayahCheckMessage);
+    } finally {
+        if (reqId === wilayahCheckSeq) {
+            wilayahCheckController = null;
+        }
     }
 }
 

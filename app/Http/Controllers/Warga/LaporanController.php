@@ -10,7 +10,9 @@ use App\Models\Wilayah;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 
 class LaporanController extends Controller
@@ -159,12 +161,10 @@ class LaporanController extends Controller
     }
 
     /**
-     * Memastikan kecamatan tersedia dan titik peta masih berada di area Bandung.
+     * Memastikan kecamatan yang dipilih sesuai dengan titik pada peta.
      *
-     * Data wilayah pada aplikasi belum menyimpan polygon/geometri kecamatan,
-     * sehingga endpoint ini melakukan validasi aman yang dapat dilakukan tanpa
-     * layanan geocoding eksternal. Pemeriksaan kecamatan-versus-titik secara
-     * lebih presisi dapat ditambahkan ketika data geometri tersedia.
+     * Reverse geocoding dipakai untuk mendapatkan kecamatan dari koordinat,
+     * kemudian hasilnya dibandingkan dengan pilihan warga.
      */
     public function cekWilayah(Request $request)
     {
@@ -198,14 +198,92 @@ class LaporanController extends Controller
                 'valid'   => false,
                 'status'  => 'out_of_area',
                 'message' => 'Titik peta berada di luar area layanan Bandung. Silakan pilih titik di sekitar Bandung.',
-            ], 422);
+            ]);
         }
 
-        return response()->json([
-            'valid'   => true,
-            'status'  => 'valid',
-            'message' => "Kecamatan {$wilayah} terdaftar dan titik peta berada di area layanan Bandung.",
-        ]);
+        try {
+            $cacheKey = sprintf(
+                'kabita.reverse-wilayah.%s.%s',
+                number_format($latitude, 5, '.', ''),
+                number_format($longitude, 5, '.', '')
+            );
+            $address = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($latitude, $longitude) {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'KABITA/1.0 (laporan warga)',
+                ])
+                    ->acceptJson()
+                    ->timeout(5)
+                    ->get('https://nominatim.openstreetmap.org/reverse', [
+                        'format'          => 'jsonv2',
+                        'lat'             => $latitude,
+                        'lon'             => $longitude,
+                        'zoom'            => 18,
+                        'addressdetails'  => 1,
+                        'accept-language' => 'id',
+                    ]);
+
+                return $response->successful() ? $response->json('address', []) : null;
+            });
+
+            if (! is_array($address) || $address === []) {
+                return response()->json([
+                    'valid'   => false,
+                    'status'  => 'unavailable',
+                    'message' => 'Lokasi belum dapat diverifikasi. Silakan tunggu sebentar lalu pilih ulang titik peta.',
+                ], 503);
+            }
+
+            $candidateFields = [
+                'city_district', 'district', 'town', 'municipality',
+                'county', 'village', 'suburb',
+            ];
+            $candidates = collect($candidateFields)
+                ->map(fn (string $field) => $address[$field] ?? null)
+                ->filter(fn ($value) => is_string($value) && trim($value) !== '')
+                ->values();
+            $target = $this->normalizeWilayahName($wilayah);
+            $matched = $candidates->first(fn (string $candidate) =>
+                $this->normalizeWilayahName($candidate) === $target
+            );
+
+            if ($matched) {
+                return response()->json([
+                    'valid'            => true,
+                    'status'           => 'valid',
+                    'detected_wilayah' => $matched,
+                    'message'          => "Titik peta sesuai dengan Kecamatan {$wilayah}.",
+                ]);
+            }
+
+            $detectedWilayah = $candidates->first();
+            $message = $detectedWilayah
+                ? "Titik peta terdeteksi di {$detectedWilayah}, bukan Kecamatan {$wilayah}. Silakan sesuaikan pilihan wilayah atau pindahkan titik peta."
+                : 'Kecamatan pada titik peta belum dapat dikenali. Silakan pindahkan titik peta dan coba lagi.';
+
+            return response()->json([
+                'valid'            => false,
+                'status'           => 'mismatch',
+                'detected_wilayah' => $detectedWilayah,
+                'message'          => $message,
+            ]);
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return response()->json([
+                'valid'   => false,
+                'status'  => 'unavailable',
+                'message' => 'Lokasi belum dapat diverifikasi karena layanan peta sedang tidak tersedia. Silakan coba lagi.',
+            ], 503);
+        }
+    }
+
+    private function normalizeWilayahName(string $value): string
+    {
+        $value = mb_strtolower(trim($value));
+        $value = preg_replace('/\b(kecamatan|kec\.?)\b/u', ' ', $value) ?? $value;
+        $value = preg_replace('/[^\pL\pN]+/u', ' ', $value) ?? $value;
+
+        return trim(preg_replace('/\s+/u', ' ', $value) ?? $value);
     }
 
     public function store(Request $request)
