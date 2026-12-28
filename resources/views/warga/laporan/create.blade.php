@@ -218,7 +218,7 @@
                 <label class="block text-sm font-semibold text-slate-700 mb-1">Pinpoint Lokasi di Peta <span class="text-rose-500">*</span></label>
                 <p class="text-xs text-slate-400 mb-2">Klik pada peta untuk menentukan titik kejadian</p>
                 <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
-                    Pastikan kecamatan yang dipilih sesuai dengan titik pada peta. Laporan tidak dapat dikirim jika keduanya berbeda.
+                     Peta dibatasi hanya untuk Kabupaten Bandung. Pastikan kecamatan yang dipilih sesuai dengan titik pada peta.
                 </p>
                 <div id="picker-map" class="border border-slate-200"></div>
                 <div class="grid grid-cols-2 gap-3 mt-3">
@@ -295,6 +295,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script>
 const wilayahSelectEl = document.getElementById('wilayah');
@@ -336,10 +337,8 @@ if (wilayahSelectEl && typeof TomSelect !== 'undefined') {
     });
 }
 
-const map = L.map('picker-map').setView([-6.9175, 107.6191], 13);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
-}).addTo(map);
+const kabupatenMap = KabupatenBandungMap.create('picker-map', { zoom: 10 });
+const map = kabupatenMap.map;
 let marker = null;
 
 const cekWilayahUrl = @json(route('warga.laporan.cek-wilayah'));
@@ -453,15 +452,31 @@ async function runWilayahCheck(wilayahVal, latVal, lngVal) {
 
 const initLat = {{ old('latitude', $initLat ?? 0) ?: 0 }};
 const initLng = {{ old('longitude', $initLng ?? 0) ?: 0 }};
-if (initLat && initLng) {
-    marker = L.marker([initLat, initLng]).addTo(map);
-    map.setView([initLat, initLng], 16);
-    document.getElementById('lat-display').value = initLat;
-    document.getElementById('lng-display').value = initLng;
-    scheduleWilayahCheck();
-}
+
+kabupatenMap.ready.then(function(result) {
+    if (result.status === 'fallback') {
+        renderWilayahStatus('warning', 'Batas detail Kabupaten Bandung sedang tidak tersedia. Peta memakai batas keselamatan dan tetap membatasi area Bandung.');
+    }
+
+    if (initLat && initLng && kabupatenMap.isAllowed([initLat, initLng])) {
+        marker = L.marker([initLat, initLng]).addTo(map);
+        map.setView([initLat, initLng], 16);
+        document.getElementById('lat-display').value = initLat;
+        document.getElementById('lng-display').value = initLng;
+        scheduleWilayahCheck();
+    } else if (initLat && initLng) {
+        document.getElementById('lat-display').value = '';
+        document.getElementById('lng-display').value = '';
+        renderWilayahStatus('warning', kabupatenMap.rejectMessage());
+    }
+});
 
 map.on('click', e => {
+    if (!kabupatenMap.isAllowed(e.latlng)) {
+        renderWilayahStatus('warning', kabupatenMap.rejectMessage());
+        return;
+    }
+
     if (marker) map.removeLayer(marker);
     marker = L.marker(e.latlng).addTo(map);
     document.getElementById('lat-display').value = e.latlng.lat.toFixed(6);

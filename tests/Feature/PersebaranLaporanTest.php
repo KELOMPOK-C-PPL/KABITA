@@ -131,10 +131,10 @@ class PersebaranLaporanTest extends TestCase
             'kode_tiket' => 'KBT-2026JLN2',
             'user_id' => $this->warga->id,
             'kategori_id' => $this->katJalan->id,
-            'judul' => 'Jalan Berlubang Dago',
-            'latitude' => -6.8879,
-            'longitude' => 107.6145,
-            'wilayah' => 'Coblong',
+            'judul' => 'Jalan Berlubang Baleendah',
+            'latitude' => -7.02,
+            'longitude' => 107.60,
+            'wilayah' => 'Baleendah',
             'deskripsi' => 'Lubang jalan.',
             'tingkat_keparahan' => 'sedang',
             'status' => 'diverifikasi',
@@ -148,12 +148,12 @@ class PersebaranLaporanTest extends TestCase
         $resKategori = $this->getJson(route('peta.data', ['kategori_id' => $this->katJalan->id]));
         $resKategori->assertStatus(200);
         $resKategori->assertJsonCount(1);
-        $resKategori->assertJsonFragment(['judul' => 'Jalan Berlubang Dago']);
+        $resKategori->assertJsonFragment(['judul' => 'Jalan Berlubang Baleendah']);
 
         $resTiket = $this->getJson(route('peta.data', ['q' => 'KBT-2026JLN2']));
         $resTiket->assertStatus(200);
         $resTiket->assertJsonCount(1);
-        $resTiket->assertJsonFragment(['judul' => 'Jalan Berlubang Dago']);
+        $resTiket->assertJsonFragment(['judul' => 'Jalan Berlubang Baleendah']);
     }
 
     /** SCRUM-50 / FR-19: Detail titik laporan di peta mendukung laporan warga maupun tamu (guest) */

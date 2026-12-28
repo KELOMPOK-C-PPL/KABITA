@@ -6,33 +6,44 @@ use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\LaporanStatusLog;
 use App\Models\Wilayah;
+use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class GuestLaporanController extends Controller
 {
-    const DEFAULT_KECAMATAN = [
-        'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay',
-        'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
-        'Bojongloa Kidul', 'Bojongsoang', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
-        'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
-        'Kiaracondong', 'Lengkong', 'Mandalajati', 'Margacinta', 'Panyileukan',
-        'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung',
-    ];
-
     private function getDaftarWilayah(): array
     {
-        $fromDb = Wilayah::pluck('nama')->toArray();
+        return KabupatenBandung::kecamatan();
+    }
 
-        return array_unique(array_merge($fromDb, self::DEFAULT_KECAMATAN));
+    private function ensureKabupatenBandungPoint(array $validated): void
+    {
+        $errors = [];
+
+        if (! in_array($validated['wilayah'], KabupatenBandung::kecamatan(), true)) {
+            $errors['wilayah'] = 'Wilayah harus merupakan kecamatan di Kabupaten Bandung.';
+        }
+
+        if (! KabupatenBandung::containsInServiceBounds(
+            (float) $validated['latitude'],
+            (float) $validated['longitude']
+        )) {
+            $errors['latitude'] = 'Titik lokasi harus berada di dalam wilayah Kabupaten Bandung.';
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
     }
 
     public function create(Request $request)
     {
         $kategoris = Kategori::all();
         $kecamatan = $this->getDaftarWilayah();
-        $initLat   = $request->query('lat', -6.9175);
-        $initLng   = $request->query('lng', 107.6191);
+        $initLat   = $request->query('lat', -7.02);
+        $initLng   = $request->query('lng', 107.60);
 
         return view('guest.laporan.form', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
     }
@@ -59,6 +70,7 @@ class GuestLaporanController extends Controller
             'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
             'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
         ]);
+        $this->ensureKabupatenBandungPoint($validated);
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
         $judul = $request->filled('judul')
