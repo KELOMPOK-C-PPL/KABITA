@@ -7,6 +7,7 @@ use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\LaporanStatusLog;
 use App\Models\Wilayah;
+use App\Support\KabupatenBandung;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -14,6 +15,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 
 class LaporanController extends Controller
 {
@@ -23,19 +25,9 @@ class LaporanController extends Controller
     private const RULE_NUMERIC = 'required|numeric';
     private const RULE_IMAGE_5MB = 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120';
 
-    const DEFAULT_KECAMATAN = [
-        'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 
-        'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
-        'Bojongloa Kidul','Bojongsoang', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
-        'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
-        'Kiaracondong', 'Lengkong', 'Mandalajati', 'Margacinta', 'Panyileukan',
-        'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung',
-    ];
-
-    private function getDaftarWilayah()
+    private function getDaftarWilayah(): array
     {
-        $fromDb = Wilayah::pluck('nama')->toArray();
-        return array_unique(array_merge($fromDb, self::DEFAULT_KECAMATAN));
+        return KabupatenBandung::kecamatan();
     }
 
     private function uploadFoto(Request $request, ?string $existingPath = null): ?string
@@ -77,6 +69,26 @@ class LaporanController extends Controller
         ];
     }
 
+    private function ensureKabupatenBandungPoint(Request $request, bool $wilayahOptional = false): void
+    {
+        $wilayah = trim((string) $request->input('wilayah', ''));
+        $latitude = (float) $request->input('latitude');
+        $longitude = (float) $request->input('longitude');
+        $errors = [];
+
+        if ((! $wilayahOptional || $wilayah !== '') && ! in_array($wilayah, KabupatenBandung::kecamatan(), true)) {
+            $errors['wilayah'] = 'Wilayah harus merupakan kecamatan di Kabupaten Bandung.';
+        }
+
+        if (! KabupatenBandung::containsInServiceBounds($latitude, $longitude)) {
+            $errors['latitude'] = 'Titik lokasi harus berada di dalam wilayah Kabupaten Bandung.';
+        }
+
+        if ($errors !== []) {
+            throw ValidationException::withMessages($errors);
+        }
+    }
+
     public function index(Request $request)
     {
         $base = Laporan::where('user_id', Auth::id());
@@ -103,8 +115,8 @@ class LaporanController extends Controller
     {
         $kategoris = Kategori::all();
         $kecamatan = $this->getDaftarWilayah();
-        $initLat   = $request->query('lat', -6.9175);
-        $initLng   = $request->query('lng', 107.6191);
+        $initLat   = $request->query('lat', -7.02);
+        $initLng   = $request->query('lng', 107.60);
         return view('warga.laporan.cepat', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
     }
 
@@ -125,6 +137,7 @@ class LaporanController extends Controller
             'latitude.required'    => 'Titik lokasi belum ditentukan.',
             'longitude.required'   => 'Titik lokasi belum ditentukan.',
         ]);
+        $this->ensureKabupatenBandungPoint($request, true);
 
         $kategori = Kategori::findOrFail($request->kategori_id);
         $wilayah = $request->wilayah ?: 'Kabupaten Bandung';
@@ -186,18 +199,11 @@ class LaporanController extends Controller
             ], 422);
         }
 
-        // Batas longgar area Bandung dan sekitarnya untuk mencegah titik yang
-        // tidak sengaja dipilih jauh dari area layanan KABITA.
-        $isBandungArea = $latitude >= -7.35
-            && $latitude <= -6.55
-            && $longitude >= 107.20
-            && $longitude <= 108.05;
-
-        if (! $isBandungArea) {
+        if (! KabupatenBandung::containsInServiceBounds($latitude, $longitude)) {
             return response()->json([
                 'valid'   => false,
                 'status'  => 'out_of_area',
-                'message' => 'Titik peta berada di luar area layanan Bandung. Silakan pilih titik di sekitar Bandung.',
+                'message' => 'Titik peta berada di luar Kabupaten Bandung. Silakan pilih titik di dalam wilayah Kabupaten Bandung.',
             ]);
         }
 
@@ -293,6 +299,7 @@ class LaporanController extends Controller
             'kategori_id.required' => 'Kategori permasalahan wajib dipilih.',
             'deskripsi.required'   => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
         ]);
+        $this->ensureKabupatenBandungPoint($request);
 
         $laporan = Laporan::create([
             'kode_tiket'        => Laporan::generateKodeTiket(),
@@ -335,6 +342,7 @@ class LaporanController extends Controller
         Gate::authorize('update', $laporan);
 
         $request->validate($this->standardLaporanRules());
+        $this->ensureKabupatenBandungPoint($request);
 
         $laporan->update([
             'judul'             => $request->judul,

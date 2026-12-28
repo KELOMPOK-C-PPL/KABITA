@@ -116,7 +116,10 @@
                     </select>
                 </div>
 
-                <div id="map-cepat" class="border border-gray-200 shadow-xs mb-2"></div>
+                 <div id="map-cepat" class="border border-gray-200 shadow-xs mb-2"></div>
+                 <p id="area-map-status" class="text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 mb-2">
+                     Peta dibatasi hanya di wilayah Kabupaten Bandung.
+                 </p>
                 <div class="flex items-center justify-between text-[11px] text-gray-400">
                     <span>* Geser pin merah untuk menandai titik presisi kejadian.</span>
                     <span id="coords-label" class="font-mono text-gray-600"></span>
@@ -173,32 +176,70 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-let curLat = parseFloat("{{ $initLat }}") || -6.9175;
-let curLng = parseFloat("{{ $initLng }}") || 107.6191;
+let curLat = parseFloat("{{ $initLat }}") || -7.02;
+let curLng = parseFloat("{{ $initLng }}") || 107.60;
 
-const mapCepat = L.map('map-cepat').setView([curLat, curLng], 14);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap'
-}).addTo(mapCepat);
+const kabupatenMap = KabupatenBandungMap.create('map-cepat', { zoom: 10 });
+const mapCepat = kabupatenMap.map;
+let marker = null;
 
-let marker = L.marker([curLat, curLng], { draggable: true }).addTo(mapCepat);
+function setMapStatus(message, isError) {
+    const status = document.getElementById('area-map-status');
+    if (!status) return;
+    status.textContent = message;
+    status.className = isError
+        ? 'text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mb-2'
+        : 'text-[11px] text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 mb-2';
+}
 
 function updateCoords(lat, lng) {
     document.getElementById('lat-input').value = lat.toFixed(6);
     document.getElementById('lng-input').value = lng.toFixed(6);
     document.getElementById('coords-label').textContent = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
 }
-updateCoords(curLat, curLng);
 
-marker.on('dragend', function (e) {
-    const pos = marker.getLatLng();
-    updateCoords(pos.lat, pos.lng);
+function setPoint(lat, lng, focus = false) {
+    if (!kabupatenMap.isAllowed([lat, lng])) {
+        setMapStatus(kabupatenMap.rejectMessage(), true);
+        return false;
+    }
+
+    if (!marker) {
+        marker = L.marker([lat, lng], { draggable: true }).addTo(mapCepat);
+        marker.on('dragend', function () {
+            const pos = marker.getLatLng();
+            if (!kabupatenMap.isAllowed(pos)) {
+                marker.setLatLng([curLat, curLng]);
+                setMapStatus(kabupatenMap.rejectMessage(), true);
+                return;
+            }
+            curLat = pos.lat;
+            curLng = pos.lng;
+            updateCoords(pos.lat, pos.lng);
+        });
+    } else {
+        marker.setLatLng([lat, lng]);
+    }
+
+    curLat = lat;
+    curLng = lng;
+    updateCoords(lat, lng);
+    if (focus) mapCepat.setView([lat, lng], 16);
+    setMapStatus('Peta dibatasi hanya di wilayah Kabupaten Bandung.', false);
+    return true;
+}
+
+kabupatenMap.ready.then(function(result) {
+    if (result.status === 'fallback') {
+        setMapStatus('Batas detail sedang tidak tersedia. Peta memakai batas keselamatan Kabupaten Bandung.', false);
+    }
+    setPoint(curLat, curLng, true);
 });
 
 mapCepat.on('click', function(e) {
-    marker.setLatLng(e.latlng);
-    updateCoords(e.latlng.lat, e.latlng.lng);
+    setPoint(e.latlng.lat, e.latlng.lng);
 });
 
 function pilihKategori(id, nama, dinas) {
@@ -237,9 +278,7 @@ function deteksiLokasiSaya() {
             spinner.classList.add('hidden');
             const lat = pos.coords.latitude;
             const lng = pos.coords.longitude;
-            mapCepat.setView([lat, lng], 16);
-            marker.setLatLng([lat, lng]);
-            updateCoords(lat, lng);
+            setPoint(lat, lng, true);
         },
         function(err) {
             spinner.classList.add('hidden');

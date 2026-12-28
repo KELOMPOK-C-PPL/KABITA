@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Lokasi;
+use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -15,15 +16,6 @@ class LokasiController extends Controller
     private const FOTO_DIR = 'lokasi';
     private const RULE_NUMERIC = 'required|numeric';
 
-    const KECAMATAN = [
-        'Andir', 'Antapani', 'Arcamanik', 'Astanaanyar', 'Babakan Ciparay', 
-        'Bandung Kidul', 'Bandung Kulon', 'Bandung Wetan', 'Batununggal', 'Bojongloa Kaler',
-        'Bojongloa Kidul','Bojongsoang', 'Buahbatu', 'Cibeunying Kaler', 'Cibeunying Kidul', 'Cibiru',
-        'Cicendo', 'Cidadap', 'Cinambo', 'Coblong', 'Gedebage',
-        'Kiaracondong', 'Lengkong', 'Mandalajati', 'Margacinta', 'Panyileukan',
-        'Rancasari', 'Regol', 'Sukajadi', 'Sukasari', 'Sumur Bandung',
-    ];
-
     public function index()
     {
         $lokasis = Lokasi::with('kategoris')->latest()->paginate(15);
@@ -33,7 +25,7 @@ class LokasiController extends Controller
     public function create()
     {
         $kategoris = Kategori::all();
-        $kecamatan = self::KECAMATAN;
+        $kecamatan = KabupatenBandung::kecamatan();
         return view('admin.lokasi.create', compact('kategoris', 'kecamatan'));
     }
 
@@ -92,7 +84,7 @@ class LokasiController extends Controller
     public function edit(Lokasi $lokasi)
     {
         $kategoris = Kategori::all();
-        $kecamatan = self::KECAMATAN;
+        $kecamatan = KabupatenBandung::kecamatan();
         $lokasi->load('kategoris');
         return view('admin.lokasi.edit', compact('lokasi', 'kategoris', 'kecamatan'));
     }

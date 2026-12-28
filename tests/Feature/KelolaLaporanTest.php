@@ -136,9 +136,9 @@ class KelolaLaporanTest extends TestCase
         Http::fake([
             'https://nominatim.openstreetmap.org/reverse*' => Http::response([
                 'address' => [
-                    'suburb'   => 'Sekeloa',
-                    'district' => 'Coblong',
-                    'city'     => 'Kota Bandung',
+                    'suburb'   => 'Soreang',
+                    'district' => 'Soreang',
+                    'city'     => 'Kabupaten Bandung',
                 ],
             ], 200),
         ]);
@@ -150,29 +150,29 @@ class KelolaLaporanTest extends TestCase
             ->assertSee('form-laporan');
 
         $this->get(route('warga.laporan.cek-wilayah', [
-            'wilayah' => 'Coblong',
-            'lat'     => -6.9175,
-            'lng'     => 107.6191,
+            'wilayah' => 'Soreang',
+            'lat'     => -7.02,
+            'lng'     => 107.52,
         ]))
             ->assertOk()
             ->assertJson([
                 'valid'            => true,
                 'status'           => 'valid',
-                'detected_wilayah' => 'Coblong',
+                'detected_wilayah' => 'Soreang',
             ]);
 
         $this->get(route('warga.laporan.cek-wilayah', [
             'wilayah' => 'Bojongsoang',
-            'lat'     => -6.9175,
-            'lng'     => 107.6191,
+            'lat'     => -7.02,
+            'lng'     => 107.52,
         ]))
             ->assertOk()
             ->assertJson([
                 'valid'            => false,
                 'status'           => 'mismatch',
-                'detected_wilayah' => 'Coblong',
+                'detected_wilayah' => 'Soreang',
             ])
-            ->assertJsonPath('message', 'Titik peta terdeteksi di Coblong, bukan Kecamatan Bojongsoang. Silakan sesuaikan pilihan wilayah atau pindahkan titik peta.');
+            ->assertJsonPath('message', 'Titik peta terdeteksi di Soreang, bukan Kecamatan Bojongsoang. Silakan sesuaikan pilihan wilayah atau pindahkan titik peta.');
     }
 
     public function test_admin_dan_dinas_dapat_melihat_dan_mencari_laporan_guest_maupun_warga(): void

@@ -170,11 +170,21 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('mini-map').setView([{{ $laporan->latitude }}, {{ $laporan->longitude }}], 15);
+const kabupatenMap = KabupatenBandungMap.create('mini-map', { zoom: 10, skipTiles: true });
+const map = kabupatenMap.map;
+const reportPoint = [{{ $laporan->latitude }}, {{ $laporan->longitude }}];
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution:'© OSM'}).addTo(map);
-L.circleMarker([{{ $laporan->latitude }}, {{ $laporan->longitude }}], {
-    radius: 10, fillColor: '{{ $laporan->kategori?->warna ?? '#0052CC' }}', color: 'white', weight: 3, fillOpacity: 0.9
-}).addTo(map);
+kabupatenMap.ready.then(function() {
+    if (kabupatenMap.isAllowed(reportPoint)) {
+        map.setView(reportPoint, 15);
+        L.circleMarker(reportPoint, {
+            radius: 10, fillColor: '{{ $laporan->kategori?->warna ?? '#0052CC' }}', color: 'white', weight: 3, fillOpacity: 0.9
+        }).addTo(map);
+    } else if (kabupatenMap.boundaryLayer) {
+        map.fitBounds(kabupatenMap.boundaryLayer.getBounds(), { padding: [16, 16] });
+    }
+});
 </script>
 @endpush

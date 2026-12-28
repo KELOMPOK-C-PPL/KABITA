@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Kategori;
 use App\Models\Laporan;
-use App\Models\Wilayah;
+use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 
 class PetaController extends Controller
@@ -15,7 +15,10 @@ class PetaController extends Controller
     public function index()
     {
         $kategoris = Kategori::all();
-        $wilayahs = Wilayah::orderBy('nama')->get();
+        $wilayahs = collect(KabupatenBandung::kecamatan())
+            ->map(fn (string $nama) => (object) ['nama' => $nama])
+            ->sortBy('nama')
+            ->values();
 
         $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
         $ringkasan = [
@@ -36,7 +39,8 @@ class PetaController extends Controller
         $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
 
         $query = Laporan::with(['kategori', 'user'])
-            ->whereIn('status', $allowedStatuses);
+            ->whereIn('status', $allowedStatuses)
+            ->whereIn('wilayah', KabupatenBandung::kecamatan());
 
         if ($request->filled('q')) {
             $q = trim($request->q);
@@ -101,6 +105,7 @@ class PetaController extends Controller
     {
         $laporan = Laporan::with(['kategori', 'user', 'komentars.user', 'verifikasi.administrator'])
             ->whereIn('status', ['diverifikasi', 'diproses', 'selesai'])
+            ->whereIn('wilayah', KabupatenBandung::kecamatan())
             ->findOrFail($id);
 
         return view('peta.show', compact('laporan'));

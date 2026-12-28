@@ -20,6 +20,7 @@
     <div class="bg-white border-b border-slate-200/80 px-4 py-3 sticky top-20 z-40">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filter Peta:</span>
+            <span class="text-[11px] font-semibold text-[#0052CC] bg-[#EBF3FF] px-2.5 py-1 rounded-full">Kabupaten Bandung saja</span>
 
             <input type="text" id="filter-q" placeholder="Cari judul / wilayah / tiket..."
                    class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] w-44 sm:w-52 text-slate-800 placeholder-slate-400 transition-all">
@@ -83,11 +84,11 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
-const map = L.map('map').setView([-6.9350, 107.6250], 12);
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors'
-}).addTo(map);
+const kabupatenMap = KabupatenBandungMap.create('map', { zoom: 10, fitBoundary: true });
+const map = kabupatenMap.map;
+let mapBoundaryReady = false;
 
 let markers = L.layerGroup().addTo(map);
 
@@ -156,12 +157,16 @@ function loadMarkers() {
     fetch(url)
         .then(function(r) { return r.json(); })
         .then(function(data) {
+            const wilayahData = data.filter(function(l) {
+                return kabupatenMap.isAllowed([l.latitude, l.longitude]);
+            });
+
             markers.clearLayers();
-            document.getElementById('count-info').textContent = data.length
-                ? data.length + ' titik laporan'
+            document.getElementById('count-info').textContent = wilayahData.length
+                ? wilayahData.length + ' titik laporan'
                 : 'Tidak ada laporan yang cocok dengan filter';
 
-            data.forEach(function(l) {
+            wilayahData.forEach(function(l) {
                 var icon = makeIcon(l.warna, l.ikon);
 
                 var fotoHtml = l.foto
@@ -231,6 +236,14 @@ function loadMarkers() {
 }
 
 map.on('click', function(e) {
+    if (!kabupatenMap.isAllowed(e.latlng)) {
+        L.popup({ maxWidth: 280 })
+            .setLatLng(e.latlng)
+            .setContent('<div class="popup-click"><strong style="font-size:13px;color:#be123c;display:block">Lokasi di luar Kabupaten Bandung</strong><p style="font-size:11px;color:#64748b;margin:6px 0 0;line-height:1.5">Silakan pilih titik yang masih berada di dalam batas wilayah Kabupaten Bandung.</p></div>')
+            .openOn(map);
+        return;
+    }
+
     var lat = e.latlng.lat.toFixed(6);
     var lng = e.latlng.lng.toFixed(6);
     var targetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
@@ -265,7 +278,10 @@ document.getElementById('btn-reset').addEventListener('click', function() {
 document.getElementById('filter-q').addEventListener('keydown', function(e) {
     if (e.key === 'Enter') loadMarkers();
 });
-loadMarkers();
+kabupatenMap.ready.then(function() {
+    mapBoundaryReady = true;
+    loadMarkers();
+});
 
 window.addEventListener('resize', function() {
     if (typeof map !== 'undefined' && map) {

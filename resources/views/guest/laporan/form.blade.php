@@ -123,7 +123,7 @@
                             <span id="gps-text">Gunakan Lokasi Saya</span>
                         </button>
                     </div>
-                    <p class="text-xs text-slate-400 mb-2">Klik pada peta untuk menandai titik lokasi kejadian.</p>
+                    <p id="area-map-status" class="text-xs text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 mb-2">Peta dibatasi hanya di wilayah Kabupaten Bandung. Klik peta untuk menandai titik lokasi kejadian.</p>
                     <div id="guest-map" class="h-[220px] sm:h-[260px] rounded-2xl border border-slate-200 overflow-hidden z-0"></div>
                     <div class="grid grid-cols-2 gap-3 mt-2.5">
                         <div>
@@ -209,24 +209,57 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
 <script>
 const initLat = {{ old('latitude', $initLat) }};
 const initLng = {{ old('longitude', $initLng) }};
 
-const map = L.map('guest-map').setView([initLat, initLng], 13);
+const kabupatenMap = KabupatenBandungMap.create('guest-map', { zoom: 10, skipTiles: true });
+const map = kabupatenMap.map;
+let marker = null;
+let lastValidPoint = KabupatenBandungMap.CENTER;
+
+function setMapStatus(message, isError) {
+    const status = document.getElementById('area-map-status');
+    if (!status) return;
+    status.textContent = message;
+    status.className = isError
+        ? 'text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2 mb-2'
+        : 'text-xs text-blue-700 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 mb-2';
+}
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OSM' }).addTo(map);
 
-let marker = L.marker([initLat, initLng]).addTo(map);
-
 function setPoint(lat, lng) {
-    if (marker) map.removeLayer(marker);
-    marker = L.marker([lat, lng]).addTo(map);
+    if (!kabupatenMap.isAllowed([lat, lng])) {
+        setMapStatus(kabupatenMap.rejectMessage(), true);
+        return false;
+    }
+
+    if (!marker) {
+        marker = L.marker([lat, lng]).addTo(map);
+    } else {
+        marker.setLatLng([lat, lng]);
+    }
+    lastValidPoint = [lat, lng];
     document.getElementById('lat-input').value = Number(lat).toFixed(6);
     document.getElementById('lng-input').value = Number(lng).toFixed(6);
+    setMapStatus('Peta dibatasi hanya di wilayah Kabupaten Bandung.', false);
+    return true;
 }
 
 map.on('click', function(e) {
     setPoint(e.latlng.lat, e.latlng.lng);
+});
+
+kabupatenMap.ready.then(function(result) {
+    if (!setPoint(initLat, initLng)) {
+        document.getElementById('lat-input').value = '';
+        document.getElementById('lng-input').value = '';
+        map.setView(KabupatenBandungMap.CENTER, 10);
+    }
+    if (result.status === 'fallback') {
+        setMapStatus('Batas detail sedang tidak tersedia. Peta memakai batas keselamatan Kabupaten Bandung.', false);
+    }
 });
 
 function deteksiLokasi() {
@@ -238,9 +271,13 @@ function deteksiLokasi() {
     gpsText.textContent = 'Mendeteksi...';
     navigator.geolocation.getCurrentPosition(
         function(pos) {
-            setPoint(pos.coords.latitude, pos.coords.longitude);
-            map.setView([pos.coords.latitude, pos.coords.longitude], 16);
-            gpsText.textContent = 'Lokasi Ditemukan';
+            if (setPoint(pos.coords.latitude, pos.coords.longitude)) {
+                map.setView([pos.coords.latitude, pos.coords.longitude], 16);
+                gpsText.textContent = 'Lokasi Ditemukan';
+            } else {
+                gpsText.textContent = 'Gunakan Lokasi Saya';
+                alert('Lokasi GPS berada di luar Kabupaten Bandung. Silakan pilih titik di dalam wilayah Kabupaten Bandung.');
+            }
         },
         function() {
             gpsText.textContent = 'Gunakan Lokasi Saya';
