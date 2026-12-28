@@ -130,6 +130,34 @@ class KelolaLaporanTest extends TestCase
         }
     }
 
+    public function test_warga_dapat_memverifikasi_wilayah_sebelum_membuka_form_laporan(): void
+    {
+        $this->actingAs($this->warga);
+
+        $this->get(route('warga.laporan.create'))
+            ->assertOk()
+            ->assertSee('form-laporan');
+
+        $this->get(route('warga.laporan.cek-wilayah', [
+            'wilayah' => 'Coblong',
+            'lat'     => -6.9175,
+            'lng'     => 107.6191,
+        ]))
+            ->assertOk()
+            ->assertJson([
+                'valid'  => true,
+                'status' => 'valid',
+            ]);
+
+        $this->get(route('warga.laporan.cek-wilayah', [
+            'wilayah' => 'Coblong',
+            'lat'     => 0,
+            'lng'     => 0,
+        ]))
+            ->assertStatus(422)
+            ->assertJson(['valid' => false]);
+    }
+
     public function test_admin_dan_dinas_dapat_melihat_dan_mencari_laporan_guest_maupun_warga(): void
     {
         $guestLaporan = Laporan::create([
