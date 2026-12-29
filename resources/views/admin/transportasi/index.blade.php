@@ -63,13 +63,14 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-700">
+                <caption class="sr-only">Daftar rute dan status transportasi umum</caption>
                 <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold uppercase tracking-wider">
                     <tr>
-                        <th class="px-5 py-3.5">Moda & Trayek</th>
-                        <th class="px-5 py-3.5">Rute Perjalanan</th>
-                        <th class="px-5 py-3.5">Jadwal & Tarif</th>
-                        <th class="px-5 py-3.5">Status Operasional</th>
-                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3.5">Moda & Trayek</th>
+                        <th scope="col" class="px-5 py-3.5">Rute Perjalanan</th>
+                        <th scope="col" class="px-5 py-3.5">Jadwal & Tarif</th>
+                        <th scope="col" class="px-5 py-3.5">Status Operasional</th>
+                        <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -104,15 +105,15 @@
                             <td class="px-5 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     @if ($t->is_active)
-                                        <a href="{{ route('transportasi.show', $t) }}" class="px-2 py-1.5 text-primary font-semibold">Lihat</a>
+                                        <a aria-label="Lihat {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('transportasi.show', $t) }}" class="px-2 py-1.5 text-primary font-semibold">Lihat</a>
                                     @endif
-                                    <a href="{{ route('admin.transportasi.edit', $t->id) }}" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition-colors">
+                                    <a aria-label="Edit {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('admin.transportasi.edit', $t->id) }}" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition-colors">
                                         Edit
                                     </a>
                                     <form method="POST" action="{{ route('admin.transportasi.destroy', $t->id) }}" class="inline" onsubmit="return confirm('Hapus data transportasi ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors">
+                                        <button aria-label="Hapus {{ $t->nama_moda }} {{ $t->kode_trayek }}" type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors">
                                             Hapus
                                         </button>
                                     </form>
