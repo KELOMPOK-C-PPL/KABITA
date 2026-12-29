@@ -11,6 +11,8 @@ use Illuminate\Http\Request;
  */
 final class FilterLaporan
 {
+    private const KOLOM_CARI = ['judul', 'deskripsi', 'wilayah', 'kode_tiket', 'nama_pelapor'];
+
     public static function terapkan(Builder $query, Request $request): Builder
     {
         // Parameter berbentuk array ditolak di sini agar tidak memicu error 500
@@ -22,23 +24,28 @@ final class FilterLaporan
             'tipe_pelapor' => 'nullable|string|max:10',
         ]);
 
-        if ($request->filled('q')) {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('deskripsi', 'like', "%{$q}%")
-                    ->orWhere('wilayah', 'like', "%{$q}%")
-                    ->orWhere('kode_tiket', 'like', "%{$q}%")
-                    ->orWhere('nama_pelapor', 'like', "%{$q}%");
-            });
-        }
+        return self::kolomPersis(self::tipePelapor(self::cari($query, $request), $request), $request);
+    }
 
-        if ($request->tipe_pelapor === 'tamu') {
-            $query->whereNull('user_id');
-        } elseif ($request->tipe_pelapor === 'warga') {
-            $query->whereNotNull('user_id');
-        }
+    private static function cari(Builder $query, Request $request): Builder
+    {
+        return $query->when(
+            $request->filled('q'),
+            fn (Builder $b) => $b->cariTeks($request->q, self::KOLOM_CARI)
+        );
+    }
 
+    private static function tipePelapor(Builder $query, Request $request): Builder
+    {
+        return match ($request->tipe_pelapor) {
+            'tamu' => $query->whereNull('user_id'),
+            'warga' => $query->whereNotNull('user_id'),
+            default => $query,
+        };
+    }
+
+    private static function kolomPersis(Builder $query, Request $request): Builder
+    {
         foreach (['status', 'kategori_id', 'wilayah'] as $kolom) {
             if ($request->filled($kolom)) {
                 $query->where($kolom, $request->input($kolom));

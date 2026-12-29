@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\KabupatenBandung;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -136,6 +137,23 @@ class Laporan extends Model
         }
 
         return $query;
+    }
+
+    /** Laporan yang boleh tampil di peta dan beranda: sudah diverifikasi dan berada di Kabupaten Bandung. */
+    public function scopeTayangPublik(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_PUBLIK)
+            ->whereIn('wilayah', KabupatenBandung::kecamatan());
+    }
+
+    /** Cari teks yang sama pada beberapa kolom sekaligus. */
+    public function scopeCariTeks(Builder $query, string $teks, array $kolom): Builder
+    {
+        return $query->where(function (Builder $sub) use ($teks, $kolom) {
+            foreach ($kolom as $nama) {
+                $sub->orWhere($nama, 'like', "%{$teks}%");
+            }
+        });
     }
 
     public function isDiproses(): bool
