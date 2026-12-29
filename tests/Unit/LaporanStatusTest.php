@@ -37,6 +37,16 @@ class LaporanStatusTest extends TestCase
         $this->assertTrue($laporan->isDitolak());
     }
 
+    public function test_status_publik_hanya_memuat_status_yang_boleh_tampil_ke_publik(): void
+    {
+        $this->assertSame(
+            [Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_DIPROSES, Laporan::STATUS_SELESAI],
+            Laporan::STATUS_PUBLIK
+        );
+        $this->assertNotContains(Laporan::STATUS_PENDING, Laporan::STATUS_PUBLIK);
+        $this->assertNotContains(Laporan::STATUS_DITOLAK, Laporan::STATUS_PUBLIK);
+    }
+
     public function test_pengecekan_role_user(): void
     {
         $dinas = new User();
