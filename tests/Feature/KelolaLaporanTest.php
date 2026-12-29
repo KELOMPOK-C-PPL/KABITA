@@ -70,6 +70,8 @@ class KelolaLaporanTest extends TestCase
 
     public function test_guest_dapat_mengirim_laporan_tanpa_login_dan_melihat_konfirmasi_tiket(): void
     {
+        Storage::fake('public');
+
         $response = $this->post(route('guest.laporan.store'), [
             'kategori_id'       => $this->kategori->id,
             'judul'             => 'Jalan Berlubang di Soreang',
@@ -81,6 +83,7 @@ class KelolaLaporanTest extends TestCase
             'tingkat_keparahan' => 'tinggi',
             'nama_pelapor'      => 'Budi Tamu',
             'kontak_pelapor'    => '081234567890',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ]);
 
         $laporan = Laporan::first();
@@ -101,6 +104,8 @@ class KelolaLaporanTest extends TestCase
 
     public function test_warga_store_dan_store_cepat_menghasilkan_kode_tiket_dan_alamat_detail(): void
     {
+        Storage::fake('public');
+
         $this->actingAs($this->warga);
 
         $this->post(route('warga.laporan.store'), [
@@ -112,6 +117,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Saluran air mampet menyebabkan genangan saat hujan deras.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $this->post(route('warga.laporan.store-cepat'), [
@@ -121,6 +127,7 @@ class KelolaLaporanTest extends TestCase
             'latitude'      => -6.9881,
             'longitude'     => 107.6285,
             'deskripsi'     => 'Lampu jalan padam total sejak kemarin malam.',
+                               'foto'          => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporans = Laporan::all();
@@ -476,6 +483,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Lampu penerangan jalan padam selama tiga hari berturut-turut.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporan = Laporan::where('judul', 'Lampu Jalan Mati')->firstOrFail();
