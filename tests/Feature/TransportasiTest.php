@@ -141,4 +141,19 @@ class TransportasiTest extends TestCase
             ->assertOk()->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$target->id])
             ->assertDontSee('href="'.route('transportasi.show', $target).'"', false);
     }
+
+    public function test_paginasi_admin_hanya_mempertahankan_filter_valid(): void
+    {
+        $this->loginAdmin();
+        for ($n = 0; $n < 11; $n++) {
+            $last = $this->moda(['kode_trayek' => "0-$n"]);
+        }
+        $response = $this->get(route('admin.transportasi.index', [
+            'q' => '0', 'status' => ['normal'], 'tipe' => 'Bus', 'visibility' => 'lain', 'page' => 2,
+        ]))->assertOk();
+        $rows = $response->viewData('transportasis');
+        $this->assertSame([$last->id], $rows->pluck('id')->all());
+        parse_str(parse_url($rows->previousPageUrl(), PHP_URL_QUERY), $query);
+        $this->assertEquals(['q' => '0', 'tipe' => 'Bus', 'page' => '1'], $query);
+    }
 }

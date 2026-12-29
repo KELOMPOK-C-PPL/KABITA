@@ -72,9 +72,10 @@ class TransportasiController extends Controller
             ->search($q)
             ->withStatus($status);
 
-        $transportasis = $query->orderBy('nama_moda')->paginate(10)->withQueryString();
+        $filters = array_filter(compact('q', 'status', 'tipe', 'visibility'), fn ($value) => $value !== '');
+        $transportasis = $query->orderBy('nama_moda')->orderBy('id')->paginate(10)->appends($filters);
 
-        return view('admin.transportasi.index', compact('transportasis', 'q', 'status', 'tipe', 'visibility'));
+        return view('admin.transportasi.index', compact('transportasis', 'q', 'status', 'tipe', 'visibility', 'filters'));
     }
 
     public function create()
