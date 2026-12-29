@@ -9,6 +9,8 @@ use App\Models\Wilayah;
 use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
 class GuestLaporanController extends Controller
@@ -46,6 +48,58 @@ class GuestLaporanController extends Controller
         $initLng   = $request->query('lng', 107.60);
 
         return view('guest.laporan.form', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
+    }
+
+    public function reverseWilayah(Request $request)
+    {
+        $validated = $request->validate([
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
+        ]);
+
+        $latitude = (float) $validated['lat'];
+        $longitude = (float) $validated['lng'];
+
+        if (! KabupatenBandung::containsInServiceBounds($latitude, $longitude)) {
+            return response()->json(['message' => 'Di luar batas Kabupaten Bandung.'], 422);
+        }
+
+        try {
+            $cacheKey = sprintf(
+                'kabita.reverse-wilayah.full.%s.%s',
+                number_format($latitude, 5, '.', ''),
+                number_format($longitude, 5, '.', '')
+            );
+
+            $data = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($latitude, $longitude) {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'KABITA/1.0 (laporan warga)',
+                ])
+                    ->acceptJson()
+                    ->timeout(6)
+                    ->get('https://nominatim.openstreetmap.org/reverse', [
+                        'format'          => 'jsonv2',
+                        'lat'             => $latitude,
+                        'lon'             => $longitude,
+                        'zoom'            => 18,
+                        'addressdetails'  => 1,
+                        'accept-language' => 'id',
+                    ]);
+
+                return $response->successful() ? $response->json() : null;
+            });
+
+            if (! is_array($data)) {
+                return response()->json(['address' => null, 'display_name' => null], 503);
+            }
+
+            return response()->json([
+                'address'      => $data['address'] ?? [],
+                'display_name' => $data['display_name'] ?? '',
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['address' => null, 'display_name' => null], 503);
+        }
     }
 
     public function store(Request $request)

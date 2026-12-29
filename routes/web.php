@@ -27,6 +27,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Lapor Cepat Tanpa Login (Guest)
 Route::get('/lapor', [GuestLaporanController::class, 'create'])->name('guest.laporan.create');
+Route::get('/lapor/reverse-wilayah', [GuestLaporanController::class, 'reverseWilayah'])->name('guest.laporan.reverse-wilayah');
 Route::post('/lapor', [GuestLaporanController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('guest.laporan.store');
