@@ -24,6 +24,13 @@ class Laporan extends Model
         self::STATUS_DITOLAK,
     ];
 
+    /** Status laporan yang boleh tampil ke publik (dashboard, peta, informasi layanan). */
+    public const STATUS_PUBLIK = [
+        self::STATUS_DIVERIFIKASI,
+        self::STATUS_DIPROSES,
+        self::STATUS_SELESAI,
+    ];
+
     public const FOTO_DISK = 'public';
     public const FOTO_DIR = 'fotos';
     public const FOTO_PENYELESAIAN_DIR = 'fotos-penyelesaian';
