@@ -205,4 +205,33 @@ class DashboardUtamaTest extends TestCase
             ->assertDontSee('<script>alert("moda")</script>', false)
             ->assertSee('<script>alert("judul")</script>');
     }
+
+    /** Tujuan kartu "Lapor Masalah Warga"; menu di layout tidak ikut dihitung. */
+    private function tautanKartuLapor(): string
+    {
+        $html = $this->get(route('home'))->getContent();
+        preg_match('/<a href="([^"]+)"\s+class="group[^"]*hover:border-amber-400/', $html, $cocok);
+
+        return $cocok[1] ?? '';
+    }
+
+    public function test_kartu_lapor_mengarahkan_tamu_ke_formulir_tanpa_login(): void
+    {
+        $this->assertSame(route('guest.laporan.create'), $this->tautanKartuLapor());
+    }
+
+    public function test_kartu_lapor_menyesuaikan_peran_pengguna(): void
+    {
+        $this->actingAs($this->buatWarga());
+        $this->assertSame(route('warga.laporan.cepat'), $this->tautanKartuLapor());
+
+        $this->actingAs(User::create([
+            'name' => 'Admin Uji',
+            'email' => 'admin_dashboard@kabita.id',
+            'password' => bcrypt('password'),
+            'role' => 'admin',
+            'is_active' => true,
+        ]));
+        $this->assertSame(route('admin.dashboard'), $this->tautanKartuLapor());
+    }
 }

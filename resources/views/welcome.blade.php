@@ -42,7 +42,7 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
                         </div>
-                        <input type="text" name="q"
+                        <input type="search" name="q" required maxlength="100" aria-label="Cari rute atau halte"
                                placeholder="Cari rute atau halte (contoh: Baleendah, Cicaheum, Alun-alun)..."
                                class="w-full py-2 px-2 text-sm text-slate-800 placeholder-slate-400 focus:outline-none bg-transparent">
                         <button type="submit"
@@ -183,7 +183,15 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {{-- Card 1: Lapor Warga --}}
-            <a href="{{ route('warga.laporan.cepat') }}"
+            {{-- Tamu memakai formulir tanpa login; admin/dinas tidak punya akses ke formulir warga. --}}
+            @php
+                [$tautanLapor, $labelLapor] = match (true) {
+                    auth()->guest() => [route('guest.laporan.create'), 'Buat laporan'],
+                    auth()->user()->isAdminOrDinas() => [route('admin.dashboard'), 'Kelola laporan'],
+                    default => [route('warga.laporan.cepat'), 'Buat laporan'],
+                };
+            @endphp
+            <a href="{{ $tautanLapor }}"
                class="group bg-white rounded-2xl p-6 border border-slate-200/90 hover:border-amber-400 hover:shadow-md transition-all flex flex-col justify-between">
                 <div>
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200/60 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform">
@@ -197,7 +205,7 @@
                     </p>
                 </div>
                 <div class="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-[#0052CC]">
-                    <span>Buat laporan</span>
+                    <span>{{ $labelLapor }}</span>
                 </div>
             </a>
 
