@@ -149,12 +149,18 @@
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 border-l-4 border-l-sky-500 shadow-2xs">
                 <p class="text-xs font-medium text-slate-500">Status Armada Operasional</p>
-                <div class="flex items-baseline gap-2 mt-1">
+                <div class="flex flex-wrap items-baseline gap-2 mt-1">
                     <span class="text-2xl sm:text-3xl font-bold text-[#0052CC]">{{ $stats['moda_normal'] }}</span>
                     <span class="text-xs text-slate-500">
                         normal
                         @if($stats['moda_terkendala'] > 0)
                             <span class="text-amber-600 font-semibold">· {{ $stats['moda_terkendala'] }} terkendala</span>
+                        @endif
+                        @if($stats['moda_perbaikan'] > 0)
+                            <span class="text-blue-600 font-semibold">· {{ $stats['moda_perbaikan'] }} perbaikan</span>
+                        @endif
+                        @if($stats['moda_tidak_beroperasi'] > 0)
+                            <span class="text-rose-600 font-semibold">· {{ $stats['moda_tidak_beroperasi'] }} tidak beroperasi</span>
                         @endif
                     </span>
                 </div>

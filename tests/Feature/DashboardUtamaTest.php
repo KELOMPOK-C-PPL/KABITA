@@ -129,4 +129,20 @@ class DashboardUtamaTest extends TestCase
         $response->assertSee('Bus Terkendala 2');
         $response->assertSee('1 terkendala');
     }
+
+    public function test_dashboard_memisahkan_jumlah_terkendala_perbaikan_dan_tidak_beroperasi(): void
+    {
+        $this->buatTransportasi('Bus Normal A', 'normal');
+        $this->buatTransportasi('Bus Kendala B', 'terkendala');
+        $this->buatTransportasi('Bus Bengkel C', 'perbaikan');
+        $this->buatTransportasi('Bus Libur D', 'tidak_beroperasi');
+
+        $response = $this->get(route('home'));
+
+        $response->assertSee('1 terkendala');
+        $response->assertSee('1 perbaikan');
+        $response->assertSee('1 tidak beroperasi');
+        $response->assertDontSee('3 terkendala');
+        $response->assertViewHas('stats', fn (array $stats) => $stats['total_moda'] === 4 && $stats['moda_normal'] === 1);
+    }
 }
