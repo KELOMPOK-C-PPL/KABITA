@@ -70,10 +70,13 @@ class PetaController extends Controller
             $query->where('tingkat_keparahan', $request->keparahan);
         }
 
-        $laporans = $query->latest()->get()->map(function (Laporan $laporan) {
+        $canSeeTicket = auth()->check();
+        $laporans = $query->latest()->get()->map(function (Laporan $laporan) use ($canSeeTicket) {
+            $showTicket = $canSeeTicket && (auth()->id() === $laporan->user_id || auth()->user()->isAdminOrDinas());
+
             return [
                 'id'                => $laporan->id,
-                'kode_tiket'        => $laporan->kode_tiket,
+                'kode_tiket'        => $showTicket ? $laporan->kode_tiket : null,
                 'judul'             => $laporan->judul ?? 'Laporan Masalah #' . $laporan->id,
                 'latitude'          => $laporan->latitude,
                 'longitude'         => $laporan->longitude,
