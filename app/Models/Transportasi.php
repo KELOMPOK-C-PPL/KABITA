@@ -4,10 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Builder;
 
 class Transportasi extends Model
 {
     use HasFactory;
+
+    public const TYPES = ['Bus', 'Angkot', 'Kereta', 'Feeder'];
+
+    public const STATUSES = ['normal', 'terkendala', 'perbaikan', 'tidak_beroperasi'];
 
     protected $fillable = [
         'nama_moda',
@@ -26,6 +31,40 @@ class Transportasi extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function scopeActive(Builder $query): Builder
+    {
+        return $query->where('is_active', true);
+    }
+
+    public function scopeSearch(Builder $query, string $keyword): Builder
+    {
+        if ($keyword === '') {
+            return $query;
+        }
+
+        return $query->where(function (Builder $subQuery) use ($keyword) {
+            $subQuery->where('nama_moda', 'like', "%{$keyword}%")
+                ->orWhere('kode_trayek', 'like', "%{$keyword}%")
+                ->orWhere('rute_asal', 'like', "%{$keyword}%")
+                ->orWhere('rute_tujuan', 'like', "%{$keyword}%")
+                ->orWhere('titik_pemberhentian', 'like', "%{$keyword}%");
+        });
+    }
+
+    public function scopeOfType(Builder $query, ?string $type): Builder
+    {
+        return $type !== null && $type !== ''
+            ? $query->where('tipe', $type)
+            : $query;
+    }
+
+    public function scopeWithStatus(Builder $query, ?string $status): Builder
+    {
+        return $status !== null && $status !== ''
+            ? $query->where('status_operasional', $status)
+            : $query;
+    }
 
     public function getStatusBadgeColorAttribute(): string
     {
