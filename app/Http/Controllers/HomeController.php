@@ -18,7 +18,7 @@ class HomeController extends Controller
 
         $stats = [
             'total_laporan' => Laporan::count(),
-            'terverifikasi' => Laporan::whereIn('status', [Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_DIPROSES, Laporan::STATUS_SELESAI])->count(),
+            'terverifikasi' => Laporan::whereIn('status', Laporan::STATUS_PUBLIK)->count(),
             'diproses'      => Laporan::where('status', Laporan::STATUS_DIPROSES)->count(),
             'selesai'       => Laporan::where('status', Laporan::STATUS_SELESAI)->count(),
             'pending'       => Laporan::where('status', Laporan::STATUS_PENDING)->count(),
@@ -29,7 +29,7 @@ class HomeController extends Controller
         ];
 
         $laporanTerbaru = Laporan::with(['user', 'kategori'])
-            ->whereIn('status', [Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_DIPROSES, Laporan::STATUS_SELESAI])
+            ->whereIn('status', Laporan::STATUS_PUBLIK)
             ->latest()
             ->take(6)
             ->get();
