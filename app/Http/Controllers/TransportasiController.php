@@ -3,29 +3,17 @@
 namespace App\Http\Controllers;
 
 use App\Models\Transportasi;
+use App\Support\TransportasiFilters;
 use Illuminate\Http\Request;
 
 class TransportasiController extends Controller
 {
-    private function stringQueryParam(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? trim($value) : '';
-    }
-
     /**
      * Menampilkan informasi rute, jadwal, dan status operasional transportasi umum (FR-21, FR-22, FR-26)
      */
     public function index(Request $request)
     {
-        $q = $this->stringQueryParam($request, 'q');
-        $tipe = $this->stringQueryParam($request, 'tipe');
-        $status = $this->stringQueryParam($request, 'status');
-
-        $tipe = in_array($tipe, Transportasi::TYPES, true) ? $tipe : '';
-        $status = in_array($status, Transportasi::STATUSES, true) ? $status : '';
-
+        ['q' => $q, 'tipe' => $tipe, 'status' => $status] = TransportasiFilters::fromRequest($request);
         $query = Transportasi::query()
             ->active()
             ->search($q)

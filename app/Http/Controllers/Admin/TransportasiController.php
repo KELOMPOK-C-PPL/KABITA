@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transportasi;
+use App\Support\TransportasiFilters;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -45,25 +46,13 @@ class TransportasiController extends Controller
         return $validated;
     }
 
-    private function stringQueryParam(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? trim($value) : '';
-    }
     /**
      * Menampilkan daftar transportasi umum untuk dikelola Admin (FR-24)
      */
     public function index(Request $request)
     {
-        $q = $this->stringQueryParam($request, 'q');
-        $status = $this->stringQueryParam($request, 'status');
-        $status = in_array($status, Transportasi::STATUSES, true) ? $status : '';
-
-        $tipe = $this->stringQueryParam($request, 'tipe');
-        $tipe = in_array($tipe, Transportasi::TYPES, true) ? $tipe : '';
-
-        $visibility = $this->stringQueryParam($request, 'visibility');
+        ['q' => $q, 'tipe' => $tipe, 'status' => $status] = TransportasiFilters::fromRequest($request);
+        $visibility = $request->query('visibility');
         $visibility = in_array($visibility, ['public', 'hidden'], true) ? $visibility : '';
 
         $query = Transportasi::query()
