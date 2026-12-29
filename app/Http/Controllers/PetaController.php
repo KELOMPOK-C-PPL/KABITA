@@ -105,7 +105,7 @@ class PetaController extends Controller
     public function show($id)
     {
         $laporan = Laporan::with(['kategori', 'user', 'komentars.user', 'verifikasi.administrator'])
-            ->whereIn('status', ['diverifikasi', 'diproses', 'selesai'])
+            ->whereIn('status', Laporan::STATUS_PUBLIK)
             ->whereIn('wilayah', KabupatenBandung::kecamatan())
             ->findOrFail($id);
 
