@@ -82,7 +82,7 @@ class DashboardUtamaTest extends TestCase
             'judul' => 'Lubang Besar Jalan Soekarno Hatta',
             'latitude' => -6.9,
             'longitude' => 107.6,
-            'wilayah' => 'Coblong',
+            'wilayah' => 'Baleendah',
             'deskripsi' => 'Lubang besar membahayakan pengendara.',
             'tingkat_keparahan' => 'tinggi',
             'status' => 'diproses',
@@ -106,7 +106,7 @@ class DashboardUtamaTest extends TestCase
             'judul' => 'Laporan Belum Diverifikasi',
             'latitude' => -6.9,
             'longitude' => 107.6,
-            'wilayah' => 'Coblong',
+            'wilayah' => 'Baleendah',
             'deskripsi' => 'Masih menunggu verifikasi admin.',
             'tingkat_keparahan' => 'rendah',
             'status' => 'pending',
@@ -144,5 +144,65 @@ class DashboardUtamaTest extends TestCase
         $response->assertSee('1 tidak beroperasi');
         $response->assertDontSee('3 terkendala');
         $response->assertViewHas('stats', fn (array $stats) => $stats['total_moda'] === 4 && $stats['moda_normal'] === 1);
+    }
+
+    private function buatLaporan(array $data = []): Laporan
+    {
+        return Laporan::create(array_merge([
+            'kategori_id' => $this->buatKategori()->id,
+            'judul' => 'Jalan Berlubang',
+            'latitude' => -7.0,
+            'longitude' => 107.6,
+            'wilayah' => 'Baleendah',
+            'deskripsi' => 'Perlu segera diperbaiki.',
+            'tingkat_keparahan' => 'sedang',
+            'status' => 'diverifikasi',
+        ], $data));
+    }
+
+    public function test_laporan_yang_tidak_bisa_dibuka_di_peta_tidak_ditautkan_di_beranda(): void
+    {
+        $laporan = $this->buatLaporan(['judul' => 'Laporan Luar Kecamatan', 'wilayah' => 'Kabupaten Bandung']);
+
+        $this->get(route('peta.show', $laporan->id))->assertNotFound();
+        $this->get(route('home'))
+            ->assertDontSee('Laporan Luar Kecamatan')
+            ->assertDontSee(route('peta.show', $laporan->id));
+    }
+
+    public function test_beranda_tidak_membocorkan_identitas_pelapor_dan_laporan_ditolak(): void
+    {
+        $this->buatLaporan(['nama_pelapor' => 'Nama Rahasia Pelapor', 'kontak_pelapor' => '081299998888']);
+        Laporan::create([
+            'kategori_id' => Kategori::first()->id,
+            'judul' => 'Laporan Ditolak Admin',
+            'latitude' => -7.0,
+            'longitude' => 107.6,
+            'wilayah' => 'Baleendah',
+            'deskripsi' => 'Tidak valid.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'ditolak',
+        ]);
+
+        $this->get(route('home'))
+            ->assertSee('Jalan Berlubang')
+            ->assertDontSee('Nama Rahasia Pelapor')
+            ->assertDontSee('081299998888')
+            ->assertDontSee('Laporan Ditolak Admin');
+    }
+
+    public function test_beranda_meng_escape_teks_dari_pengguna(): void
+    {
+        $this->buatLaporan([
+            'judul' => '<script>alert("judul")</script>',
+            'deskripsi' => '<img src=x onerror=alert(1)>',
+        ]);
+        $this->buatTransportasi('<script>alert("moda")</script>');
+
+        $this->get(route('home'))
+            ->assertDontSee('<script>alert("judul")</script>', false)
+            ->assertDontSee('<img src=x onerror=alert(1)>', false)
+            ->assertDontSee('<script>alert("moda")</script>', false)
+            ->assertSee('<script>alert("judul")</script>');
     }
 }
