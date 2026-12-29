@@ -135,7 +135,7 @@ class LaporanController extends Controller
             'deskripsi.required'   => 'Keterangan singkat kejadian wajib diisi.',
             'latitude.required'    => 'Titik lokasi belum ditentukan.',
             'longitude.required'   => 'Titik lokasi belum ditentukan.',
-        ]);
+        ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($request, true);
 
         $kategori = Kategori::findOrFail($request->kategori_id);
@@ -297,7 +297,7 @@ class LaporanController extends Controller
             'judul.required'       => 'Judul laporan wajib diisi.',
             'kategori_id.required' => 'Kategori permasalahan wajib dipilih.',
             'deskripsi.required'   => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
-        ]);
+        ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($request);
 
         $laporan = Laporan::create([
@@ -340,7 +340,10 @@ class LaporanController extends Controller
     {
         Gate::authorize('update', $laporan);
 
-        $request->validate($this->standardLaporanRules());
+        $request->validate(
+            $this->standardLaporanRules(),
+            Laporan::fotoValidationMessages()
+        );
         $this->ensureKabupatenBandungPoint($request);
 
         $laporan->update([

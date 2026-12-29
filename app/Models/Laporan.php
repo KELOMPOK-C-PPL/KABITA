@@ -36,6 +36,16 @@ class Laporan extends Model
             . '|max:' . self::FOTO_MAX_KB;
     }
 
+    public static function fotoValidationMessages(): array
+    {
+        return [
+            'foto.file'  => 'Dokumentasi harus berupa berkas foto.',
+            'foto.image' => 'Dokumentasi harus berupa gambar yang valid.',
+            'foto.mimes' => 'Format dokumentasi harus JPG, JPEG, PNG, atau WebP.',
+            'foto.max'   => 'Ukuran dokumentasi maksimal 5 MB.',
+        ];
+    }
+
     protected $fillable = [
         'kode_tiket',
         'user_id',
