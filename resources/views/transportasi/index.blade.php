@@ -72,24 +72,24 @@
                     <label for="filter-tipe" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Jenis Moda</label>
                     <select id="filter-tipe" name="tipe" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Jenis Moda</option>
-                        <option value="Bus" {{ request('tipe') == 'Bus' ? 'selected' : '' }}>Bus Kota (TMB / TMP)</option>
-                        <option value="Angkot" {{ request('tipe') == 'Angkot' ? 'selected' : '' }}>Angkutan Kota (Angkot)</option>
-                        <option value="Kereta" {{ request('tipe') == 'Kereta' ? 'selected' : '' }}>Kereta / LRT</option>
-                        <option value="Feeder" {{ request('tipe') == 'Feeder' ? 'selected' : '' }}>Feeder Khusus</option>
+                        <option value="Bus" {{ $tipe == 'Bus' ? 'selected' : '' }}>Bus Kota (TMB / TMP)</option>
+                        <option value="Angkot" {{ $tipe == 'Angkot' ? 'selected' : '' }}>Angkutan Kota (Angkot)</option>
+                        <option value="Kereta" {{ $tipe == 'Kereta' ? 'selected' : '' }}>Kereta / LRT</option>
+                        <option value="Feeder" {{ $tipe == 'Feeder' ? 'selected' : '' }}>Feeder Khusus</option>
                     </select>
                 </div>
                 <div>
                     <label for="filter-status" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Status Kondisi</label>
                     <select id="filter-status" name="status" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Status</option>
-                        <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>Normal</option>
-                        <option value="terkendala" {{ request('status') == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
-                        <option value="perbaikan" {{ request('status') == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
-                        <option value="tidak_beroperasi" @selected(request('status') === 'tidak_beroperasi')>Tidak Beroperasi</option>
+                        <option value="normal" {{ $status == 'normal' ? 'selected' : '' }}>Normal</option>
+                        <option value="terkendala" {{ $status == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
+                        <option value="perbaikan" {{ $status == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
+                        <option value="tidak_beroperasi" @selected($status === 'tidak_beroperasi')>Tidak Beroperasi</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 flex items-center justify-end gap-3 pt-2">
-                    @if(request()->hasAny(['q', 'tipe', 'status']))
+                    @if($q !== '' || $tipe !== '' || $status !== '')
                         <a href="{{ route('transportasi.index') }}" class="text-xs text-gray-500 hover:text-gray-700">Reset Filter</a>
                     @endif
                     <button type="submit" class="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-colors shadow-sm">
