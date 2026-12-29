@@ -50,10 +50,8 @@ class DashboardController extends Controller
             ]);
 
         // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
-        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6));
-        if ($isDinas) {
-            $bulanQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6))
+            ->untukInstansi($user);
         $perBulan = $bulanQuery->get(['created_at'])
             ->groupBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'))
             ->map(fn($group, $bulan) => (object) [
