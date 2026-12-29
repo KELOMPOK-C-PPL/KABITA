@@ -112,7 +112,7 @@ class Laporan extends Model
 
     public function statusLogs()
     {
-        return $this->hasMany(LaporanStatusLog::class)->latest('created_at')->latest('id');
+        return $this->hasMany(LaporanStatusLog::class)->terbaru();
     }
 
     public function isPending(): bool
