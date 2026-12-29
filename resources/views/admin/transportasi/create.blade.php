@@ -29,7 +29,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label for="nama_moda" class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
-                    <input type="text" id="nama_moda" name="nama_moda" value="{{ old('nama_moda') }}" required placeholder="Contoh: Trans Metro Bandung (TMB) Koridor 1"
+                    <input type="text" id="nama_moda" name="nama_moda" maxlength="255" value="{{ old('nama_moda') }}" required placeholder="Contoh: Trans Metro Bandung (TMB) Koridor 1"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
 
@@ -47,17 +47,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="kode_trayek" class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Trayek *</label>
-                    <input type="text" id="kode_trayek" name="kode_trayek" value="{{ old('kode_trayek') }}" required placeholder="Contoh: TMB-K1, AK-08"
+                    <input type="text" id="kode_trayek" name="kode_trayek" maxlength="100" value="{{ old('kode_trayek') }}" required placeholder="Contoh: TMB-K1, AK-08"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_asal" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Awal (Asal) *</label>
-                    <input type="text" id="rute_asal" name="rute_asal" value="{{ old('rute_asal') }}" required placeholder="Contoh: Terminal Cicaheum"
+                    <input type="text" id="rute_asal" name="rute_asal" maxlength="255" value="{{ old('rute_asal') }}" required placeholder="Contoh: Terminal Cicaheum"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_tujuan" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Akhir (Tujuan) *</label>
-                    <input type="text" id="rute_tujuan" name="rute_tujuan" value="{{ old('rute_tujuan') }}" required placeholder="Contoh: Terminal Leuwipanjang"
+                    <input type="text" id="rute_tujuan" name="rute_tujuan" maxlength="255" value="{{ old('rute_tujuan') }}" required placeholder="Contoh: Terminal Leuwipanjang"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
             </div>
@@ -72,12 +72,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="jadwal_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Operasional *</label>
-                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" value="{{ old('jadwal_operasional', '05:30 - 21:00 WIB (Interval 15 Menit)') }}" required
+                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" maxlength="255" value="{{ old('jadwal_operasional', '05:30 - 21:00 WIB (Interval 15 Menit)') }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="tarif" class="block text-xs font-bold text-gray-700 uppercase mb-1">Tarif *</label>
-                    <input type="text" id="tarif" name="tarif" value="{{ old('tarif', 'Rp 4.000') }}" required
+                    <input type="text" id="tarif" name="tarif" maxlength="100" value="{{ old('tarif', 'Rp 4.000') }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>

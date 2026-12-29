@@ -30,7 +30,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label for="nama_moda" class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
-                    <input type="text" id="nama_moda" name="nama_moda" value="{{ old('nama_moda', $transportasi->nama_moda) }}" required
+                    <input type="text" id="nama_moda" name="nama_moda" maxlength="255" value="{{ old('nama_moda', $transportasi->nama_moda) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
 
@@ -48,17 +48,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="kode_trayek" class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Trayek *</label>
-                    <input type="text" id="kode_trayek" name="kode_trayek" value="{{ old('kode_trayek', $transportasi->kode_trayek) }}" required
+                    <input type="text" id="kode_trayek" name="kode_trayek" maxlength="100" value="{{ old('kode_trayek', $transportasi->kode_trayek) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_asal" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Awal (Asal) *</label>
-                    <input type="text" id="rute_asal" name="rute_asal" value="{{ old('rute_asal', $transportasi->rute_asal) }}" required
+                    <input type="text" id="rute_asal" name="rute_asal" maxlength="255" value="{{ old('rute_asal', $transportasi->rute_asal) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_tujuan" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Akhir (Tujuan) *</label>
-                    <input type="text" id="rute_tujuan" name="rute_tujuan" value="{{ old('rute_tujuan', $transportasi->rute_tujuan) }}" required
+                    <input type="text" id="rute_tujuan" name="rute_tujuan" maxlength="255" value="{{ old('rute_tujuan', $transportasi->rute_tujuan) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
             </div>
@@ -73,12 +73,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="jadwal_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Operasional *</label>
-                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" value="{{ old('jadwal_operasional', $transportasi->jadwal_operasional) }}" required
+                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" maxlength="255" value="{{ old('jadwal_operasional', $transportasi->jadwal_operasional) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="tarif" class="block text-xs font-bold text-gray-700 uppercase mb-1">Tarif *</label>
-                    <input type="text" id="tarif" name="tarif" value="{{ old('tarif', $transportasi->tarif) }}" required
+                    <input type="text" id="tarif" name="tarif" maxlength="100" value="{{ old('tarif', $transportasi->tarif) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
