@@ -100,11 +100,22 @@
         </div>
 
         {{-- Daftar Moda & Rute Transportasi (FR-21, FR-23, FR-26) --}}
+        @if ($transportasis->isNotEmpty())
+            <p class="mb-4 text-sm text-gray-600">
+                Menampilkan {{ $transportasis->firstItem() }}–{{ $transportasis->lastItem() }} dari {{ $transportasis->total() }} rute
+            </p>
+        @endif
         @if($transportasis->isEmpty())
             <div class="bg-white rounded-2xl border border-gray-200 p-12 text-center">
                 <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">🚏</div>
                 <h3 class="text-lg font-bold text-gray-800">Tidak ada data rute transportasi ditemukan</h3>
-                <p class="text-sm text-gray-500 mt-1">Coba gunakan kata kunci asal, tujuan, atau filter yang berbeda.</p>
+                @if ($transportasis->total() > 0)
+                    <a href="{{ $transportasis->url(1) }}" class="text-primary">Kembali ke halaman pertama</a>
+                @elseif ($filters)
+                    <a href="{{ route('transportasi.index') }}" class="text-primary">Lihat semua rute</a>
+                @else
+                    <p class="text-sm text-gray-500 mt-1">Belum ada rute yang dipublikasikan.</p>
+                @endif
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
