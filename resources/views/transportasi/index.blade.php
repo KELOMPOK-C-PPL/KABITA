@@ -69,18 +69,18 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Jenis Moda</label>
-                    <select name="tipe" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="filter-tipe" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Jenis Moda</label>
+                    <select id="filter-tipe" name="tipe" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Jenis Moda</option>
                         <option value="Bus" {{ request('tipe') == 'Bus' ? 'selected' : '' }}>Bus Kota (TMB / TMP)</option>
                         <option value="Angkot" {{ request('tipe') == 'Angkot' ? 'selected' : '' }}>Angkutan Kota (Angkot)</option>
-                        <option value="Kereta" {{ request('tipe') == 'Kereta' ? 'selected' : '' }}>Kereta / LRT / Feeder</option>
+                        <option value="Kereta" {{ request('tipe') == 'Kereta' ? 'selected' : '' }}>Kereta / LRT</option>
                         <option value="Feeder" {{ request('tipe') == 'Feeder' ? 'selected' : '' }}>Feeder Khusus</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Status Kondisi</label>
-                    <select name="status" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="filter-status" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Status Kondisi</label>
+                    <select id="filter-status" name="status" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Status</option>
                         <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>Normal</option>
                         <option value="terkendala" {{ request('status') == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
