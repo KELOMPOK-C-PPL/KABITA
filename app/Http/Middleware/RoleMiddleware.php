@@ -18,6 +18,8 @@ class RoleMiddleware
 
         if (!$user->is_active) {
             auth()->logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
             return redirect()->route('login')->with('error', 'Akun Anda tidak aktif. Hubungi administrator.');
         }
 

@@ -20,7 +20,6 @@
     <div class="bg-white border-b border-slate-200/80 px-4 py-3 sticky top-20 z-40">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filter Peta:</span>
-            <span class="text-[11px] font-semibold text-[#0052CC] bg-[#EBF3FF] px-2.5 py-1 rounded-full">Kabupaten Bandung saja</span>
 
             <input type="text" id="filter-q" placeholder="Cari judul / wilayah / tiket..."
                    class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] w-44 sm:w-52 text-slate-800 placeholder-slate-400 transition-all">
@@ -53,27 +52,21 @@
                 <option value="tinggi">Tinggi</option>
             </select>
 
-            <button id="btn-filter" type="button" class="text-xs px-4 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors">
-                Terapkan
-            </button>
+            <a href="{{ route('guest.laporan.create') }}"
+               class="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span>Lapor Cepat</span>
+            </a>
 
-            <button id="btn-reset" type="button" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition-colors">
-                Reset
-            </button>
-
-            <div class="ml-auto flex items-center gap-3">
-                <span id="count-info" class="text-xs text-slate-600 font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
-                    {{ $ringkasan['total'] ?? 0 }} titik laporan
-                </span>
-
-                <a href="{{ route('guest.laporan.create') }}"
-                   class="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    <span>Lapor Cepat</span>
-                </a>
-            </div>
+            @if(auth()->check() && auth()->user()->isAdminOrDinas())
+                <div class="ml-auto flex items-center">
+                    <span id="count-info" class="text-xs font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
+                        {{ $ringkasan['total'] ?? 0 }} titik laporan
+                    </span>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -162,9 +155,12 @@ function loadMarkers() {
             });
 
             markers.clearLayers();
-            document.getElementById('count-info').textContent = wilayahData.length
-                ? wilayahData.length + ' titik laporan'
-                : 'Tidak ada laporan yang cocok dengan filter';
+            var countInfoEl = document.getElementById('count-info');
+            if (countInfoEl) {
+                countInfoEl.textContent = wilayahData.length
+                    ? wilayahData.length + ' titik laporan'
+                    : 'Tidak ada laporan yang cocok dengan filter';
+            }
 
             wilayahData.forEach(function(l) {
                 var icon = makeIcon(l.warna, l.ikon);
@@ -266,17 +262,20 @@ map.on('click', function(e) {
         .openOn(map);
 });
 
-document.getElementById('btn-filter').addEventListener('click', loadMarkers);
-document.getElementById('btn-reset').addEventListener('click', function() {
-    document.getElementById('filter-q').value = '';
-    document.getElementById('filter-wilayah').value = '';
-    document.getElementById('filter-kategori').value = '';
-    document.getElementById('filter-status').value = '';
-    document.getElementById('filter-keparahan').value = '';
-    loadMarkers();
+let filterSearchTimer = null;
+document.getElementById('filter-q').addEventListener('input', function() {
+    clearTimeout(filterSearchTimer);
+    filterSearchTimer = setTimeout(loadMarkers, 300);
 });
 document.getElementById('filter-q').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') loadMarkers();
+    if (e.key === 'Enter') {
+        clearTimeout(filterSearchTimer);
+        loadMarkers();
+    }
+});
+['filter-wilayah', 'filter-kategori', 'filter-status', 'filter-keparahan'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', loadMarkers);
 });
 kabupatenMap.ready.then(function() {
     mapBoundaryReady = true;

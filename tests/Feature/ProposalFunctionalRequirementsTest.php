@@ -109,7 +109,8 @@ class ProposalFunctionalRequirementsTest extends TestCase
         $daftarPublik = route('transportasi.index');
         $this->get($daftarPublik)->assertSee($transport->nama_moda);
         $this->get($edit)->assertOk()->assertSee($kontrolAktif, false);
-        $this->put($update, $data)->assertRedirect(route('admin.transportasi.index'));
+        $this->put($update, $data + ['is_active' => '1'])
+            ->assertRedirect(route('admin.transportasi.index'));
         $this->get($daftarPublik)->assertSee($transport->nama_moda);
 
         $this->put($update, $data + ['is_active' => '0'])
@@ -136,6 +137,40 @@ class ProposalFunctionalRequirementsTest extends TestCase
             ->assertSee('<option value="tidak_beroperasi" selected>', false)
             ->assertSee($tidakBeroperasi->nama_moda)
             ->assertDontSee($normal->nama_moda);
+    }
+
+    public function test_filter_transportasi_mengabaikan_nilai_tipe_dan_status_yang_tidak_valid(): void
+    {
+        $transport = Transportasi::create($this->dataTransportasi());
+
+        $this->get(route('transportasi.index', [
+            'tipe' => 'Pesawat',
+            'status' => 'tidak_dikenal',
+        ]))
+            ->assertOk()
+            ->assertSee($transport->nama_moda);
+    }
+
+    public function test_transportasi_tidak_aktif_tidak_dapat_dibuka_dari_halaman_publik(): void
+    {
+        $transport = Transportasi::create(array_replace($this->dataTransportasi(), [
+            'is_active' => false,
+        ]));
+
+        $this->get(route('transportasi.show', $transport))
+            ->assertNotFound();
+    }
+
+    public function test_admin_menolak_tipe_dan_status_transportasi_yang_tidak_valid(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.transportasi.store'), array_replace($this->dataTransportasi(), [
+                'tipe' => 'Pesawat',
+                'status_operasional' => 'tidak_dikenal',
+            ]))
+            ->assertSessionHasErrors(['tipe', 'status_operasional']);
+
+        $this->assertDatabaseCount('transportasis', 0);
     }
 
     private function dataTransportasi(): array

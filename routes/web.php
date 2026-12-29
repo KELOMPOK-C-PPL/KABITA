@@ -18,6 +18,7 @@ use App\Http\Controllers\TransportasiController;
 use App\Http\Controllers\Warga\KomentarController;
 use App\Http\Controllers\Warga\LaporanController;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
 
 // ─────────────────────────────────────────────────────────────
 // 1. Publik / Pengunjung (Tanpa Login / Guest)
@@ -26,6 +27,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // Lapor Cepat Tanpa Login (Guest)
 Route::get('/lapor', [GuestLaporanController::class, 'create'])->name('guest.laporan.create');
+Route::get('/lapor/reverse-wilayah', [GuestLaporanController::class, 'reverseWilayah'])->name('guest.laporan.reverse-wilayah');
 Route::post('/lapor', [GuestLaporanController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('guest.laporan.store');
@@ -34,6 +36,13 @@ Route::get('/lapor/konfirmasi/{kode_tiket}', [GuestLaporanController::class, 'ko
 
 Route::get('/lacak', [GuestLaporanController::class, 'lacakForm'])->name('guest.laporan.lacak');
 Route::get('/lacak/{kode_tiket}', [GuestLaporanController::class, 'lacakHasil'])->name('guest.laporan.lacak.hasil');
+
+Route::get('/storage/{path}', function (string $path) {
+    abort_if(str_contains($path, '..'), 404);
+    $disk = Storage::disk('public');
+    abort_unless($disk->exists($path), 404);
+    return response()->file($disk->path($path));
+})->where('path', '.*')->name('storage.fallback');
 
 // Peta Persebaran Masalah Lingkungan & Fasilitas
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');

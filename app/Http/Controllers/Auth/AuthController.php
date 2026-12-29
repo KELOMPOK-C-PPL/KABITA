@@ -27,17 +27,22 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $credentials = $request->only('email', 'password');
+        $credentials = [
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+            'password' => (string) $request->input('password'),
+        ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
-            $request->session()->regenerate();
-
             $user = Auth::user();
 
             if (!$user->is_active) {
                 Auth::logout();
-                return back()->withErrors(['email' => 'Akun Anda tidak aktif.']);
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                return back()->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi administrator.'])->onlyInput('email');
             }
+
+            $request->session()->regenerate();
 
             return match($user->role) {
                 'admin', 'dinas' => redirect()->route('admin.dashboard'),

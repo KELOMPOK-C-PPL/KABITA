@@ -132,6 +132,11 @@ Pengujian berjalan menggunakan SQLite *in-memory* sesuai konfigurasi `phpunit.xm
 php artisan test
 ```
 
+Hanya unit test dan utility test (tanpa basis data), jalankan:
+```bash
+php artisan test --testsuite=Unit
+```
+
 ---
 
 ## 📐 Ringkasan Model & Relasi Utama

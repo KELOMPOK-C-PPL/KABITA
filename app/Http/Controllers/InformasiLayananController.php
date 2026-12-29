@@ -17,7 +17,7 @@ class InformasiLayananController extends Controller
         $kategoris = Kategori::orderBy('nama_kategori')->get();
         $totalWilayah = Wilayah::count();
         $totalModa = Transportasi::where('is_active', true)->count();
-        $totalLaporanAktif = Laporan::whereIn('status', ['diverifikasi', 'diproses', 'selesai'])->count();
+        $totalLaporanAktif = Laporan::whereIn('status', Laporan::STATUS_PUBLIK)->count();
         $totalLaporanTuntas = Laporan::where('status', 'selesai')->count();
 
         return view('informasi-layanan.index', compact(

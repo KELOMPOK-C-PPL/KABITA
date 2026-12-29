@@ -371,4 +371,40 @@ class AutentikasiProfilDanHakAksesTest extends TestCase
             ->delete(route('warga.laporan.destroy', $laporanMilikWargaSatu))
             ->assertForbidden();
     }
+
+    public function test_dropdown_profil_dashboard_untuk_dinas_mengarah_ke_dashboard_admin_bukan_laporan_warga(): void
+    {
+        $response = $this->actingAs($this->dinasDlh)->get(route('profil.edit'));
+
+        $response->assertOk();
+        $response->assertSee('Dashboard Dinas');
+        $response->assertDontSee(route('warga.laporan.index'));
+    }
+
+    public function test_gagal_ganti_password_profil_tidak_mengembalikan_input_password_ke_session(): void
+    {
+        $response = $this->actingAs($this->warga)->put(route('profil.update'), [
+            'name' => 'Warga Satu Baru',
+            'email' => $this->warga->email,
+            'current_password' => 'password_salah',
+            'password' => 'passwordbaru123',
+            'password_confirmation' => 'passwordbaru123',
+        ]);
+
+        $response->assertSessionHasErrors('current_password');
+        $this->assertEquals('Warga Satu Baru', session('_old_input.name'));
+        $this->assertNull(session('_old_input.current_password'));
+        $this->assertNull(session('_old_input.password'));
+    }
+
+    public function test_akses_ditolak_menampilkan_notifikasi_error_bukan_halaman_403_polos(): void
+    {
+        $response = $this->actingAs($this->warga)->get(route('admin.dashboard'));
+
+        $response->assertForbidden();
+        $response->assertSee('Akses Ditolak');
+        $response->assertSee('Akses tidak diizinkan.');
+        $response->assertSee('Kembali ke Laporan Saya');
+        $response->assertDontSee('403');
+    }
 }

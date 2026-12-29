@@ -249,11 +249,11 @@
                                 <span class="ml-auto bg-rose-600 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full">{{ $nb }}</span>
                             @endif
                         </a>
-                        @if(auth()->user()->isAdmin())
+                        @if(auth()->user()->isAdminOrDinas())
                             <a href="{{ route('admin.dashboard') }}"
                                class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-[#0052CC] transition-colors">
                                 <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-                                Panel Admin
+                                {{ auth()->user()->isDinas() ? 'Dashboard Dinas' : 'Panel Admin' }}
                             </a>
                         @else
                             <a href="{{ route('warga.laporan.index') }}"
