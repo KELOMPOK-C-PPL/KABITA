@@ -43,7 +43,7 @@
                     </div>
                     <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
                         <span class="text-xs text-gray-400 block font-medium">Status Operasional</span>
-                        <span class="text-sm font-bold text-emerald-600 mt-1 block">{{ $transportasi->status_label }}</span>
+                        <span class="text-sm font-bold text-gray-900 mt-1 block">{{ $transportasi->status_label }}</span>
                     </div>
                 </div>
 
@@ -53,7 +53,7 @@
                         <div class="font-bold flex items-center gap-1.5 mb-1">
                             <span>ℹ️</span> Informasi Operasional Terkini:
                         </div>
-                        <p class="text-blue-800 leading-relaxed">{{ $transportasi->keterangan_operasional }}</p>
+                        <p class="text-blue-800 leading-relaxed whitespace-pre-line break-words">{{ $transportasi->keterangan_operasional }}</p>
                     </div>
                 @endif
 
