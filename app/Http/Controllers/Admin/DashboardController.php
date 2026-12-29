@@ -73,7 +73,7 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         $isDinas = $this->isDinasScoped($user);
-        $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
+        $scopeDinas = fn($q) => $q->untukInstansi($user);
 
         $metrik = [
             'total'        => $scopeDinas(Laporan::query())->count(),
