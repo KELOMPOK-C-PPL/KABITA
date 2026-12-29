@@ -6,7 +6,7 @@
 <div class="py-10 bg-gray-50/60 min-h-screen">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
         <div class="mb-6">
-            <a href="{{ route('transportasi.index') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
+            <a href="{{ route('transportasi.index', $filters) }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
                 <span>←</span> Kembali ke Daftar Transportasi
             </a>
         </div>
@@ -79,7 +79,7 @@
 
                 <div class="border-t border-gray-100 pt-6 flex items-center justify-between">
                     <p class="text-xs text-gray-400">Data terintegrasi Dasbor Pemantauan Transportasi Umum KABITA.</p>
-                    <a href="{{ route('transportasi.index') }}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
+                    <a href="{{ route('transportasi.index', $filters) }}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
                         Kembali ke Rute Lain
                     </a>
                 </div>

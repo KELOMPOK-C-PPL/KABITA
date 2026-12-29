@@ -36,10 +36,16 @@ class TransportasiController extends Controller
     /**
      * Melihat detail rute & titik pemberhentian (FR-23)
      */
-    public function show(Transportasi $transportasi)
+    public function show(Request $request, Transportasi $transportasi)
     {
         abort_unless($transportasi->is_active, 404);
 
-        return view('transportasi.show', compact('transportasi'));
+        $filters = array_filter(TransportasiFilters::fromRequest($request), fn ($value) => $value !== '');
+        $page = filter_var($request->query('page'), FILTER_VALIDATE_INT);
+        if ($page > 1) {
+            $filters['page'] = $page;
+        }
+
+        return view('transportasi.show', compact('transportasi', 'filters'));
     }
 }

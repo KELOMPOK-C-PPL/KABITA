@@ -170,4 +170,12 @@ class TransportasiTest extends TestCase
         $this->assertSame([$last->id], $rows->pluck('id')->all());
         $this->assertStringContainsString('q=BK', $rows->previousPageUrl());
     }
+
+    public function test_kembali_dari_detail_mempertahankan_halaman_dan_filter(): void
+    {
+        $bus = $this->moda();
+        $filters = ['q' => '0', 'tipe' => 'Bus', 'page' => 2];
+        $this->get(route('transportasi.show', ['transportasi' => $bus, ...$filters, 'status' => 'lain']))
+            ->assertOk()->assertSee(route('transportasi.index', $filters));
+    }
 }
