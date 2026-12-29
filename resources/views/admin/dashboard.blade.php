@@ -197,6 +197,26 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
         return (!w || w.toUpperCase() === '#6C3DE6') ? fallbackPalette[idx % fallbackPalette.length] : w;
     });
 
+    // Angka total di tengah donat agar jumlah laporan langsung terbaca
+    const teksTengah = {
+        id: 'teksTengah',
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            const x = (chartArea.left + chartArea.right) / 2;
+            const y = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '700 30px "DM Sans", sans-serif';
+            ctx.fillText(String(totalSemua), x, y - 9);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '500 12px "DM Sans", sans-serif';
+            ctx.fillText('Total Laporan', x, y + 17);
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('chart-kategori'), {
         type: 'doughnut',
         data: {
@@ -204,15 +224,16 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
             datasets: [{
                 data: kategoriData.map(d => d.total),
                 backgroundColor: colors,
-                borderWidth: 2,
-                borderColor: '#FFFFFF',
+                borderWidth: 0,
+                spacing: 3,
+                borderRadius: 6,
                 hoverOffset: 6,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
+            cutout: '72%',
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -225,7 +246,8 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
                     }
                 }
             }
-        }
+        },
+        plugins: [teksTengah]
     });
 
     const breakdownEl = document.getElementById('kategori-breakdown');
