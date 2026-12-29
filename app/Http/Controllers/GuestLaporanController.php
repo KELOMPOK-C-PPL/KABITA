@@ -9,6 +9,8 @@ use App\Models\Wilayah;
 use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Validation\ValidationException;
 
 class GuestLaporanController extends Controller
@@ -48,34 +50,87 @@ class GuestLaporanController extends Controller
         return view('guest.laporan.form', compact('kategoris', 'kecamatan', 'initLat', 'initLng'));
     }
 
+    public function reverseWilayah(Request $request)
+    {
+        $validated = $request->validate([
+            'lat' => 'required|numeric|between:-90,90',
+            'lng' => 'required|numeric|between:-180,180',
+        ]);
+
+        $latitude = (float) $validated['lat'];
+        $longitude = (float) $validated['lng'];
+
+        if (! KabupatenBandung::containsInServiceBounds($latitude, $longitude)) {
+            return response()->json(['message' => 'Di luar batas Kabupaten Bandung.'], 422);
+        }
+
+        try {
+            $cacheKey = sprintf(
+                'kabita.reverse-wilayah.full.%s.%s',
+                number_format($latitude, 5, '.', ''),
+                number_format($longitude, 5, '.', '')
+            );
+
+            $data = Cache::remember($cacheKey, now()->addMinutes(10), function () use ($latitude, $longitude) {
+                $response = Http::withHeaders([
+                    'User-Agent' => 'KABITA/1.0 (laporan warga)',
+                ])
+                    ->acceptJson()
+                    ->timeout(6)
+                    ->get('https://nominatim.openstreetmap.org/reverse', [
+                        'format'          => 'jsonv2',
+                        'lat'             => $latitude,
+                        'lon'             => $longitude,
+                        'zoom'            => 18,
+                        'addressdetails'  => 1,
+                        'accept-language' => 'id',
+                    ]);
+
+                return $response->successful() ? $response->json() : null;
+            });
+
+            if (! is_array($data)) {
+                return response()->json(['address' => null, 'display_name' => null], 503);
+            }
+
+            return response()->json([
+                'address'      => $data['address'] ?? [],
+                'display_name' => $data['display_name'] ?? '',
+            ]);
+        } catch (\Throwable $e) {
+            return response()->json(['address' => null, 'display_name' => null], 503);
+        }
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'judul'             => 'nullable|string|min:5|max:255',
+            'judul'             => 'required|string|min:5|max:255',
             'kategori_id'       => 'required|exists:kategoris,id',
             'deskripsi'         => 'required|string|min:10|max:2000',
             'wilayah'           => 'required|string|max:100',
             'alamat_detail'     => 'nullable|string|max:255',
             'latitude'          => 'required|numeric|between:-90,90',
             'longitude'         => 'required|numeric|between:-180,180',
-            'foto'              => Laporan::fotoValidationRule(),
+            'foto'              => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
             'nama_pelapor'      => 'nullable|string|max:100',
             'kontak_pelapor'    => 'nullable|string|max:100',
         ], [
+            'judul.required'       => 'Judul laporan wajib diisi.',
+            'judul.min'            => 'Judul laporan minimal 5 karakter.',
             'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
             'deskripsi.required'   => 'Deskripsi kejadian wajib diisi.',
             'deskripsi.min'        => 'Deskripsi kejadian minimal 10 karakter.',
             'wilayah.required'     => 'Wilayah kecamatan wajib dipilih.',
             'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
             'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
+            'foto.required'        => 'Foto bukti wajib diunggah.',
         ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($validated);
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
-        $judul = $request->filled('judul')
-            ? $validated['judul']
-            : ($kategori->nama_kategori . ' di ' . $validated['wilayah']);
+        $judul = $validated['judul'];
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {

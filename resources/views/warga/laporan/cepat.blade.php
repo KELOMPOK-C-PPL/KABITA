@@ -176,7 +176,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}?v={{ filemtime(public_path('js/kabupaten-bandung-map.js')) }}"></script>
 <script>
 let curLat = parseFloat("{{ $initLat }}") || -7.02;
 let curLng = parseFloat("{{ $initLng }}") || 107.60;
@@ -218,6 +218,11 @@ function setPoint(lat, lng, focus = false) {
             curLat = pos.lat;
             curLng = pos.lng;
             updateCoords(pos.lat, pos.lng);
+            if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+                KabupatenBandungMap.resolveLocation(pos.lat, pos.lng, {
+                    wilayahSelect: document.getElementById('wilayah-select'),
+                });
+            }
         });
     } else {
         marker.setLatLng([lat, lng]);
@@ -228,6 +233,11 @@ function setPoint(lat, lng, focus = false) {
     updateCoords(lat, lng);
     if (focus) mapCepat.setView([lat, lng], 16);
     setMapStatus('Peta dibatasi hanya di wilayah Kabupaten Bandung.', false);
+    if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+        KabupatenBandungMap.resolveLocation(lat, lng, {
+            wilayahSelect: document.getElementById('wilayah-select'),
+        });
+    }
     return true;
 }
 

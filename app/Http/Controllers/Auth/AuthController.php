@@ -27,7 +27,10 @@ class AuthController extends Controller
             'password.required' => 'Password wajib diisi.',
         ]);
 
-        $credentials = $request->only('email', 'password');
+        $credentials = [
+            'email' => mb_strtolower(trim((string) $request->input('email'))),
+            'password' => (string) $request->input('password'),
+        ];
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             $user = Auth::user();
