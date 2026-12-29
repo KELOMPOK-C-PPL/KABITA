@@ -66,6 +66,9 @@
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
+                                    @if ($t->is_active)
+                                        <a href="{{ route('transportasi.show', $t) }}" class="px-2 py-1.5 text-primary font-semibold">Lihat</a>
+                                    @endif
                                     <a href="{{ route('admin.transportasi.edit', $t->id) }}" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition-colors">
                                         Edit
                                     </a>
