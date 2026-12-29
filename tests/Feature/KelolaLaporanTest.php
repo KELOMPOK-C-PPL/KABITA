@@ -602,4 +602,40 @@ class KelolaLaporanTest extends TestCase
             ->assertRedirect(route('guest.laporan.lacak'))
             ->assertSessionHas('error');
     }
+
+    public function test_admin_dapat_memfilter_inbox_berdasarkan_tipe_pelapor_warga(): void
+    {
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Warga',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan warga untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB2',
+            'user_id'           => null,
+            'nama_pelapor'      => 'Tamu Inbox',
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Tamu',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan tamu untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'rendah',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['tipe_pelapor' => 'warga']))
+            ->assertOk()
+            ->assertSee('Laporan Inbox Warga')
+            ->assertDontSee('Laporan Inbox Tamu');
+    }
 }
