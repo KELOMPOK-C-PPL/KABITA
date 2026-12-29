@@ -138,7 +138,8 @@ php artisan test
 
 - **`User`** (`warga` | `admin` | `dinas`) → `hasMany` **`Laporan`**, **`Komentar`**, **`Notifikasi`**, **`Verifikasi`**
 - **`Kategori`** (termasuk `dinas_terkait`) → `hasMany` **`Laporan`**
-- **`Laporan`** → `belongsTo` **`User`** & **`Kategori`**; `hasMany` **`Komentar`** & **`Notifikasi`**; `hasOne` **`Verifikasi`**
+- **`Laporan`** → `belongsTo` **`User`** & **`Kategori`**; `hasMany` **`Komentar`**, **`Notifikasi`**, & **`LaporanStatusLog`**; `hasOne` **`Verifikasi`**
+- **`LaporanStatusLog`** → audit trail riwayat perubahan status laporan (`/lapor`, `/lacak`, dan halaman detail)
 - **`Transportasi`** → data master moda, trayek, halte, jadwal, tarif, dan `status_operasional`
 - **`Wilayah`** → data master kecamatan/wilayah pelaporan
 - **`Lokasi`** → titik referensi/landmark (`belongsToMany` **`Kategori`**)
