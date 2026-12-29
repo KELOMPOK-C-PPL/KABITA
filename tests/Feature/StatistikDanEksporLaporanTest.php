@@ -263,6 +263,23 @@ class StatistikDanEksporLaporanTest extends TestCase
         }
     }
 
+    /** SCRUM-37: Nama dan warna kategori berisi kode HTML tidak dijalankan di dashboard */
+    public function test_nama_dan_warna_kategori_berbahaya_tidak_dijalankan_di_dashboard(): void
+    {
+        $this->katSampah->update([
+            'nama_kategori' => '</script><img src=x onerror=alert(1)>',
+            'warna' => 'red"><b>',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertDontSee('<img src=x', false);
+        $response->assertDontSee('red\u0022', false);
+        $response->assertSee('${escapeHtml(d.label)}', false);
+        $response->assertDontSee('${d.label}', false);
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {

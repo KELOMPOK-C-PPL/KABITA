@@ -250,6 +250,11 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
         plugins: [teksTengah]
     });
 
+    // Nama kategori adalah teks isian, jadi wajib di-escape sebelum masuk ke innerHTML
+    const escapeHtml = (teks) => String(teks).replace(/[&<>"']/g, (c) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+
     const breakdownEl = document.getElementById('kategori-breakdown');
     if (breakdownEl) {
         breakdownEl.innerHTML = kategoriData.map((d, idx) => {
@@ -260,7 +265,7 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
                     <div class="flex items-center justify-between gap-2">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
-                            <span class="font-medium text-slate-700 truncate">${d.label}</span>
+                            <span class="font-medium text-slate-700 truncate">${escapeHtml(d.label)}</span>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <span class="font-bold text-slate-900">${val}</span>

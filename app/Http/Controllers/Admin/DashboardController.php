@@ -46,7 +46,10 @@ class DashboardController extends Controller
             ->map(fn($l) => [
                 'label' => $l->kategori->nama_kategori ?? 'Lainnya',
                 'total' => $l->total,
-                'warna' => $l->kategori->warna ?? '#6C3DE6',
+                // Warna dipakai di atribut style, jadi hanya kode heksadesimal yang diteruskan
+                'warna' => preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) $l->kategori?->warna)
+                    ? $l->kategori->warna
+                    : '#6C3DE6',
             ])
             ->sortByDesc('total')
             ->values();
