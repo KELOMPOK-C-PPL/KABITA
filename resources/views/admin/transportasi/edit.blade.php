@@ -15,6 +15,16 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
         <form method="POST" action="{{ route('admin.transportasi.update', $transportasi->id) }}" class="space-y-6">
             @csrf
+            @if ($errors->any())
+                <div role="alert" class="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">
+                    <p class="font-bold">Periksa kembali data transportasi.</p>
+                    <ul class="list-disc pl-5">
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @method('PUT')
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
@@ -22,7 +32,6 @@
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
                     <input type="text" name="nama_moda" value="{{ old('nama_moda', $transportasi->nama_moda) }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
-                    @error('nama_moda') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div>

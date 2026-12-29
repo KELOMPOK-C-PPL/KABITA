@@ -15,13 +15,22 @@
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
         <form method="POST" action="{{ route('admin.transportasi.store') }}" class="space-y-6">
             @csrf
+            @if ($errors->any())
+                <div role="alert" class="mb-4 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">
+                    <p class="font-bold">Periksa kembali data transportasi.</p>
+                    <ul class="list-disc pl-5">
+                        @foreach ($errors->all() as $message)
+                            <li>{{ $message }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
                     <input type="text" name="nama_moda" value="{{ old('nama_moda') }}" required placeholder="Contoh: Trans Metro Bandung (TMB) Koridor 1"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
-                    @error('nama_moda') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
 
                 <div>

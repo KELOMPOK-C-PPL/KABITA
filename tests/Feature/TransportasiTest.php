@@ -91,4 +91,12 @@ class TransportasiTest extends TestCase
             ->assertSessionHasErrors('titik_pemberhentian');
         $this->assertSame('Kosambi - Alun-Alun', $bus->fresh()->titik_pemberhentian);
     }
+
+    public function test_formulir_menampilkan_kesalahan_selain_nama_moda(): void
+    {
+        $this->loginAdmin();
+        $this->withSession(['errors' => (new \Illuminate\Support\ViewErrorBag)->put(
+            'default', new \Illuminate\Support\MessageBag(['tarif' => ['Tarif perlu diisi.']])
+        )])->get(route('admin.transportasi.create'))->assertOk()->assertSeeText('Tarif perlu diisi.');
+    }
 }
