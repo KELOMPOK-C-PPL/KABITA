@@ -7,15 +7,15 @@
 <style>
     #map-cepat { height: 260px; border-radius: 16px; z-index: 10; }
     .category-chip.selected {
-        border-color: #6C3DE6 !important;
-        background-color: #f5f3ff !important;
-        box-shadow: 0 4px 12px rgba(108, 61, 230, 0.15);
+        border-color: #0052CC !important;
+        background-color: #EBF3FF !important;
+        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.12);
     }
 </style>
 @endpush
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-[#F8F8FF] via-white to-[#EEF2FF] py-10 px-4 sm:px-6 lg:px-8">
+<div class="min-h-screen bg-[#F8FAFC] py-10 px-4 sm:px-6 lg:px-8">
     <div class="max-w-2xl mx-auto">
 
         {{-- Header Card --}}
@@ -77,12 +77,12 @@
                 <label class="block text-sm font-bold text-gray-800 mb-2">
                     2. Ambil Foto Masalah / Bukti <span class="text-xs text-gray-400 font-normal">(Disarankan)</span>
                 </label>
-                <div class="border-2 border-dashed border-gray-200 rounded-2xl p-4 text-center hover:border-[#6C3DE6] transition-colors relative bg-gray-50/50">
+                <div class="border-2 border-dashed border-gray-200 rounded-2xl p-4 text-center hover:border-[#0052CC] transition-colors relative bg-gray-50/50">
                     <input type="file" name="foto" id="foto-input" accept="image/*" capture="environment"
                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                            onchange="previewFoto(event)">
                     <div id="foto-placeholder" class="py-3">
-                        <div class="w-12 h-12 mx-auto rounded-full bg-purple-100 text-[#6C3DE6] flex items-center justify-center text-xl mb-2">📷</div>
+                        <div class="w-12 h-12 mx-auto rounded-full bg-[#EBF3FF] text-[#0052CC] flex items-center justify-center text-xl mb-2">📷</div>
                         <p class="text-xs font-semibold text-gray-700">Klik untuk ambil foto / upload gambar</p>
                         <p class="text-[10px] text-gray-400 mt-0.5">Format JPG, PNG, WEBP (Maksimal 5MB)</p>
                     </div>
@@ -108,7 +108,7 @@
 
                 <div class="mb-2">
                     <select name="wilayah" id="wilayah-select"
-                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30">
+                            class="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25">
                         <option value="">-- Pilih Kecamatan / Wilayah --</option>
                         @foreach($kecamatan as $kec)
                             <option value="{{ $kec }}">{{ $kec }}</option>
@@ -135,7 +135,7 @@
                     4. Keterangan Singkat Kejadian <span class="text-red-500">*</span>
                 </label>
                 <textarea name="deskripsi" id="deskripsi" rows="3" required
-                          class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6] text-sm"
+                          class="w-full px-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-sm"
                           placeholder="Contoh: Ada tumpukan sampah liar menumpuk di pinggir jalan dekat jembatan, baunya menyengat...">{{ old('deskripsi') }}</textarea>
             </div>
 
@@ -161,7 +161,7 @@
             {{-- Submit --}}
             <div class="pt-2">
                 <button type="submit"
-                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#6C3DE6] via-indigo-600 to-[#3B82F6] text-white font-bold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 text-base shadow-md shadow-[#6C3DE6]/25 flex items-center justify-center gap-2">
+                        class="w-full py-3.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors text-base flex items-center justify-center gap-2">
                     <span>🚀</span> Kirim Laporan Cepat Sekarang
                 </button>
                 <p class="text-center text-[11px] text-gray-400 mt-2.5">
