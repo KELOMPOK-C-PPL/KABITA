@@ -53,7 +53,8 @@
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 @if($laporan->foto)
                     <div class="bg-slate-900 border-b border-slate-100 flex items-center justify-center max-h-72 overflow-hidden">
-                        <img src="{{ asset('storage/' . $laporan->foto) }}" alt="Foto Bukti Laporan" class="w-full max-h-72 object-contain">
+                        <img src="{{ asset('storage/' . $laporan->foto) }}" alt="Foto Bukti Laporan" class="w-full max-h-72 object-contain"
+                             onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\'p-6 text-center text-slate-400 text-xs\'>Foto bukti laporan tidak tersedia di server.</div>';">
                     </div>
                 @endif
 
