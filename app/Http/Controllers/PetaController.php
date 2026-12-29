@@ -21,11 +21,13 @@ class PetaController extends Controller
             ->values();
 
         $allowedStatuses = Laporan::STATUS_PUBLIK;
+        // Hitungan awal memakai cakupan yang sama dengan titik di peta (Kabupaten Bandung saja).
+        $tayang = fn () => Laporan::whereIn('wilayah', KabupatenBandung::kecamatan());
         $ringkasan = [
-            'total'        => Laporan::whereIn('status', $allowedStatuses)->count(),
-            'diverifikasi' => Laporan::where('status', 'diverifikasi')->count(),
-            'diproses'     => Laporan::where('status', 'diproses')->count(),
-            'selesai'      => Laporan::where('status', 'selesai')->count(),
+            'total'        => $tayang()->whereIn('status', $allowedStatuses)->count(),
+            'diverifikasi' => $tayang()->where('status', 'diverifikasi')->count(),
+            'diproses'     => $tayang()->where('status', 'diproses')->count(),
+            'selesai'      => $tayang()->where('status', 'selesai')->count(),
         ];
 
         return view('peta.index', compact('kategoris', 'wilayahs', 'ringkasan'));

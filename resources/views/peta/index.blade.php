@@ -71,7 +71,11 @@
     </div>
 
     {{-- Map container --}}
-    <div id="map"></div>
+    <div class="relative isolate">
+        <div id="map"></div>
+        <div id="peta-pesan" role="status" aria-live="polite"
+             class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none whitespace-nowrap text-xs font-semibold bg-white text-slate-700 border border-slate-200 shadow-lg px-4 py-2 rounded-full"></div>
+    </div>
 </div>
 @endsection
 
@@ -144,7 +148,18 @@ function statusBadge(status) {
     return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;' + s + '">' + text + '</span>';
 }
 
+function tampilkanPesan(pesan) {
+    var el = document.getElementById('peta-pesan');
+    el.textContent = pesan;
+    el.classList.toggle('hidden', !pesan);
+}
+
+// Nomor urut permintaan, supaya balasan filter lama tidak menimpa hasil filter terbaru.
+let urutanMuat = 0;
+
 function loadMarkers() {
+    var urutan = ++urutanMuat;
+
     var q          = document.getElementById('filter-q').value;
     var wilayah    = document.getElementById('filter-wilayah').value;
     var kategoriId = document.getElementById('filter-kategori').value;
@@ -161,13 +176,19 @@ function loadMarkers() {
     var url = _petaDataUrl + (params.toString() ? '?' + params.toString() : '');
 
     fetch(url)
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
         .then(function(data) {
+            if (urutan !== urutanMuat) return;
+
             const wilayahData = data.filter(function(l) {
                 return kabupatenMap.isAllowed([l.latitude, l.longitude]);
             });
 
             markers.clearLayers();
+            tampilkanPesan(wilayahData.length ? '' : 'Tidak ada laporan yang cocok dengan filter');
             var countInfoEl = document.getElementById('count-info');
             if (countInfoEl) {
                 countInfoEl.textContent = wilayahData.length
@@ -242,6 +263,11 @@ function loadMarkers() {
 
                 marker.addTo(markers);
             });
+        })
+        .catch(function() {
+            if (urutan !== urutanMuat) return;
+            markers.clearLayers();
+            tampilkanPesan('Gagal memuat data laporan. Coba muat ulang halaman.');
         });
 }
 

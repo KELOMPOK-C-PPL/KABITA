@@ -117,6 +117,38 @@ class PetaKeamananTest extends TestCase
         $this->assertDatabaseCount('komentars', 10);
     }
 
+    public function test_ringkasan_peta_hanya_menghitung_laporan_kabupaten_bandung(): void
+    {
+        $this->buatLaporan();
+        $this->buatLaporan(['wilayah' => 'Coblong']);
+
+        $this->get(route('peta.index'))
+            ->assertOk()
+            ->assertViewHas('ringkasan', fn (array $ringkasan) => $ringkasan['total'] === 1);
+    }
+
+    public function test_peta_menyediakan_tempat_pesan_hasil_kosong_untuk_pengunjung(): void
+    {
+        $this->get(route('peta.index'))
+            ->assertOk()
+            ->assertSee('id="peta-pesan"', false)
+            ->assertSee('Tidak ada laporan yang cocok dengan filter');
+    }
+
+    public function test_isian_komentar_tetap_ada_saat_validasi_gagal(): void
+    {
+        $warga = $this->buatWarga();
+        $laporan = $this->buatLaporan();
+
+        $this->actingAs($warga)
+            ->from(route('peta.show', $laporan->id))
+            ->followingRedirects()
+            ->post(route('peta.komentar.store', $laporan), ['isi' => 'ab'])
+            ->assertSee('Komentar minimal 3 karakter.')
+            ->assertSee('value="ab"', false)
+            ->assertSee('maxlength="1000"', false);
+    }
+
     public function test_popup_peta_mengamankan_teks_laporan_sebelum_dirangkai(): void
     {
         $this->get(route('peta.index'))
