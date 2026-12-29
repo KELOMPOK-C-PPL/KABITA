@@ -12,8 +12,15 @@ class KomentarController extends Controller
 {
     public function store(Request $request, Laporan $laporan)
     {
+        // Komentar hanya untuk laporan yang sudah tayang ke publik.
+        abort_unless(in_array($laporan->status, Laporan::STATUS_PUBLIK, true), 404);
+
         $request->validate([
             'isi' => 'required|string|min:3|max:1000',
+        ], [
+            'isi.required' => 'Komentar tidak boleh kosong.',
+            'isi.min'      => 'Komentar minimal 3 karakter.',
+            'isi.max'      => 'Komentar maksimal 1000 karakter.',
         ]);
 
         Komentar::create([
