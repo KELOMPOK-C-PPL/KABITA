@@ -178,4 +178,14 @@ class TransportasiTest extends TestCase
         $this->get(route('transportasi.show', ['transportasi' => $bus, ...$filters, 'status' => 'lain']))
             ->assertOk()->assertSee(route('transportasi.index', $filters));
     }
+
+    public function test_formulir_tetap_dapat_dibuka_setelah_masukan_bukan_teks(): void
+    {
+        $this->loginAdmin();
+        $url = route('admin.transportasi.create');
+        $this->from($url)->post(route('admin.transportasi.store'), [
+            'nama_moda' => ['Bus'], 'tarif' => 'Rp 5.000',
+        ])->assertSessionHasErrors('nama_moda');
+        $this->get($url)->assertOk()->assertSee('Rp 5.000')->assertSeeText('Periksa kembali data transportasi.');
+    }
 }

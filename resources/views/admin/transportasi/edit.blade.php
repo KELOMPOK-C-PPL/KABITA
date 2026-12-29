@@ -30,7 +30,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
                     <label for="nama_moda" class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
-                    <input type="text" id="nama_moda" name="nama_moda" maxlength="255" value="{{ old('nama_moda', $transportasi->nama_moda) }}" required
+                    <input type="text" id="nama_moda" name="nama_moda" maxlength="255" value="{{ is_string($input = old('nama_moda', $transportasi->nama_moda)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
 
@@ -48,17 +48,17 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="kode_trayek" class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Trayek *</label>
-                    <input type="text" id="kode_trayek" name="kode_trayek" maxlength="100" value="{{ old('kode_trayek', $transportasi->kode_trayek) }}" required
+                    <input type="text" id="kode_trayek" name="kode_trayek" maxlength="100" value="{{ is_string($input = old('kode_trayek', $transportasi->kode_trayek)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_asal" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Awal (Asal) *</label>
-                    <input type="text" id="rute_asal" name="rute_asal" maxlength="255" value="{{ old('rute_asal', $transportasi->rute_asal) }}" required
+                    <input type="text" id="rute_asal" name="rute_asal" maxlength="255" value="{{ is_string($input = old('rute_asal', $transportasi->rute_asal)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="rute_tujuan" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Akhir (Tujuan) *</label>
-                    <input type="text" id="rute_tujuan" name="rute_tujuan" maxlength="255" value="{{ old('rute_tujuan', $transportasi->rute_tujuan) }}" required
+                    <input type="text" id="rute_tujuan" name="rute_tujuan" maxlength="255" value="{{ is_string($input = old('rute_tujuan', $transportasi->rute_tujuan)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
             </div>
@@ -67,18 +67,18 @@
                 <label for="titik_pemberhentian" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Pemberhentian & Halte *</label>
                 <p id="panduan-halte" class="mb-2 text-xs text-gray-600">Pisahkan dengan baris baru, koma, atau tanda hubung berspasi. Contoh: Kosambi - Alun-Alun.</p>
                 <textarea id="titik_pemberhentian" name="titik_pemberhentian" aria-describedby="panduan-halte" rows="3" required
-                          class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ old('titik_pemberhentian', $transportasi->titik_pemberhentian) }}</textarea>
+                          class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ is_string($input = old('titik_pemberhentian', $transportasi->titik_pemberhentian)) ? $input : '' }}</textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                     <label for="jadwal_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Operasional *</label>
-                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" maxlength="255" value="{{ old('jadwal_operasional', $transportasi->jadwal_operasional) }}" required
+                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" maxlength="255" value="{{ is_string($input = old('jadwal_operasional', $transportasi->jadwal_operasional)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
                     <label for="tarif" class="block text-xs font-bold text-gray-700 uppercase mb-1">Tarif *</label>
-                    <input type="text" id="tarif" name="tarif" maxlength="100" value="{{ old('tarif', $transportasi->tarif) }}" required
+                    <input type="text" id="tarif" name="tarif" maxlength="100" value="{{ is_string($input = old('tarif', $transportasi->tarif)) ? $input : '' }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
@@ -95,7 +95,7 @@
             <div>
                 <label for="keterangan_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Keterangan / Catatan Operasional Terkini</label>
                 <textarea id="keterangan_operasional" name="keterangan_operasional" rows="2"
-                          class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ old('keterangan_operasional', $transportasi->keterangan_operasional) }}</textarea>
+                          class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ is_string($input = old('keterangan_operasional', $transportasi->keterangan_operasional)) ? $input : '' }}</textarea>
             </div>
 
             <div>
