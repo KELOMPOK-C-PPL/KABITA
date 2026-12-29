@@ -84,7 +84,7 @@ class ExportLaporanController extends Controller
                     $item->longitude,
                     ucfirst($item->tingkat_keparahan),
                     $item->status_label,
-                    $item->tindak_lanjut ?? ($item->verifikasi->alasan_penolakan ?? '-'),
+                    CsvSanitizer::cell($item->tindak_lanjut ?? ($item->verifikasi->alasan_penolakan ?? '-')),
                     $item->created_at->format('Y-m-d H:i:s'),
                     $item->isSelesai() && $item->tanggal_selesai ? $item->tanggal_selesai->format('Y-m-d H:i:s') : '-',
                 ]);
