@@ -20,7 +20,6 @@
     <div class="bg-white border-b border-slate-200/80 px-4 py-3 sticky top-20 z-40">
         <div class="max-w-6xl mx-auto flex flex-wrap items-center gap-2.5">
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 mr-1">Filter Peta:</span>
-            <span class="text-[11px] font-semibold text-[#0052CC] bg-[#EBF3FF] px-2.5 py-1 rounded-full">Kabupaten Bandung saja</span>
 
             <input type="text" id="filter-q" placeholder="Cari judul / wilayah / tiket..."
                    class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] w-44 sm:w-52 text-slate-800 placeholder-slate-400 transition-all">
