@@ -106,9 +106,16 @@ class PersebaranLaporanTest extends TestCase
         $response->assertJsonCount(1);
         $response->assertJsonFragment([
             'judul' => 'Genangan Air Jalan Raya Dayeuhkolot',
-            'kode_tiket' => 'KBT-2026MAP1',
+            'kode_tiket' => null,
         ]);
         $response->assertJsonMissing(['judul' => 'Laporan Pending Belum Diverifikasi']);
+
+        $ownerResponse = $this->actingAs($this->warga)->getJson(route('peta.data'));
+        $ownerResponse->assertStatus(200);
+        $ownerResponse->assertJsonFragment([
+            'judul' => 'Genangan Air Jalan Raya Dayeuhkolot',
+            'kode_tiket' => 'KBT-2026MAP1',
+        ]);
     }
 
     /** SCRUM-50 / FR-19: Filter peta berdasarkan wilayah, kategori, dan kata kunci / kode tiket */
@@ -178,7 +185,7 @@ class PersebaranLaporanTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Genangan Banjir Soreang');
-        $response->assertSee('KBT-2026GST1');
+        $response->assertDontSee('KBT-2026GST1');
         $response->assertSee('Rina Pelapor Tamu');
         $response->assertSee('Badan Penanggulangan Bencana Daerah (BPBD)');
     }
