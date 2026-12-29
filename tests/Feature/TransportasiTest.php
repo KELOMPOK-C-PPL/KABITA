@@ -1,0 +1,42 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Transportasi;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class TransportasiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function moda(array $data = []): Transportasi
+    {
+        return Transportasi::create($data + [
+            'nama_moda' => 'Bus Kota',
+            'tipe' => 'Bus',
+            'kode_trayek' => 'BK-01',
+            'rute_asal' => 'Cicaheum',
+            'rute_tujuan' => 'Leuwipanjang',
+            'titik_pemberhentian' => 'Kosambi - Alun-Alun',
+            'jadwal_operasional' => '06:00 - 20:00 WIB',
+            'tarif' => 'Rp 4.000',
+            'status_operasional' => 'normal',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_pencarian_halte_menghormati_jenis_status_dan_visibilitas(): void
+    {
+        $bus = $this->moda();
+        $this->moda(['is_active' => false]);
+        $this->moda(['tipe' => 'Angkot']);
+        $this->moda(['status_operasional' => 'perbaikan']);
+        $this->moda(['titik_pemberhentian' => 'Terminal Utara']);
+
+        $this->get(route('transportasi.index', ['q' => 'Kosambi', 'tipe' => 'Bus', 'status' => 'normal']))
+            ->assertOk()
+            ->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$bus->id]);
+    }
+}
