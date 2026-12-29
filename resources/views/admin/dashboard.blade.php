@@ -61,7 +61,7 @@
             <div class="relative h-56 sm:h-60 w-full">
                 <canvas id="chart-kategori"></canvas>
             </div>
-            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-3 max-h-48 overflow-y-auto pr-1"></div>
         @endif
     </div>
 
@@ -256,14 +256,19 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
             const val = Number(d.total || 0);
             const pct = totalSemua > 0 ? Math.round((val / totalSemua) * 100) : 0;
             return `
-                <div class="flex items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
-                        <span class="font-medium text-slate-700 truncate">${d.label}</span>
+                <div class="text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
+                            <span class="font-medium text-slate-700 truncate">${d.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="font-bold text-slate-900">${val}</span>
+                            <span class="text-[11px] text-slate-400 w-9 text-right">${pct}%</span>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span class="font-bold text-slate-900">${val}</span>
-                        <span class="text-[11px] text-slate-400 w-9 text-right">${pct}%</span>
+                    <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${pct}%;background:${colors[idx]}"></div>
                     </div>
                 </div>
             `;
