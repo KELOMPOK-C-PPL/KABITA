@@ -8,7 +8,7 @@
     <div>
         <p class="text-sm text-gray-500">{{ $users->total() }} pengguna terdaftar</p>
     </div>
-    <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all">
+    <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors">
         ➕ Tambah Pengguna
     </a>
 </div>
@@ -16,8 +16,8 @@
 {{-- Filter --}}
 <form method="GET" class="flex gap-3 mb-6">
     <input type="text" name="search" placeholder="Cari nama / email..." value="{{ request('search') }}"
-           class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30">
-    <select name="role" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30">
+           class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25">
+    <select name="role" class="px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25">
         <option value="">Semua Role</option>
         <option value="warga" {{ request('role') === 'warga' ? 'selected' : '' }}>Warga</option>
         <option value="admin" {{ request('role') === 'admin' ? 'selected' : '' }}>Admin</option>
@@ -42,7 +42,7 @@
             <tr class="hover:bg-gray-50 transition-colors">
                 <td class="px-5 py-4">
                     <div class="flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-gradient-to-br from-[#6C3DE6] to-[#3B82F6] text-white text-xs font-bold flex items-center justify-center">
+                        <div class="w-8 h-8 rounded-full bg-[#0052CC] text-white text-xs font-bold flex items-center justify-center">
                             {{ strtoupper(substr($user->name, 0, 1)) }}
                         </div>
                         <span class="font-medium text-gray-800">{{ $user->name }}</span>
