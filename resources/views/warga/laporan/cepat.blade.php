@@ -218,6 +218,11 @@ function setPoint(lat, lng, focus = false) {
             curLat = pos.lat;
             curLng = pos.lng;
             updateCoords(pos.lat, pos.lng);
+            if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+                KabupatenBandungMap.resolveLocation(pos.lat, pos.lng, {
+                    wilayahSelect: document.getElementById('wilayah-select'),
+                });
+            }
         });
     } else {
         marker.setLatLng([lat, lng]);
@@ -228,6 +233,11 @@ function setPoint(lat, lng, focus = false) {
     updateCoords(lat, lng);
     if (focus) mapCepat.setView([lat, lng], 16);
     setMapStatus('Peta dibatasi hanya di wilayah Kabupaten Bandung.', false);
+    if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+        KabupatenBandungMap.resolveLocation(lat, lng, {
+            wilayahSelect: document.getElementById('wilayah-select'),
+        });
+    }
     return true;
 }
 
