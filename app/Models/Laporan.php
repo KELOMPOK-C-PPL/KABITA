@@ -27,6 +27,24 @@ class Laporan extends Model
     public const FOTO_DISK = 'public';
     public const FOTO_DIR = 'fotos';
     public const FOTO_PENYELESAIAN_DIR = 'fotos-penyelesaian';
+    public const FOTO_MIMES = ['jpeg', 'png', 'jpg', 'webp'];
+    public const FOTO_MAX_KB = 5120;
+
+    public static function fotoValidationRule(): string
+    {
+        return 'nullable|file|image|mimes:' . implode(',', self::FOTO_MIMES)
+            . '|max:' . self::FOTO_MAX_KB;
+    }
+
+    public static function fotoValidationMessages(): array
+    {
+        return [
+            'foto.file'  => 'Dokumentasi harus berupa berkas foto.',
+            'foto.image' => 'Dokumentasi harus berupa gambar yang valid.',
+            'foto.mimes' => 'Format dokumentasi harus JPG, JPEG, PNG, atau WebP.',
+            'foto.max'   => 'Ukuran dokumentasi maksimal 5 MB.',
+        ];
+    }
 
     protected $fillable = [
         'kode_tiket',

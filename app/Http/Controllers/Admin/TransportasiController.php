@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Transportasi;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class TransportasiController extends Controller
 {
@@ -16,38 +17,45 @@ class TransportasiController extends Controller
     {
         return [
             'nama_moda'              => self::RULE_STRING_255,
-            'tipe'                   => 'required|in:Bus,Angkot,Kereta,Feeder',
+            'tipe'                   => ['required', Rule::in(Transportasi::TYPES)],
             'kode_trayek'            => self::RULE_STRING_100,
             'rute_asal'              => self::RULE_STRING_255,
             'rute_tujuan'            => self::RULE_STRING_255,
             'titik_pemberhentian'    => 'required|string',
             'jadwal_operasional'     => self::RULE_STRING_255,
             'tarif'                  => self::RULE_STRING_100,
-            'status_operasional'     => 'required|in:normal,terkendala,perbaikan,tidak_beroperasi',
+            'status_operasional'     => ['required', Rule::in(Transportasi::STATUSES)],
             'keterangan_operasional' => 'nullable|string',
             'is_active'              => 'boolean',
         ];
+    }
+
+    private function validateTransportasi(Request $request): array
+    {
+        $validated = $request->validate($this->validationRules());
+        $validated['is_active'] = $request->boolean('is_active');
+
+        return $validated;
+    }
+
+    private function stringQueryParam(Request $request, string $key): string
+    {
+        $value = $request->query($key);
+
+        return is_string($value) ? trim($value) : '';
     }
     /**
      * Menampilkan daftar transportasi umum untuk dikelola Admin (FR-24)
      */
     public function index(Request $request)
     {
-        $query = Transportasi::query();
+        $q = $this->stringQueryParam($request, 'q');
+        $status = $this->stringQueryParam($request, 'status');
+        $status = in_array($status, Transportasi::STATUSES, true) ? $status : '';
 
-        if ($request->filled('q')) {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('nama_moda', 'like', "%{$q}%")
-                    ->orWhere('kode_trayek', 'like', "%{$q}%")
-                    ->orWhere('rute_asal', 'like', "%{$q}%")
-                    ->orWhere('rute_tujuan', 'like', "%{$q}%");
-            });
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status_operasional', $request->status);
-        }
+        $query = Transportasi::query()
+            ->search($q)
+            ->withStatus($status);
 
         $transportasis = $query->orderBy('nama_moda')->paginate(10)->withQueryString();
 
@@ -64,7 +72,7 @@ class TransportasiController extends Controller
      */
     public function store(Request $request)
     {
-        $validated = $request->validate($this->validationRules());
+        $validated = $this->validateTransportasi($request);
 
         Transportasi::create($validated);
 
@@ -81,7 +89,7 @@ class TransportasiController extends Controller
      */
     public function update(Request $request, Transportasi $transportasi)
     {
-        $validated = $request->validate($this->validationRules());
+        $validated = $this->validateTransportasi($request);
 
         $transportasi->update($validated);
 

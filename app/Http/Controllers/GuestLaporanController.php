@@ -58,7 +58,7 @@ class GuestLaporanController extends Controller
             'alamat_detail'     => 'nullable|string|max:255',
             'latitude'          => 'required|numeric|between:-90,90',
             'longitude'         => 'required|numeric|between:-180,180',
-            'foto'              => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'foto'              => Laporan::fotoValidationRule(),
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
             'nama_pelapor'      => 'nullable|string|max:100',
             'kontak_pelapor'    => 'nullable|string|max:100',
@@ -69,7 +69,7 @@ class GuestLaporanController extends Controller
             'wilayah.required'     => 'Wilayah kecamatan wajib dipilih.',
             'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
             'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
-        ]);
+        ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($validated);
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
