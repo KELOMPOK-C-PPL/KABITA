@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
         // ──────────────────────────────
         // 1. Akun Pengguna (Multi-Role)
         // ──────────────────────────────
-        $admin = User::firstOrCreate(
+        $admin = User::updateOrCreate(
             ['email' => 'admin@kabita.id'],
             [
                 'name' => 'Administrator KABITA',
@@ -31,7 +31,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $warga1 = User::firstOrCreate(
+        $warga1 = User::updateOrCreate(
             ['email' => 'warga@kabita.id'],
             [
                 'name' => 'Ahmad Fauzi (Mahasiswa)',
@@ -41,7 +41,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $warga2 = User::firstOrCreate(
+        $warga2 = User::updateOrCreate(
             ['email' => 'siti@kabita.id'],
             [
                 'name' => 'Siti Nurhaliza',
@@ -51,7 +51,7 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        $warga3 = User::firstOrCreate(
+        $warga3 = User::updateOrCreate(
             ['email' => 'budi@kabita.id'],
             [
                 'name' => 'Budi Santoso',
