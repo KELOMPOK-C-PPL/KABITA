@@ -167,6 +167,39 @@ class StatistikDanEksporLaporanTest extends TestCase
         $this->assertStringNotContainsString(',"=HYPERLINK', $content);
     }
 
+    /** SCRUM-38 / FR-31: Teks berisi garis miring dan tanda kutip tidak bisa memecah sel menjadi rumus */
+    public function test_ekspor_csv_tidak_bisa_dipecah_dengan_garis_miring_dan_tanda_kutip(): void
+    {
+        $judul = 'Sampah \",=1+1,"';
+
+        Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->katSampah->id,
+            'judul' => $judul,
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Uji pemecahan sel.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'pending',
+        ]);
+
+        $content = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.export', ['status' => 'pending']))
+            ->streamedContent();
+
+        // Dibaca seperti Excel/Sheets: garis miring bukan karakter escape
+        $aliran = fopen('php://memory', 'w+');
+        fwrite($aliran, $content);
+        rewind($aliran);
+        fgetcsv($aliran, null, ',', '"', '');
+        $baris = fgetcsv($aliran, null, ',', '"', '');
+        fclose($aliran);
+
+        $this->assertCount(13, $baris);
+        $this->assertSame($judul, $baris[1]);
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {

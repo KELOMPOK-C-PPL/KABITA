@@ -70,7 +70,7 @@ class ExportLaporanController extends Controller
                 'Tindak Lanjut / Catatan',
                 'Tanggal Lapor',
                 'Tanggal Selesai',
-            ]);
+            ], ',', '"', '');
 
             foreach ($laporans as $item) {
                 fputcsv($output, [
@@ -87,7 +87,9 @@ class ExportLaporanController extends Controller
                     CsvSanitizer::cell($item->tindak_lanjut ?? ($item->verifikasi->alasan_penolakan ?? '-')),
                     $item->created_at->format('Y-m-d H:i:s'),
                     $item->isSelesai() && $item->tanggal_selesai ? $item->tanggal_selesai->format('Y-m-d H:i:s') : '-',
-                ]);
+                    // Escape kosong: tanda kutip selalu digandakan sehingga isi sel
+                    // tidak bisa "keluar" menjadi sel rumus baru di spreadsheet.
+                ], ',', '"', '');
             }
 
             fclose($output);

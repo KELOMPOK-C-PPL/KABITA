@@ -9,7 +9,7 @@ namespace App\Support;
 final class CsvSanitizer
 {
     /** Awalan yang dianggap sebagai awal rumus pada aplikasi spreadsheet. */
-    private const PREFIX_BERBAHAYA = ['=', '+', '-', '@', "\t", "\r"];
+    private const PREFIX_BERBAHAYA = ['=', '+', '-', '@', "\t", "\r", "\n"];
 
     public static function cell(mixed $value): mixed
     {
