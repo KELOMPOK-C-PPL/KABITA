@@ -17,12 +17,8 @@ class ExportLaporanController extends Controller
     {
         $fileName = 'laporan_kabita_' . date('Y-m-d_His') . '.csv';
 
-        $user = Auth::user();
-        $query = Laporan::with(['user', 'kategori', 'verifikasi']);
-
-        if ($user && $user->isDinas() && $user->instansi) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori', 'verifikasi'])
+            ->untukInstansi(Auth::user());
 
         if ($request->filled('q')) {
             $q = $request->q;
