@@ -9,7 +9,7 @@ class CsvSanitizerTest extends TestCase
 {
     public function test_teks_berawalan_karakter_rumus_diberi_tanda_petik(): void
     {
-        foreach (['=SUM(A1:A2)', '+62812', '-1+1', '@cmd', "\tteks"] as $teks) {
+        foreach (['=SUM(A1:A2)', '+62812', '-1+1', '@cmd', "\tteks", "\n=1+1"] as $teks) {
             $this->assertSame("'" . $teks, CsvSanitizer::cell($teks));
         }
     }

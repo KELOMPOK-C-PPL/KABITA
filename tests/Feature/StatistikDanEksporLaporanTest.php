@@ -167,6 +167,131 @@ class StatistikDanEksporLaporanTest extends TestCase
         $this->assertStringNotContainsString(',"=HYPERLINK', $content);
     }
 
+    /** SCRUM-38 / FR-31: Teks berisi garis miring dan tanda kutip tidak bisa memecah sel menjadi rumus */
+    public function test_ekspor_csv_tidak_bisa_dipecah_dengan_garis_miring_dan_tanda_kutip(): void
+    {
+        $judul = 'Sampah \",=1+1,"';
+
+        Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->katSampah->id,
+            'judul' => $judul,
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Uji pemecahan sel.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'pending',
+        ]);
+
+        $content = $this->actingAs($this->admin)
+            ->get(route('admin.laporan.export', ['status' => 'pending']))
+            ->streamedContent();
+
+        // Dibaca seperti Excel/Sheets: garis miring bukan karakter escape
+        $aliran = fopen('php://memory', 'w+');
+        fwrite($aliran, $content);
+        rewind($aliran);
+        fgetcsv($aliran, null, ',', '"', '');
+        $baris = fgetcsv($aliran, null, ',', '"', '');
+        fclose($aliran);
+
+        $this->assertCount(13, $baris);
+        $this->assertSame($judul, $baris[1]);
+    }
+
+    /** SCRUM-38 / FR-31: Ekspor mengikuti filter tipe pelapor dan pencarian kode tiket seperti di layar */
+    public function test_ekspor_csv_mengikuti_filter_tamu_dan_kode_tiket(): void
+    {
+        Laporan::create([
+            'kode_tiket' => 'KBT-TAMU01',
+            'nama_pelapor' => 'Dewi Tamu',
+            'kategori_id' => $this->katSampah->id,
+            'judul' => 'Sampah Laporan Tamu',
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Laporan tanpa akun.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'pending',
+        ]);
+
+        foreach ([['tipe_pelapor' => 'tamu'], ['q' => 'KBT-TAMU01']] as $filter) {
+            $content = $this->actingAs($this->admin)
+                ->get(route('admin.laporan.export', $filter))
+                ->streamedContent();
+
+            $this->assertStringContainsString('Sampah Laporan Tamu', $content);
+            $this->assertStringContainsString('Dewi Tamu', $content);
+            $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+        }
+    }
+
+    /** SCRUM-38: Filter tidak bisa dipakai dinas untuk mengambil data instansi lain */
+    public function test_dinas_tidak_bisa_mengambil_data_instansi_lain_lewat_filter(): void
+    {
+        foreach ([['kategori_id' => $this->katJalan->id], ['q' => 'Kopo'], ['wilayah' => 'Coblong']] as $filter) {
+            $content = $this->actingAs($this->dinasDlh)
+                ->get(route('admin.laporan.export', $filter))
+                ->streamedContent();
+
+            $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+        }
+    }
+
+    /** SCRUM-37/38: Warga dan pengunjung tidak bisa membuka statistik maupun ekspor */
+    public function test_warga_dan_tamu_tidak_bisa_membuka_statistik_dan_ekspor(): void
+    {
+        foreach (['admin.dashboard', 'admin.laporan.export'] as $rute) {
+            $this->get(route($rute))->assertRedirect(route('login'));
+        }
+
+        foreach (['admin.dashboard', 'admin.laporan.export'] as $rute) {
+            $this->actingAs($this->warga)->get(route($rute))->assertForbidden();
+        }
+    }
+
+    /** SCRUM-38: Parameter filter berbentuk array ditolak dengan rapi, bukan error 500 */
+    public function test_parameter_filter_berbentuk_array_tidak_membuat_error_server(): void
+    {
+        foreach (['admin.laporan.export', 'admin.laporan.index'] as $rute) {
+            foreach (['q', 'status', 'kategori_id', 'wilayah'] as $param) {
+                $this->actingAs($this->admin)
+                    ->get(route($rute, [$param => ['x']]))
+                    ->assertSessionHasErrors($param);
+            }
+        }
+    }
+
+    /** SCRUM-37: Nama dan warna kategori berisi kode HTML tidak dijalankan di dashboard */
+    public function test_nama_dan_warna_kategori_berbahaya_tidak_dijalankan_di_dashboard(): void
+    {
+        $this->katSampah->update([
+            'nama_kategori' => '</script><img src=x onerror=alert(1)>',
+            'warna' => 'red"><b>',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertDontSee('<img src=x', false);
+        $response->assertDontSee('red\u0022', false);
+        $response->assertSee('${escapeHtml(d.label)}', false);
+        $response->assertDontSee('${d.label}', false);
+    }
+
+    /** SCRUM-37: Pilihan kategori milik dinas hanya berisi kategori instansinya */
+    public function test_dropdown_kategori_dinas_hanya_berisi_kategori_instansinya(): void
+    {
+        $this->actingAs($this->dinasDlh)
+            ->get(route('admin.laporan.index'))
+            ->assertViewHas('kategoris', fn ($kategoris) => $kategoris->pluck('id')->all() === [$this->katSampah->id]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index'))
+            ->assertViewHas('kategoris', fn ($kategoris) => $kategoris->count() === 2);
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {
