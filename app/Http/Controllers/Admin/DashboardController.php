@@ -5,10 +5,11 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Transportasi;
 use App\Models\User;
-use App\Models\Verifikasi;
 use App\Models\Wilayah;
+use App\Support\FilterLaporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -45,20 +46,29 @@ class DashboardController extends Controller
             ->map(fn($l) => [
                 'label' => $l->kategori->nama_kategori ?? 'Lainnya',
                 'total' => $l->total,
-                'warna' => $l->kategori->warna ?? '#6C3DE6',
-            ]);
-
-        // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
-        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6))
-            ->untukInstansi($user);
-        $perBulan = $bulanQuery->get(['created_at'])
-            ->groupBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'))
-            ->map(fn($group, $bulan) => (object) [
-                'bulan' => $bulan,
-                'total' => $group->count(),
+                // Warna dipakai di atribut style, jadi hanya kode heksadesimal yang diteruskan
+                'warna' => preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) $l->kategori?->warna)
+                    ? $l->kategori->warna
+                    : '#6C3DE6',
             ])
-            ->sortKeys()
+            ->sortByDesc('total')
             ->values();
+
+        // Chart data: laporan per bulan (6 bulan terakhir, bulan tanpa laporan tetap tampil bernilai 0)
+        $awalBulan = now()->startOfMonth()->subMonths(5);
+        $jumlahPerBulan = Laporan::where('created_at', '>=', $awalBulan)
+            ->untukInstansi($user)
+            ->get(['created_at'])
+            ->countBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'));
+
+        $perBulan = collect(range(0, 5))->map(function ($i) use ($awalBulan, $jumlahPerBulan) {
+            $bulan = $awalBulan->copy()->addMonths($i)->format('Y-m');
+
+            return (object) [
+                'bulan' => $bulan,
+                'total' => (int) ($jumlahPerBulan[$bulan] ?? 0),
+            ];
+        });
 
         $lapQuery = Laporan::with(['user', 'kategori'])->latest()->untukInstansi($user);
         $laporanTerbaru = $lapQuery->take(10)->get();
@@ -84,39 +94,14 @@ class DashboardController extends Controller
 
         $query = Laporan::with(['user', 'kategori'])->untukInstansi($user);
 
-        if ($request->filled('q')) {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('deskripsi', 'like', "%{$q}%")
-                    ->orWhere('wilayah', 'like', "%{$q}%")
-                    ->orWhere('kode_tiket', 'like', "%{$q}%")
-                    ->orWhere('nama_pelapor', 'like', "%{$q}%");
-            });
-        }
-
-        if ($request->filled('tipe_pelapor')) {
-            if ($request->tipe_pelapor === 'tamu') {
-                $query->whereNull('user_id');
-            } elseif ($request->tipe_pelapor === 'warga') {
-                $query->whereNotNull('user_id');
-            }
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('kategori_id')) {
-            $query->where('kategori_id', $request->kategori_id);
-        }
-
-        if ($request->filled('wilayah')) {
-            $query->where('wilayah', $request->wilayah);
-        }
+        FilterLaporan::terapkan($query, $request);
 
         $laporans = $query->latest()->paginate(15)->withQueryString();
-        $kategoris = Kategori::all();
+        // Dinas hanya ditawari kategori yang memang menjadi tanggung jawab instansinya
+        $kategoris = Kategori::when(
+            $this->isDinasScoped($user),
+            fn ($q) => $q->where('dinas_terkait', $user->instansi)
+        )->get();
         $wilayahs = Wilayah::orderBy('nama')->get();
 
         return view('admin.laporan.index', compact('laporans', 'kategoris', 'wilayahs', 'metrik'));
@@ -133,14 +118,32 @@ class DashboardController extends Controller
         return view('admin.verifikasi.antrian', compact('laporans'));
     }
 
-    public function riwayat()
+    public function riwayat(Request $request)
     {
-        $laporans = Laporan::with(['user', 'kategori', 'verifikasi'])
-            ->whereHas('verifikasi', fn($q) => $q->where(Verifikasi::administratorColumn(), Auth::id()))
-            ->latest()
-            ->paginate(15);
+        $validated = $request->validate([
+            'status' => 'nullable|in:pending,diverifikasi,diproses,selesai,ditolak',
+            'q' => 'nullable|string|max:100',
+        ]);
 
-        return view('admin.verifikasi.riwayat', compact('laporans'));
+        $statusLogs = LaporanStatusLog::with(['laporan.user', 'laporan.kategori', 'changedByUser'])
+            ->where('changed_by', Auth::id())
+            ->whereHas('laporan')
+            ->when($this->isDinasScoped(Auth::user()), fn($query) => $query->whereHas(
+                'laporan.kategori',
+                fn($kategori) => $kategori->where('dinas_terkait', Auth::user()->instansi)
+            ))
+            ->when($validated['status'] ?? null, fn($query, $status) => $query->where('status_ke', $status))
+            ->when($validated['q'] ?? null, function ($query, $keyword) {
+                $query->whereHas('laporan', fn($laporan) => $laporan
+                    ->where('judul', 'like', "%{$keyword}%")
+                    ->orWhere('wilayah', 'like', "%{$keyword}%")
+                    ->orWhere('kode_tiket', 'like', "%{$keyword}%"));
+            })
+            ->latest('created_at')
+            ->paginate(15);
+        $statusLogs->withQueryString();
+
+        return view('admin.verifikasi.riwayat', compact('statusLogs'));
     }
 
     public function show(Laporan $laporan)

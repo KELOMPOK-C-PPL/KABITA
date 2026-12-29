@@ -26,4 +26,9 @@ class LaporanStatusLog extends Model
     {
         return $this->belongsTo(User::class, 'changed_by');
     }
+
+    public function scopeTerbaru($query)
+    {
+        return $query->latest('created_at')->latest('id');
+    }
 }

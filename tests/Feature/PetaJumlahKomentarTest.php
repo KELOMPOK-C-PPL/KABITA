@@ -53,6 +53,6 @@ class PetaJumlahKomentarTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertJsonCount(1);
-        $response->assertJsonFragment(['kode_tiket' => 'KBT-2026KMT1', 'komentar_count' => 2]);
+        $response->assertJsonFragment(['kode_tiket' => null, 'komentar_count' => 2]);
     }
 }

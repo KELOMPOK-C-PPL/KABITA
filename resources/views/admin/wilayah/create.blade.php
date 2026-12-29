@@ -27,16 +27,18 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tingkat / Tipe *</label>
                     <select name="tipe" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
-                        <option value="Kecamatan">Kecamatan</option>
-                        <option value="Kelurahan">Kelurahan</option>
-                        <option value="Desa">Desa</option>
-                        <option value="Kota/Kabupaten">Kota / Kabupaten</option>
+                        <option value="Kecamatan" {{ old('tipe') == 'Kecamatan' ? 'selected' : '' }}>Kecamatan</option>
+                        <option value="Kelurahan" {{ old('tipe') == 'Kelurahan' ? 'selected' : '' }}>Kelurahan</option>
+                        <option value="Desa" {{ old('tipe') == 'Desa' ? 'selected' : '' }}>Desa</option>
+                        <option value="Kota/Kabupaten" {{ old('tipe') == 'Kota/Kabupaten' ? 'selected' : '' }}>Kota / Kabupaten</option>
                     </select>
+                    @error('tipe') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Pos</label>
-                    <input type="text" name="kode_pos" value="{{ old('kode_pos') }}" placeholder="Contoh: 40132"
+                    <input type="text" name="kode_pos" value="{{ old('kode_pos') }}" maxlength="10" placeholder="Contoh: 40132"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                    @error('kode_pos') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 

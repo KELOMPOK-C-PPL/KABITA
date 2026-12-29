@@ -70,6 +70,8 @@ class KelolaLaporanTest extends TestCase
 
     public function test_guest_dapat_mengirim_laporan_tanpa_login_dan_melihat_konfirmasi_tiket(): void
     {
+        Storage::fake('public');
+
         $response = $this->post(route('guest.laporan.store'), [
             'kategori_id'       => $this->kategori->id,
             'judul'             => 'Jalan Berlubang di Soreang',
@@ -81,6 +83,7 @@ class KelolaLaporanTest extends TestCase
             'tingkat_keparahan' => 'tinggi',
             'nama_pelapor'      => 'Budi Tamu',
             'kontak_pelapor'    => '081234567890',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ]);
 
         $laporan = Laporan::first();
@@ -101,6 +104,8 @@ class KelolaLaporanTest extends TestCase
 
     public function test_warga_store_dan_store_cepat_menghasilkan_kode_tiket_dan_alamat_detail(): void
     {
+        Storage::fake('public');
+
         $this->actingAs($this->warga);
 
         $this->post(route('warga.laporan.store'), [
@@ -112,6 +117,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Saluran air mampet menyebabkan genangan saat hujan deras.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $this->post(route('warga.laporan.store-cepat'), [
@@ -121,6 +127,7 @@ class KelolaLaporanTest extends TestCase
             'latitude'      => -6.9881,
             'longitude'     => 107.6285,
             'deskripsi'     => 'Lampu jalan padam total sejak kemarin malam.',
+                               'foto'          => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporans = Laporan::all();
@@ -476,6 +483,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Lampu penerangan jalan padam selama tiga hari berturut-turut.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporan = Laporan::where('judul', 'Lampu Jalan Mati')->firstOrFail();
@@ -593,5 +601,77 @@ class KelolaLaporanTest extends TestCase
         $this->get(route('guest.laporan.lacak.hasil', 'KBT-9999XXXX'))
             ->assertRedirect(route('guest.laporan.lacak'))
             ->assertSessionHas('error');
+    }
+
+    public function test_admin_dapat_memfilter_inbox_berdasarkan_tipe_pelapor_warga(): void
+    {
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Warga',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan warga untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB2',
+            'user_id'           => null,
+            'nama_pelapor'      => 'Tamu Inbox',
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Tamu',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan tamu untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'rendah',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['tipe_pelapor' => 'warga']))
+            ->assertOk()
+            ->assertSee('Laporan Inbox Warga')
+            ->assertDontSee('Laporan Inbox Tamu');
+    }
+
+    public function test_riwayat_status_diurutkan_dari_yang_terbaru(): void
+    {
+        $laporan = Laporan::create([
+            'kode_tiket'        => 'KBT-2026ORD1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Urutan Log',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Menguji urutan log riwayat perubahan status terbaru.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->warga->id,
+            'status_dari' => null,
+            'status_ke'   => Laporan::STATUS_PENDING,
+            'catatan'     => 'Log pertama',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->admin->id,
+            'status_dari' => Laporan::STATUS_PENDING,
+            'status_ke'   => Laporan::STATUS_DIVERIFIKASI,
+            'catatan'     => 'Log kedua terbaru',
+        ]);
+
+        $urutanStatus = $laporan->statusLogs()->pluck('status_ke')->all();
+
+        $this->assertSame([Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_PENDING], $urutanStatus);
     }
 }

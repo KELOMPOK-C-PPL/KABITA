@@ -48,7 +48,7 @@ Route::get('/storage/{path}', function (string $path) {
 Route::get('/peta', [PetaController::class, 'index'])->name('peta.index');
 Route::get('/peta/data', [PetaController::class, 'data'])->name('peta.data');
 Route::get('/peta/{laporan}', [PetaController::class, 'show'])->name('peta.show');
-Route::post('/peta/{laporan}/komentar', [KomentarController::class, 'store'])->name('peta.komentar.store')->middleware('auth');
+Route::post('/peta/{laporan}/komentar', [KomentarController::class, 'store'])->name('peta.komentar.store')->middleware(['auth', 'throttle:10,1,komentar']);
 
 // Pemantauan Transportasi Umum Terpadu
 Route::get('/transportasi', [TransportasiController::class, 'index'])->name('transportasi.index');
@@ -98,7 +98,7 @@ Route::middleware(['auth', 'role:warga'])->prefix('warga')->name('warga.')->grou
     // Didefinisikan sebelum resource route agar tidak dianggap sebagai ID laporan.
     Route::get('laporan/cek-wilayah', [LaporanController::class, 'cekWilayah'])->name('laporan.cek-wilayah');
     Route::resource('laporan', LaporanController::class);
-    Route::post('laporan/{laporan}/komentar', [KomentarController::class, 'store'])->name('komentar.store');
+    Route::post('laporan/{laporan}/komentar', [KomentarController::class, 'store'])->middleware('throttle:10,1,komentar')->name('komentar.store');
     Route::post('laporan/{laporan}/ajukan-hapus', [LaporanController::class, 'ajukanHapus'])->name('laporan.ajukan-hapus');
     Route::post('laporan/{laporan}/batal-hapus', [LaporanController::class, 'batalHapus'])->name('laporan.batal-hapus');
 });

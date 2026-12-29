@@ -63,7 +63,7 @@
                         <div class="w-8 h-8 rounded-full bg-[#0052CC] text-white font-bold text-sm flex items-center justify-center mb-3">2</div>
                         <h3 class="font-bold text-sm text-slate-900 mb-1.5">Pengisian &amp; Kode Tiket</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Pilih kategori masalah, isi deskripsi, tandai koordinat peta, serta lampirkan foto bukti untuk memperoleh <strong>Kode Tiket</strong> laporan.
+                            Isi judul, pilih kategori dan kecamatan, tulis deskripsi, tandai titik di peta, serta unggah foto bukti (wajib) untuk memperoleh <strong>Kode Tiket</strong> laporan.
                         </p>
                     </div>
 
@@ -79,7 +79,7 @@
                         <div class="w-8 h-8 rounded-full bg-[#0052CC] text-white font-bold text-sm flex items-center justify-center mb-3">4</div>
                         <h3 class="font-bold text-sm text-slate-900 mb-1.5">Tindak Lanjut &amp; Selesai</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Dinas terkait melakukan penanganan lapangan dan memperbarui status hingga selesai yang dapat dipantau di Peta Persebaran.
+                            Dinas terkait melakukan penanganan lapangan dan memperbarui status hingga selesai. Perkembangannya dapat dipantau lewat <strong>Lacak Laporan</strong> dengan Kode Tiket, serta di Peta Persebaran setelah terverifikasi.
                         </p>
                     </div>
                 </div>
@@ -144,7 +144,7 @@
                             <span>Status Kondisi Operasional</span>
                         </h3>
                         <p class="text-xs leading-relaxed">
-                            Setiap trayek dilengkapi label status operasional: <span class="text-emerald-600 font-semibold">Normal</span>, <span class="text-amber-600 font-semibold">Terkendala</span>, atau <span class="text-blue-600 font-semibold">Perbaikan/Pengalihan</span>.
+                            Setiap trayek dilengkapi label status operasional: <span class="text-emerald-600 font-semibold">Normal</span>, <span class="text-amber-600 font-semibold">Terkendala</span>, <span class="text-blue-600 font-semibold">Perbaikan</span>, atau <span class="text-rose-600 font-semibold">Tidak Beroperasi</span>.
                         </p>
                     </div>
 
@@ -165,6 +165,10 @@
                     <a href="{{ route('guest.laporan.create') }}"
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 text-sm font-semibold transition-colors">
                         <span>Buat Laporan Cepat</span>
+                    </a>
+                    <a href="{{ route('guest.laporan.lacak') }}"
+                       class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold transition-colors">
+                        <span>Lacak Laporan</span>
                     </a>
                     <a href="{{ route('peta.index') }}"
                        class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#EBF3FF] hover:bg-blue-100 text-[#0052CC] text-sm font-semibold transition-colors">
@@ -200,9 +204,23 @@
                     </div>
 
                     <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
-                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Bagaimana cara memantau laporan yang sudah diverifikasi?</h3>
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Bagaimana cara memantau status laporan saya?</h3>
                         <p class="text-xs text-slate-600 leading-relaxed">
-                            Buka menu <a href="{{ route('peta.index') }}" class="text-[#0052CC] font-semibold hover:underline">Peta Laporan</a> lalu cari menggunakan judul laporan, kecamatan, atau kode tiket Anda untuk melihat status dan tindak lanjut dinas.
+                            Buka menu <a href="{{ route('guest.laporan.lacak') }}" class="text-[#0052CC] font-semibold hover:underline">Lacak Laporan</a> lalu masukkan Kode Tiket. Laporan yang sudah diverifikasi juga tampil di <a href="{{ route('peta.index') }}" class="text-[#0052CC] font-semibold hover:underline">Peta Laporan</a>.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Apa saja yang wajib diisi pada Lapor Cepat?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Judul (minimal 5 karakter), kategori, deskripsi (minimal 10 karakter), kecamatan, titik lokasi di peta, dan foto bukti. Nama serta kontak pelapor boleh dikosongkan.
+                        </p>
+                    </div>
+
+                    <div class="p-5 rounded-2xl bg-slate-50 border border-slate-100">
+                        <h3 class="font-bold text-sm text-slate-900 mb-1.5">Foto seperti apa yang dapat diunggah?</h3>
+                        <p class="text-xs text-slate-600 leading-relaxed">
+                            Berkas JPG, PNG, atau WebP berukuran maksimal 5 MB yang memperlihatkan kondisi masalah di lokasi.
                         </p>
                     </div>
                 </div>

@@ -107,4 +107,15 @@ class WilayahTest extends TestCase
 
         $this->assertDatabaseMissing('wilayahs', ['id' => $wilayah->id]);
     }
+
+    public function test_validasi_kode_pos_wilayah_maksimal_10_karakter(): void
+    {
+        $this->actingAs($this->admin)
+            ->post(route('admin.wilayah.store'), [
+                'nama'     => 'Wilayah Kode Pos Panjang',
+                'tipe'     => 'Kecamatan',
+                'kode_pos' => '12345678901',
+            ])
+            ->assertSessionHasErrors('kode_pos');
+    }
 }

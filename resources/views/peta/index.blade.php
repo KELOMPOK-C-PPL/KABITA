@@ -71,7 +71,11 @@
     </div>
 
     {{-- Map container --}}
-    <div id="map"></div>
+    <div class="relative isolate">
+        <div id="map"></div>
+        <div id="peta-pesan" role="status" aria-live="polite"
+             class="hidden absolute top-4 left-1/2 -translate-x-1/2 z-[1000] pointer-events-none whitespace-nowrap text-xs font-semibold bg-white text-slate-700 border border-slate-200 shadow-lg px-4 py-2 rounded-full"></div>
+    </div>
 </div>
 @endsection
 
@@ -97,6 +101,19 @@ const _createUrl  = '{{ route("guest.laporan.create") }}';
 
 const _guestCreateUrl = '{{ route("guest.laporan.create") }}';
 const _petaDataUrl    = '{{ route("peta.data") }}';
+
+// Data laporan berasal dari isian publik, jadi semua teks diamankan sebelum dirangkai menjadi HTML.
+function amankanTeks(laporan) {
+    var peta = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+    var aman = {};
+    Object.keys(laporan).forEach(function(kunci) {
+        var nilai = laporan[kunci];
+        aman[kunci] = typeof nilai === 'string'
+            ? nilai.replace(/[&<>"']/g, function(c) { return peta[c]; })
+            : nilai;
+    });
+    return aman;
+}
 
 function makeIcon(warna, ikon) {
     return L.divIcon({
@@ -131,7 +148,18 @@ function statusBadge(status) {
     return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;' + s + '">' + text + '</span>';
 }
 
+function tampilkanPesan(pesan) {
+    var el = document.getElementById('peta-pesan');
+    el.textContent = pesan;
+    el.classList.toggle('hidden', !pesan);
+}
+
+// Nomor urut permintaan, supaya balasan filter lama tidak menimpa hasil filter terbaru.
+let urutanMuat = 0;
+
 function loadMarkers() {
+    var urutan = ++urutanMuat;
+
     var q          = document.getElementById('filter-q').value;
     var wilayah    = document.getElementById('filter-wilayah').value;
     var kategoriId = document.getElementById('filter-kategori').value;
@@ -148,13 +176,19 @@ function loadMarkers() {
     var url = _petaDataUrl + (params.toString() ? '?' + params.toString() : '');
 
     fetch(url)
-        .then(function(r) { return r.json(); })
+        .then(function(r) {
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            return r.json();
+        })
         .then(function(data) {
+            if (urutan !== urutanMuat) return;
+
             const wilayahData = data.filter(function(l) {
                 return kabupatenMap.isAllowed([l.latitude, l.longitude]);
             });
 
             markers.clearLayers();
+            tampilkanPesan(wilayahData.length ? '' : 'Tidak ada laporan yang cocok dengan filter');
             var countInfoEl = document.getElementById('count-info');
             if (countInfoEl) {
                 countInfoEl.textContent = wilayahData.length
@@ -162,57 +196,22 @@ function loadMarkers() {
                     : 'Tidak ada laporan yang cocok dengan filter';
             }
 
-            wilayahData.forEach(function(l) {
+            wilayahData.forEach(function(laporan) {
+                var l = amankanTeks(laporan);
                 var icon = makeIcon(l.warna, l.ikon);
-
-                var fotoHtml = l.foto
-                    ? '<img src="' + l.foto + '" style="width:100%;height:120px;object-fit:cover;border-radius:10px;margin-bottom:10px" />'
-                    : '';
-
-                var tindakHtml = l.tindak_lanjut
-                    ? '<div style="background:#f8fafc;border:1px solid #bfdbfe;border-radius:10px;padding:8px 10px;margin:8px 0"><p style="font-size:10px;font-weight:700;color:#0052cc;margin:0 0 3px 0;text-transform:uppercase">Tindak Lanjut Dinas</p><p style="font-size:11px;color:#334155;margin:0;line-height:1.5">' + l.tindak_lanjut + '</p></div>'
-                    : '';
-
-                var komentarHtml = l.komentar_count > 0
-                    ? '<span style="font-size:11px;color:#64748b">' + l.komentar_count + ' komentar</span>'
-                    : '<span style="font-size:11px;color:#94a3b8">0 komentar</span>';
 
                 var reportTargetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
                 var buatLaporanBtn =
                     '<a href="' + reportTargetUrl + '?lat=' + l.latitude + '&lng=' + l.longitude + '" style="display:flex;align-items:center;justify-content:center;gap:5px;background:#fbbf24;color:#0f172a;padding:7px 14px;border-radius:10px;font-size:11px;font-weight:600;text-decoration:none;margin-top:6px">+ Lapor Cepat di Titik Ini</a>';
 
-                var dinasHtml = l.dinas
-                    ? '<div style="font-size:10px;color:#0052cc;background:#ebf3ff;padding:2px 8px;border-radius:999px;margin-top:4px;font-weight:600;display:inline-block">' + l.dinas + '</div>'
-                    : '';
-
-                var tiketHtml = l.kode_tiket
-                    ? '<span style="font-size:10px;font-family:monospace;color:#64748b;background:#f1f5f9;padding:1px 6px;border-radius:4px;margin-left:4px">' + l.kode_tiket + '</span>'
-                    : '';
-
                 var popup =
                     '<div class="popup-inner">' +
-                    fotoHtml +
-                    '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px">' +
-                        '<div>' +
-                            '<div style="display:flex;align-items:center;gap:5px;margin-bottom:2px">' +
-                                '<span style="font-size:16px">' + l.ikon + '</span>' +
-                                '<strong style="font-size:12px;color:#0f172a">' + l.kategori + '</strong>' +
-                            '</div>' +
-                            '<p style="font-size:11px;color:#64748b;margin:0">Kec. ' + l.wilayah + tiketHtml + '</p>' +
-                            dinasHtml +
-                        '</div>' +
-                        '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0">' +
-                            statusBadge(l.status) +
-                            keparahanBadge(l.tingkat_keparahan) +
-                        '</div>' +
+                    '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
+                        '<span style="font-size:16px">' + l.ikon + '</span>' +
+                        '<strong style="font-size:12px;color:#0052cc">' + l.kategori + '</strong>' +
                     '</div>' +
-                    '<p style="font-size:13px;font-weight:700;color:#0f172a;margin:6px 0 3px">' + l.judul + '</p>' +
-                    '<p style="font-size:12px;color:#475569;margin:0 0 6px;line-height:1.5">' + l.deskripsi + '</p>' +
-                    tindakHtml +
-                    '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:8px">' +
-                        '<span style="font-size:11px;color:#94a3b8">' + l.pelapor + ' &middot; ' + l.tanggal + '</span>' +
-                        komentarHtml +
-                    '</div>' +
+                    '<p style="font-size:13px;font-weight:700;color:#0f172a;margin:0 0 6px">' + l.judul + '</p>' +
+                    '<p style="font-size:11px;color:#94a3b8;margin:0">' + l.tanggal + '</p>' +
                     '<a href="' + l.url + '" style="display:flex;align-items:center;justify-content:center;gap:6px;background:#0052cc;color:white;padding:8px 14px;border-radius:10px;font-size:12px;font-weight:600;text-decoration:none;margin-top:10px">' +
                         'Lihat Detail Laporan &#8594;' +
                     '</a>' +
@@ -228,6 +227,11 @@ function loadMarkers() {
 
                 marker.addTo(markers);
             });
+        })
+        .catch(function() {
+            if (urutan !== urutanMuat) return;
+            markers.clearLayers();
+            tampilkanPesan('Gagal memuat data laporan. Coba muat ulang halaman.');
         });
 }
 

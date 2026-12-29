@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transportasi;
+use App\Support\TransportasiFilters;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -21,7 +22,14 @@ class TransportasiController extends Controller
             'kode_trayek'            => self::RULE_STRING_100,
             'rute_asal'              => self::RULE_STRING_255,
             'rute_tujuan'            => self::RULE_STRING_255,
-            'titik_pemberhentian'    => 'required|string',
+            'titik_pemberhentian'    => [
+                'bail', 'required', 'string',
+                function (string $attribute, string $value, \Closure $fail) {
+                    if (Transportasi::parseStops($value) === []) {
+                        $fail('Masukkan setidaknya satu nama halte.');
+                    }
+                },
+            ],
             'jadwal_operasional'     => self::RULE_STRING_255,
             'tarif'                  => self::RULE_STRING_100,
             'status_operasional'     => ['required', Rule::in(Transportasi::STATUSES)],
@@ -38,28 +46,25 @@ class TransportasiController extends Controller
         return $validated;
     }
 
-    private function stringQueryParam(Request $request, string $key): string
-    {
-        $value = $request->query($key);
-
-        return is_string($value) ? trim($value) : '';
-    }
     /**
      * Menampilkan daftar transportasi umum untuk dikelola Admin (FR-24)
      */
     public function index(Request $request)
     {
-        $q = $this->stringQueryParam($request, 'q');
-        $status = $this->stringQueryParam($request, 'status');
-        $status = in_array($status, Transportasi::STATUSES, true) ? $status : '';
+        ['q' => $q, 'tipe' => $tipe, 'status' => $status] = TransportasiFilters::fromRequest($request);
+        $visibility = $request->query('visibility');
+        $visibility = in_array($visibility, ['public', 'hidden'], true) ? $visibility : '';
 
         $query = Transportasi::query()
+            ->when($visibility !== '', fn ($query) => $query->where('is_active', $visibility === 'public'))
+            ->ofType($tipe)
             ->search($q)
             ->withStatus($status);
 
-        $transportasis = $query->orderBy('nama_moda')->paginate(10)->withQueryString();
+        $filters = array_filter(compact('q', 'status', 'tipe', 'visibility'), fn ($value) => $value !== '');
+        $transportasis = $query->orderBy('nama_moda')->orderBy('id')->paginate(10)->appends($filters);
 
-        return view('admin.transportasi.index', compact('transportasis'));
+        return view('admin.transportasi.index', compact('transportasis', 'q', 'status', 'tipe', 'visibility', 'filters'));
     }
 
     public function create()
