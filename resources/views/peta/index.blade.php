@@ -52,6 +52,14 @@
                 <option value="tinggi">Tinggi</option>
             </select>
 
+            <a href="{{ route('guest.laporan.create') }}"
+               class="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                <span>Lapor Cepat</span>
+            </a>
+
             <button id="btn-filter" type="button" class="text-xs px-4 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors">
                 Terapkan
             </button>
@@ -64,14 +72,6 @@
                 <span id="count-info" class="text-xs text-slate-600 font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
                     {{ $ringkasan['total'] ?? 0 }} titik laporan
                 </span>
-
-                <a href="{{ route('guest.laporan.create') }}"
-                   class="inline-flex items-center gap-1.5 text-xs px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-semibold transition-colors">
-                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
-                    </svg>
-                    <span>Lapor Cepat</span>
-                </a>
             </div>
         </div>
     </div>
