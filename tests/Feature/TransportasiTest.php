@@ -99,4 +99,15 @@ class TransportasiTest extends TestCase
             'default', new \Illuminate\Support\MessageBag(['tarif' => ['Tarif perlu diisi.']])
         )])->get(route('admin.transportasi.create'))->assertOk()->assertSeeText('Tarif perlu diisi.');
     }
+
+    public function test_formulir_baru_mempertahankan_pilihan_setelah_validasi_gagal(): void
+    {
+        $this->loginAdmin();
+        $form = route('admin.transportasi.create');
+        $this->from($form)->post(route('admin.transportasi.store'), [
+            'tipe' => 'Kereta', 'status_operasional' => 'perbaikan',
+        ])->assertSessionHasErrors('nama_moda');
+        $this->get($form)->assertOk()->assertSee('value="Kereta" selected', false)
+            ->assertSee('value="perbaikan" selected', false);
+    }
 }

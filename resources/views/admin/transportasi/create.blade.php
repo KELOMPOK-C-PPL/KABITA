@@ -36,10 +36,10 @@
                 <div>
                     <label for="tipe" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jenis Moda *</label>
                     <select id="tipe" name="tipe" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
-                        <option value="Bus">Bus</option>
-                        <option value="Angkot">Angkot</option>
-                        <option value="Kereta">Kereta</option>
-                        <option value="Feeder">Feeder</option>
+                        <option value="Bus" @selected(old('tipe') === 'Bus')>Bus</option>
+                        <option value="Angkot" @selected(old('tipe') === 'Angkot')>Angkot</option>
+                        <option value="Kereta" @selected(old('tipe') === 'Kereta')>Kereta</option>
+                        <option value="Feeder" @selected(old('tipe') === 'Feeder')>Feeder</option>
                     </select>
                 </div>
             </div>
@@ -83,10 +83,10 @@
                 <div>
                     <label for="status_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Status Operasional *</label>
                     <select id="status_operasional" name="status_operasional" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
-                        <option value="normal">Normal</option>
-                        <option value="terkendala">Terkendala</option>
-                        <option value="perbaikan">Perbaikan / Pengalihan</option>
-                        <option value="tidak_beroperasi">Tidak Beroperasi</option>
+                        <option value="normal" @selected(old('status_operasional') === 'normal')>Normal</option>
+                        <option value="terkendala" @selected(old('status_operasional') === 'terkendala')>Terkendala</option>
+                        <option value="perbaikan" @selected(old('status_operasional') === 'perbaikan')>Perbaikan / Pengalihan</option>
+                        <option value="tidak_beroperasi" @selected(old('status_operasional') === 'tidak_beroperasi')>Tidak Beroperasi</option>
                     </select>
                 </div>
             </div>
