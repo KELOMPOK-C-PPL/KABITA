@@ -55,4 +55,16 @@ class TransportasiTest extends TestCase
         $this->get(route('transportasi.show', $bus))->assertOk()->assertSeeText('Tidak Beroperasi')
             ->assertDontSeeText('Tidak_beroperasi');
     }
+
+    public function test_statistik_menghitung_semua_moda_publik_sebelum_filter(): void
+    {
+        $this->moda();
+        $this->moda(['status_operasional' => 'tidak_beroperasi']);
+        $this->moda(['is_active' => false]);
+        $stats = $this->get(route('transportasi.index', ['status' => 'normal']))->assertOk()->viewData('stats');
+
+        $this->assertSame(2, $stats['total']);
+        $this->assertSame(1, $stats['tidak_beroperasi']);
+        $this->assertSame(0, $stats['perbaikan']);
+    }
 }

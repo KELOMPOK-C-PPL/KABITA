@@ -34,12 +34,12 @@ class TransportasiController extends Controller
 
         $transportasis = $query->orderBy('nama_moda')->get();
 
-        $stats = [
-            'total' => Transportasi::query()->active()->count(),
-            'normal' => Transportasi::query()->active()->withStatus('normal')->count(),
-            'terkendala' => Transportasi::query()->active()->withStatus('terkendala')->count(),
-            'perbaikan' => Transportasi::query()->active()->withStatus('perbaikan')->count(),
-        ];
+        $counts = Transportasi::query()->active()
+            ->selectRaw('status_operasional, COUNT(*) as jumlah')
+            ->groupBy('status_operasional')
+            ->pluck('jumlah', 'status_operasional');
+
+        $stats = ['total' => $counts->sum()] + $counts->all() + array_fill_keys(Transportasi::STATUSES, 0);
 
         return view('transportasi.index', compact('transportasis', 'stats', 'q', 'tipe', 'status'));
     }
