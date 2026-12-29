@@ -28,14 +28,14 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div class="sm:col-span-2">
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
-                    <input type="text" name="nama_moda" value="{{ old('nama_moda') }}" required placeholder="Contoh: Trans Metro Bandung (TMB) Koridor 1"
+                    <label for="nama_moda" class="block text-xs font-bold text-gray-700 uppercase mb-1">Nama Moda Transportasi *</label>
+                    <input type="text" id="nama_moda" name="nama_moda" value="{{ old('nama_moda') }}" required placeholder="Contoh: Trans Metro Bandung (TMB) Koridor 1"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jenis Moda *</label>
-                    <select name="tipe" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="tipe" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jenis Moda *</label>
+                    <select id="tipe" name="tipe" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="Bus">Bus</option>
                         <option value="Angkot">Angkot</option>
                         <option value="Kereta">Kereta</option>
@@ -46,43 +46,43 @@
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Trayek *</label>
-                    <input type="text" name="kode_trayek" value="{{ old('kode_trayek') }}" required placeholder="Contoh: TMB-K1, AK-08"
+                    <label for="kode_trayek" class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Trayek *</label>
+                    <input type="text" id="kode_trayek" name="kode_trayek" value="{{ old('kode_trayek') }}" required placeholder="Contoh: TMB-K1, AK-08"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Awal (Asal) *</label>
-                    <input type="text" name="rute_asal" value="{{ old('rute_asal') }}" required placeholder="Contoh: Terminal Cicaheum"
+                    <label for="rute_asal" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Awal (Asal) *</label>
+                    <input type="text" id="rute_asal" name="rute_asal" value="{{ old('rute_asal') }}" required placeholder="Contoh: Terminal Cicaheum"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Akhir (Tujuan) *</label>
-                    <input type="text" name="rute_tujuan" value="{{ old('rute_tujuan') }}" required placeholder="Contoh: Terminal Leuwipanjang"
+                    <label for="rute_tujuan" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Akhir (Tujuan) *</label>
+                    <input type="text" id="rute_tujuan" name="rute_tujuan" value="{{ old('rute_tujuan') }}" required placeholder="Contoh: Terminal Leuwipanjang"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Pemberhentian & Halte *</label>
+                <label for="titik_pemberhentian" class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Pemberhentian & Halte *</label>
                 <p id="panduan-halte" class="mb-2 text-xs text-gray-600">Pisahkan dengan baris baru, koma, atau tanda hubung berspasi. Contoh: Kosambi - Alun-Alun.</p>
-                <textarea name="titik_pemberhentian" aria-describedby="panduan-halte" rows="3" required placeholder="Contoh: Cicaheum - Cicadas - Kosambi - Alun-Alun - Kebon Kelapa - Leuwipanjang"
+                <textarea id="titik_pemberhentian" name="titik_pemberhentian" aria-describedby="panduan-halte" rows="3" required placeholder="Contoh: Cicaheum - Cicadas - Kosambi - Alun-Alun - Kebon Kelapa - Leuwipanjang"
                           class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ old('titik_pemberhentian') }}</textarea>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Operasional *</label>
-                    <input type="text" name="jadwal_operasional" value="{{ old('jadwal_operasional', '05:30 - 21:00 WIB (Interval 15 Menit)') }}" required
+                    <label for="jadwal_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Jadwal Operasional *</label>
+                    <input type="text" id="jadwal_operasional" name="jadwal_operasional" value="{{ old('jadwal_operasional', '05:30 - 21:00 WIB (Interval 15 Menit)') }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Tarif *</label>
-                    <input type="text" name="tarif" value="{{ old('tarif', 'Rp 4.000') }}" required
+                    <label for="tarif" class="block text-xs font-bold text-gray-700 uppercase mb-1">Tarif *</label>
+                    <input type="text" id="tarif" name="tarif" value="{{ old('tarif', 'Rp 4.000') }}" required
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                 </div>
                 <div>
-                    <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Status Operasional *</label>
-                    <select name="status_operasional" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="status_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Status Operasional *</label>
+                    <select id="status_operasional" name="status_operasional" required class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="normal">Normal</option>
                         <option value="terkendala">Terkendala</option>
                         <option value="perbaikan">Perbaikan / Pengalihan</option>
@@ -92,8 +92,8 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Keterangan / Catatan Operasional Terkini</label>
-                <textarea name="keterangan_operasional" rows="2" placeholder="Contoh: Seluruh armada beroperasi lancar tanpa kendala cuaca."
+                <label for="keterangan_operasional" class="block text-xs font-bold text-gray-700 uppercase mb-1">Keterangan / Catatan Operasional Terkini</label>
+                <textarea id="keterangan_operasional" name="keterangan_operasional" rows="2" placeholder="Contoh: Seluruh armada beroperasi lancar tanpa kendala cuaca."
                           class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ old('keterangan_operasional') }}</textarea>
             </div>
 
