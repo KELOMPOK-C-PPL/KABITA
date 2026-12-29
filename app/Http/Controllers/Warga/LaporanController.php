@@ -23,7 +23,6 @@ class LaporanController extends Controller
 
     private const ROUTE_INDEX = 'warga.laporan.index';
     private const RULE_NUMERIC = 'required|numeric';
-    private const RULE_IMAGE_5MB = 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120';
 
     private function getDaftarWilayah(): array
     {
@@ -64,7 +63,7 @@ class LaporanController extends Controller
             'wilayah'           => 'required|string',
             'alamat_detail'     => 'nullable|string|max:255',
             'deskripsi'         => 'required|string|min:15|max:2000',
-            'foto'              => self::RULE_IMAGE_5MB,
+            'foto'              => Laporan::fotoValidationRule(),
             'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
         ];
     }
@@ -129,7 +128,7 @@ class LaporanController extends Controller
             'wilayah'           => 'nullable|string',
             'alamat_detail'     => 'nullable|string|max:255',
             'deskripsi'         => 'required|string|min:5|max:1000',
-            'foto'              => self::RULE_IMAGE_5MB,
+            'foto'              => Laporan::fotoValidationRule(),
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
         ], [
             'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',

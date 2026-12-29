@@ -27,6 +27,14 @@ class Laporan extends Model
     public const FOTO_DISK = 'public';
     public const FOTO_DIR = 'fotos';
     public const FOTO_PENYELESAIAN_DIR = 'fotos-penyelesaian';
+    public const FOTO_MIMES = ['jpeg', 'png', 'jpg', 'webp'];
+    public const FOTO_MAX_KB = 5120;
+
+    public static function fotoValidationRule(): string
+    {
+        return 'nullable|file|image|mimes:' . implode(',', self::FOTO_MIMES)
+            . '|max:' . self::FOTO_MAX_KB;
+    }
 
     protected $fillable = [
         'kode_tiket',
