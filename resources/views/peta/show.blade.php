@@ -28,7 +28,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                            @if($laporan->kode_tiket)
+                            @if($laporan->kode_tiket && auth()->check() && (auth()->id() === $laporan->user_id || auth()->user()->isAdminOrDinas()))
                                 <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                     {{ $laporan->kode_tiket }}
                                 </span>
