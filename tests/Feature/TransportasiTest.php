@@ -67,4 +67,12 @@ class TransportasiTest extends TestCase
         $this->assertSame(1, $stats['tidak_beroperasi']);
         $this->assertSame(0, $stats['perbaikan']);
     }
+
+    public function test_urutan_halte_mengabaikan_baris_kosong_dan_mempertahankan_tanda_hubung(): void
+    {
+        $bus = $this->moda(['titik_pemberhentian' => "A - Alun-Alun, ,\r\n0\nB,"]);
+        $this->get(route('transportasi.show', $bus))->assertOk()
+            ->assertSeeTextInOrder(['Halte #1', 'Alun-Alun', 'Halte #2', 'Halte #3', 'Halte #4'])
+            ->assertDontSeeText('Halte #5');
+    }
 }

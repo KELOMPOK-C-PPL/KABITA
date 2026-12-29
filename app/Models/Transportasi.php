@@ -93,4 +93,12 @@ class Transportasi extends Model
     {
         return ucwords(str_replace('_', ' ', $this->status_operasional));
     }
+
+    public static function parseStops(string $route): array
+    {
+        // A hyphen inside a name (Alun-Alun) is not a separator.
+        $stops = preg_split('/(?<=\s)-(?=\s)|,|\R/', $route);
+
+        return array_values(array_filter(array_map('trim', $stops), fn ($stop) => $stop !== ''));
+    }
 }

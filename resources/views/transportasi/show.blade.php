@@ -62,15 +62,8 @@
                     <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <span>🚏</span> Titik Pemberhentian & Urutan Halte
                     </h2>
-                    @php
-                        $halteList = preg_split('/\s+-\s+/', $transportasi->titik_pemberhentian);
-                        if (count($halteList) === 1) {
-                            $halteList = explode(',', $transportasi->titik_pemberhentian);
-                        }
-                        $halteList = array_map('trim', $halteList);
-                    @endphp
                     <div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200">
-                        @foreach($halteList as $idx => $halte)
+                        @foreach(\App\Models\Transportasi::parseStops($transportasi->titik_pemberhentian) as $idx => $halte)
                             <div class="relative flex items-center gap-3">
                                 <div class="absolute -left-6 w-5 h-5 rounded-full border-2 border-primary bg-white flex items-center justify-center">
                                     <div class="w-2 h-2 rounded-full {{ $loop->first ? 'bg-emerald-500' : ($loop->last ? 'bg-rose-500' : 'bg-primary') }}"></div>
