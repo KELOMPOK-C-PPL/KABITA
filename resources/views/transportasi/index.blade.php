@@ -19,7 +19,7 @@
         </div>
 
         {{-- Statistik Operasional --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold">🚍</div>
                 <div>
@@ -46,6 +46,13 @@
                 <div>
                     <div class="text-2xl font-black text-blue-600">{{ $stats['perbaikan'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Pengalihan / Perbaikan</div>
+                </div>
+            </div>
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
+                <span class="text-2xl" aria-hidden="true">⛔</span>
+                <div>
+                    <div class="text-2xl font-black text-rose-600">{{ $stats['tidak_beroperasi'] }}</div>
+                    <div class="text-xs font-medium text-gray-500">Tidak Beroperasi</div>
                 </div>
             </div>
         </div>
