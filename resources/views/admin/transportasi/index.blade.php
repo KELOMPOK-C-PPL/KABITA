@@ -47,6 +47,14 @@
                 @endforeach
             </select>
         </label>
+        <label class="text-sm font-semibold">
+            Visibilitas
+            <select name="visibility" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua visibilitas</option>
+                <option value="public" @selected($visibility === 'public')>Tampil di publik</option>
+                <option value="hidden" @selected($visibility === 'hidden')>Disembunyikan</option>
+            </select>
+        </label>
         <button type="submit" class="rounded-xl bg-primary px-4 py-2 text-sm text-white">Terapkan</button>
         <a class="px-2 py-2 text-sm text-gray-600" href="{{ route('admin.transportasi.index') }}">Reset filter</a>
     </form>

@@ -130,4 +130,15 @@ class TransportasiTest extends TestCase
             ->assertOk()->assertSee('value="BK"', false)
             ->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$bus->id]);
     }
+
+    public function test_admin_memfilter_moda_tersembunyi_berdasarkan_jenis(): void
+    {
+        $this->loginAdmin();
+        $this->moda(['is_active' => false]);
+        $this->moda(['tipe' => 'Kereta']);
+        $target = $this->moda(['tipe' => 'Kereta', 'is_active' => false]);
+        $this->get(route('admin.transportasi.index', ['tipe' => 'Kereta', 'visibility' => 'hidden']))
+            ->assertOk()->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$target->id])
+            ->assertDontSee('href="'.route('transportasi.show', $target).'"', false);
+    }
 }
