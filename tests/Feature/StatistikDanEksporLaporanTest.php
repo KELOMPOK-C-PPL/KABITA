@@ -200,6 +200,69 @@ class StatistikDanEksporLaporanTest extends TestCase
         $this->assertSame($judul, $baris[1]);
     }
 
+    /** SCRUM-38 / FR-31: Ekspor mengikuti filter tipe pelapor dan pencarian kode tiket seperti di layar */
+    public function test_ekspor_csv_mengikuti_filter_tamu_dan_kode_tiket(): void
+    {
+        Laporan::create([
+            'kode_tiket' => 'KBT-TAMU01',
+            'nama_pelapor' => 'Dewi Tamu',
+            'kategori_id' => $this->katSampah->id,
+            'judul' => 'Sampah Laporan Tamu',
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Laporan tanpa akun.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'pending',
+        ]);
+
+        foreach ([['tipe_pelapor' => 'tamu'], ['q' => 'KBT-TAMU01']] as $filter) {
+            $content = $this->actingAs($this->admin)
+                ->get(route('admin.laporan.export', $filter))
+                ->streamedContent();
+
+            $this->assertStringContainsString('Sampah Laporan Tamu', $content);
+            $this->assertStringContainsString('Dewi Tamu', $content);
+            $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+        }
+    }
+
+    /** SCRUM-38: Filter tidak bisa dipakai dinas untuk mengambil data instansi lain */
+    public function test_dinas_tidak_bisa_mengambil_data_instansi_lain_lewat_filter(): void
+    {
+        foreach ([['kategori_id' => $this->katJalan->id], ['q' => 'Kopo'], ['wilayah' => 'Coblong']] as $filter) {
+            $content = $this->actingAs($this->dinasDlh)
+                ->get(route('admin.laporan.export', $filter))
+                ->streamedContent();
+
+            $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
+        }
+    }
+
+    /** SCRUM-37/38: Warga dan pengunjung tidak bisa membuka statistik maupun ekspor */
+    public function test_warga_dan_tamu_tidak_bisa_membuka_statistik_dan_ekspor(): void
+    {
+        foreach (['admin.dashboard', 'admin.laporan.export'] as $rute) {
+            $this->get(route($rute))->assertRedirect(route('login'));
+        }
+
+        foreach (['admin.dashboard', 'admin.laporan.export'] as $rute) {
+            $this->actingAs($this->warga)->get(route($rute))->assertForbidden();
+        }
+    }
+
+    /** SCRUM-38: Parameter filter berbentuk array ditolak dengan rapi, bukan error 500 */
+    public function test_parameter_filter_berbentuk_array_tidak_membuat_error_server(): void
+    {
+        foreach (['admin.laporan.export', 'admin.laporan.index'] as $rute) {
+            foreach (['q', 'status', 'kategori_id', 'wilayah'] as $param) {
+                $this->actingAs($this->admin)
+                    ->get(route($rute, [$param => ['x']]))
+                    ->assertSessionHasErrors($param);
+            }
+        }
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {

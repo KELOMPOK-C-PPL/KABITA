@@ -9,6 +9,7 @@ use App\Models\Transportasi;
 use App\Models\User;
 use App\Models\Verifikasi;
 use App\Models\Wilayah;
+use App\Support\FilterLaporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -90,36 +91,7 @@ class DashboardController extends Controller
 
         $query = Laporan::with(['user', 'kategori'])->untukInstansi($user);
 
-        if ($request->filled('q')) {
-            $q = $request->q;
-            $query->where(function ($sub) use ($q) {
-                $sub->where('judul', 'like', "%{$q}%")
-                    ->orWhere('deskripsi', 'like', "%{$q}%")
-                    ->orWhere('wilayah', 'like', "%{$q}%")
-                    ->orWhere('kode_tiket', 'like', "%{$q}%")
-                    ->orWhere('nama_pelapor', 'like', "%{$q}%");
-            });
-        }
-
-        if ($request->filled('tipe_pelapor')) {
-            if ($request->tipe_pelapor === 'tamu') {
-                $query->whereNull('user_id');
-            } elseif ($request->tipe_pelapor === 'warga') {
-                $query->whereNotNull('user_id');
-            }
-        }
-
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('kategori_id')) {
-            $query->where('kategori_id', $request->kategori_id);
-        }
-
-        if ($request->filled('wilayah')) {
-            $query->where('wilayah', $request->wilayah);
-        }
+        FilterLaporan::terapkan($query, $request);
 
         $laporans = $query->latest()->paginate(15)->withQueryString();
         $kategoris = Kategori::all();
