@@ -46,7 +46,9 @@ class DashboardController extends Controller
                 'label' => $l->kategori->nama_kategori ?? 'Lainnya',
                 'total' => $l->total,
                 'warna' => $l->kategori->warna ?? '#6C3DE6',
-            ]);
+            ])
+            ->sortByDesc('total')
+            ->values();
 
         // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
         $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6))
