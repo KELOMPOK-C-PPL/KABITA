@@ -38,6 +38,15 @@
                 @endforeach
             </select>
         </label>
+        <label class="text-sm font-semibold">
+            Jenis moda
+            <select name="tipe" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua jenis</option>
+                @foreach (\App\Models\Transportasi::TYPES as $value)
+                    <option value="{{ $value }}" @selected($tipe === $value)>{{ $value }}</option>
+                @endforeach
+            </select>
+        </label>
         <button type="submit" class="rounded-xl bg-primary px-4 py-2 text-sm text-white">Terapkan</button>
         <a class="px-2 py-2 text-sm text-gray-600" href="{{ route('admin.transportasi.index') }}">Reset filter</a>
     </form>

@@ -60,13 +60,17 @@ class TransportasiController extends Controller
         $status = $this->stringQueryParam($request, 'status');
         $status = in_array($status, Transportasi::STATUSES, true) ? $status : '';
 
+        $tipe = $this->stringQueryParam($request, 'tipe');
+        $tipe = in_array($tipe, Transportasi::TYPES, true) ? $tipe : '';
+
         $query = Transportasi::query()
+            ->ofType($tipe)
             ->search($q)
             ->withStatus($status);
 
         $transportasis = $query->orderBy('nama_moda')->paginate(10)->withQueryString();
 
-        return view('admin.transportasi.index', compact('transportasis', 'q', 'status'));
+        return view('admin.transportasi.index', compact('transportasis', 'q', 'status', 'tipe'));
     }
 
     public function create()
