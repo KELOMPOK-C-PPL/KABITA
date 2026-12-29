@@ -11,6 +11,11 @@ class TransportasiTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function loginAdmin(): void
+    {
+        $this->actingAs(User::factory()->create(['role' => 'admin', 'is_active' => true]));
+    }
+
     private function moda(array $data = []): Transportasi
     {
         return Transportasi::create($data + [
@@ -74,5 +79,16 @@ class TransportasiTest extends TestCase
         $this->get(route('transportasi.show', $bus))->assertOk()
             ->assertSeeTextInOrder(['Halte #1', 'Alun-Alun', 'Halte #2', 'Halte #3', 'Halte #4'])
             ->assertDontSeeText('Halte #5');
+    }
+
+    public function test_pemisah_saja_bukan_daftar_halte(): void
+    {
+        $this->loginAdmin();
+        $bus = $this->moda();
+        $data = $bus->only($bus->getFillable());
+        $data['titik_pemberhentian'] = ', - ,';
+        $this->put(route('admin.transportasi.update', $bus), $data)
+            ->assertSessionHasErrors('titik_pemberhentian');
+        $this->assertSame('Kosambi - Alun-Alun', $bus->fresh()->titik_pemberhentian);
     }
 }

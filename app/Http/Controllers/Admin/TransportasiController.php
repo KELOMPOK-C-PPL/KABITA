@@ -21,7 +21,14 @@ class TransportasiController extends Controller
             'kode_trayek'            => self::RULE_STRING_100,
             'rute_asal'              => self::RULE_STRING_255,
             'rute_tujuan'            => self::RULE_STRING_255,
-            'titik_pemberhentian'    => 'required|string',
+            'titik_pemberhentian'    => [
+                'bail', 'required', 'string',
+                function (string $attribute, string $value, \Closure $fail) {
+                    if (Transportasi::parseStops(" $value ") === []) {
+                        $fail('Masukkan setidaknya satu nama halte.');
+                    }
+                },
+            ],
             'jadwal_operasional'     => self::RULE_STRING_255,
             'tarif'                  => self::RULE_STRING_100,
             'status_operasional'     => ['required', Rule::in(Transportasi::STATUSES)],
