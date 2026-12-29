@@ -183,9 +183,9 @@
                         <path d="M10 9V23M10 16L18 9M14 13L21 23" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
                         <circle cx="22" cy="10" r="2.2" fill="#38BDF8"/>
                     </svg>
-                    <div class="flex items-baseline gap-2.5">
-                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight">Kabita</span>
-                        <span class="hidden lg:inline-block text-xs text-slate-400 font-normal border-l border-slate-200 pl-2.5">
+                    <div>
+                        <span class="font-bold text-2xl text-[#0057D8] tracking-tight block leading-none">Kabita</span>
+                        <span class="block text-[11px] text-slate-400 font-normal mt-1 leading-none">
                             Kabupaten Bandung
                         </span>
                     </div>
