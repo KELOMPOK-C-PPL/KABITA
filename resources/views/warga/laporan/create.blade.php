@@ -209,9 +209,20 @@
 
             <div>
                 <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti (Opsional)</label>
-                <input type="file" name="foto" accept="image/jpeg,image/png,image/jpg,image/webp"
+                <input id="foto-bukti" type="file" name="foto" accept="image/jpeg,image/png,image/jpg,image/webp"
+                       aria-describedby="foto-bukti-help"
                        class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#EBF3FF] file:text-[#0052CC] hover:file:bg-blue-100">
-                <p class="text-xs text-slate-400 mt-1">Maks. 5MB · JPG, PNG, WebP</p>
+                <p id="foto-bukti-help" class="text-xs text-slate-400 mt-1">Maks. 5MB · JPG, PNG, WebP</p>
+                <div id="foto-bukti-preview" class="hidden mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <img id="foto-bukti-preview-image" src="" alt="Pratinjau foto bukti" class="h-16 w-16 rounded-lg object-cover border border-slate-200">
+                    <div class="min-w-0 flex-1">
+                        <p class="text-xs font-semibold text-slate-700">Foto siap diunggah</p>
+                        <p id="foto-bukti-preview-name" class="text-xs text-slate-500 truncate"></p>
+                    </div>
+                    <button type="button" id="foto-bukti-reset" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
+                        Hapus
+                    </button>
+                </div>
             </div>
 
             <div>
@@ -335,6 +346,45 @@ if (wilayahSelectEl && typeof TomSelect !== 'undefined') {
         }
         scheduleWilayahCheck();
     });
+}
+
+const fotoBuktiInput = document.getElementById('foto-bukti');
+const fotoBuktiPreview = document.getElementById('foto-bukti-preview');
+const fotoBuktiPreviewImage = document.getElementById('foto-bukti-preview-image');
+const fotoBuktiPreviewName = document.getElementById('foto-bukti-preview-name');
+const fotoBuktiReset = document.getElementById('foto-bukti-reset');
+let fotoBuktiObjectUrl = null;
+
+function resetFotoBuktiPreview() {
+    if (fotoBuktiObjectUrl) {
+        URL.revokeObjectURL(fotoBuktiObjectUrl);
+        fotoBuktiObjectUrl = null;
+    }
+
+    if (fotoBuktiInput) fotoBuktiInput.value = '';
+    if (fotoBuktiPreviewImage) fotoBuktiPreviewImage.removeAttribute('src');
+    if (fotoBuktiPreviewName) fotoBuktiPreviewName.textContent = '';
+    if (fotoBuktiPreview) fotoBuktiPreview.classList.add('hidden');
+}
+
+if (fotoBuktiInput) {
+    fotoBuktiInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) {
+            resetFotoBuktiPreview();
+            return;
+        }
+
+        if (fotoBuktiObjectUrl) URL.revokeObjectURL(fotoBuktiObjectUrl);
+        fotoBuktiObjectUrl = URL.createObjectURL(file);
+        fotoBuktiPreviewImage.src = fotoBuktiObjectUrl;
+        fotoBuktiPreviewName.textContent = file.name;
+        fotoBuktiPreview.classList.remove('hidden');
+    });
+}
+
+if (fotoBuktiReset) {
+    fotoBuktiReset.addEventListener('click', resetFotoBuktiPreview);
 }
 
 const kabupatenMap = KabupatenBandungMap.create('picker-map', { zoom: 10 });
