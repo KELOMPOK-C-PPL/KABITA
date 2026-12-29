@@ -547,4 +547,39 @@ class KelolaLaporanTest extends TestCase
             ->assertRedirect(route('guest.laporan.lacak'))
             ->assertSessionHas('error');
     }
+
+    public function test_warga_dapat_memfilter_riwayat_laporan_berdasarkan_status(): void
+    {
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026FLT1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Pending Filter',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan pending untuk filter.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026FLT2',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Selesai Filter',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan selesai untuk filter.',
+            'tingkat_keparahan' => 'rendah',
+            'status'            => Laporan::STATUS_SELESAI,
+        ]);
+
+        $this->actingAs($this->warga)
+            ->get(route('warga.laporan.index', ['status' => Laporan::STATUS_SELESAI]))
+            ->assertOk()
+            ->assertSee('Laporan Selesai Filter')
+            ->assertDontSee('Laporan Pending Filter');
+    }
 }
