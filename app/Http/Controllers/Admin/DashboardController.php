@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Kategori;
 use App\Models\Laporan;
+use App\Models\LaporanStatusLog;
 use App\Models\Transportasi;
 use App\Models\User;
-use App\Models\Verifikasi;
 use App\Models\Wilayah;
 use App\Support\FilterLaporan;
 use Illuminate\Http\Request;
@@ -118,14 +118,32 @@ class DashboardController extends Controller
         return view('admin.verifikasi.antrian', compact('laporans'));
     }
 
-    public function riwayat()
+    public function riwayat(Request $request)
     {
-        $laporans = Laporan::with(['user', 'kategori', 'verifikasi'])
-            ->whereHas('verifikasi', fn($q) => $q->where(Verifikasi::administratorColumn(), Auth::id()))
-            ->latest()
-            ->paginate(15);
+        $validated = $request->validate([
+            'status' => 'nullable|in:pending,diverifikasi,diproses,selesai,ditolak',
+            'q' => 'nullable|string|max:100',
+        ]);
 
-        return view('admin.verifikasi.riwayat', compact('laporans'));
+        $statusLogs = LaporanStatusLog::with(['laporan.user', 'laporan.kategori', 'changedByUser'])
+            ->where('changed_by', Auth::id())
+            ->whereHas('laporan')
+            ->when($this->isDinasScoped(Auth::user()), fn($query) => $query->whereHas(
+                'laporan.kategori',
+                fn($kategori) => $kategori->where('dinas_terkait', Auth::user()->instansi)
+            ))
+            ->when($validated['status'] ?? null, fn($query, $status) => $query->where('status_ke', $status))
+            ->when($validated['q'] ?? null, function ($query, $keyword) {
+                $query->whereHas('laporan', fn($laporan) => $laporan
+                    ->where('judul', 'like', "%{$keyword}%")
+                    ->orWhere('wilayah', 'like', "%{$keyword}%")
+                    ->orWhere('kode_tiket', 'like', "%{$keyword}%"));
+            })
+            ->latest('created_at')
+            ->paginate(15);
+        $statusLogs->withQueryString();
+
+        return view('admin.verifikasi.riwayat', compact('statusLogs'));
     }
 
     public function show(Laporan $laporan)

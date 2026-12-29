@@ -23,8 +23,12 @@
         </div>
         @endif
 
-    <form method="GET" class="flex flex-col sm:flex-row gap-3 mb-6">
-        <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari nama wilayah..."
+    @if(session('error'))
+        <div class="mb-6 p-4 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">{{ session('error') }}</div>
+    @endif
+
+    <form method="GET" action="{{ route('admin.wilayah.index') }}" class="flex flex-col sm:flex-row gap-3 mb-3">
+        <input type="search" name="q" value="{{ request('q') }}" maxlength="100" placeholder="Cari nama wilayah..."
                class="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-primary/30">
         <select name="tipe" class="px-3 py-2.5 rounded-xl border border-gray-200 text-xs">
             <option value="">Semua Tipe</option>
@@ -33,7 +37,11 @@
             @endforeach
         </select>
         <button type="submit" class="px-4 py-2.5 rounded-xl bg-gray-800 text-white text-xs font-bold">Cari</button>
+        @if(request()->hasAny(['q', 'tipe']))
+            <a href="{{ route('admin.wilayah.index') }}" class="px-3 py-2.5 text-xs font-semibold text-gray-500 hover:text-gray-800">Reset</a>
+        @endif
     </form>
+    <p class="mb-4 text-xs text-gray-500">Menampilkan {{ $wilayahs->firstItem() ?? 0 }}–{{ $wilayahs->lastItem() ?? 0 }} dari {{ $wilayahs->total() }} wilayah</p>
 
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
@@ -52,6 +60,9 @@
                         <tr class="hover:bg-gray-50/70 transition-colors">
                             <td class="px-5 py-4 font-bold text-gray-900 text-sm">
                                 {{ $w->nama }}
+                                @if(in_array($w->nama, $wilayahDipakai, true))
+                                    <span class="ml-1 inline-flex rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700">Dipakai laporan</span>
+                                @endif
                             </td>
                             <td class="px-5 py-4">
                                 <span class="px-2.5 py-0.5 rounded-md text-[11px] font-semibold bg-gray-100 text-gray-700">

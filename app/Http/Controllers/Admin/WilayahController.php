@@ -27,14 +27,19 @@ class WilayahController extends Controller
      */
     public function index(Request $request)
     {
+        $filters = $request->validate([
+            'q' => 'nullable|string|max:100',
+            'tipe' => 'nullable|in:Kecamatan,Kelurahan,Desa,Kota/Kabupaten',
+        ]);
+
         $query = Wilayah::query();
 
-        if ($request->filled('q')) {
-            $query->where('nama', 'like', "%{$request->q}%");
+        if (! empty($filters['q'])) {
+            $query->where('nama', 'like', '%' . trim($filters['q']) . '%');
         }
 
-        if ($request->filled('tipe')) {
-            $query->where('tipe', $request->tipe);
+        if (! empty($filters['tipe'])) {
+            $query->where('tipe', $filters['tipe']);
         }
 
         $wilayahs = $query->orderBy('nama')->paginate(10)->withQueryString();
