@@ -119,11 +119,17 @@ class Laporan extends Model
         return $this->status_penghapusan === 'menunggu_verifikasi';
     }
 
+    /**
+     * Menentukan apakah laporan dikirim oleh pengunjung tanpa akun (tamu).
+     */
     public function isGuestReport(): bool
     {
         return is_null($this->user_id);
     }
 
+    /**
+     * Mengambil nama pelapor untuk tampilan UI (akun terdaftar atau tamu).
+     */
     public function getNamaPelaporDisplayAttribute(): string
     {
         if ($this->user_id && $this->user) {
@@ -133,6 +139,9 @@ class Laporan extends Model
         return $this->nama_pelapor ?: 'Warga (Tamu)';
     }
 
+    /**
+     * Menghasilkan kode tiket unik berformat KBT-YYYYXXXX.
+     */
     public static function generateKodeTiket(): string
     {
         do {
