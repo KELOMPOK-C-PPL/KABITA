@@ -192,17 +192,31 @@
         }
         reverseController = typeof AbortController !== 'undefined' ? new AbortController() : null;
 
-        const url = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
+        const backendUrl = '/lapor/reverse-wilayah?lat='
+            + encodeURIComponent(latitude)
+            + '&lon=' + encodeURIComponent(longitude)
+            + '&lng=' + encodeURIComponent(longitude);
+        const nominatimUrl = 'https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
             + encodeURIComponent(latitude)
             + '&lon=' + encodeURIComponent(longitude)
             + '&zoom=18&addressdetails=1&accept-language=id';
 
-        return fetch(url, {
+        const signal = reverseController ? reverseController.signal : undefined;
+
+        return fetch(backendUrl, {
             headers: { Accept: 'application/json' },
-            signal: reverseController ? reverseController.signal : undefined,
+            signal: signal,
         }).then((response) => {
-            if (!response.ok) return null;
-            return response.json();
+            if (response.ok) return response.json();
+            return fetch(nominatimUrl, {
+                headers: { Accept: 'application/json' },
+                signal: signal,
+            }).then((r) => (r.ok ? r.json() : null));
+        }).catch(() => {
+            return fetch(nominatimUrl, {
+                headers: { Accept: 'application/json' },
+                signal: signal,
+            }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
         }).then((data) => {
             if (!data) return null;
 
