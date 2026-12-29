@@ -54,8 +54,9 @@
             </div>
 
             <div>
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Pemberhentian & Halte (Pisahkan dengan tanda '-') *</label>
-                <textarea name="titik_pemberhentian" rows="2" required placeholder="Contoh: Cicaheum - Cicadas - Kosambi - Alun-Alun - Kebon Kelapa - Leuwipanjang"
+                <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Titik Pemberhentian & Halte *</label>
+                <p id="panduan-halte" class="mb-2 text-xs text-gray-600">Pisahkan dengan baris baru, koma, atau tanda hubung berspasi. Contoh: Kosambi - Alun-Alun.</p>
+                <textarea name="titik_pemberhentian" aria-describedby="panduan-halte" rows="3" required placeholder="Contoh: Cicaheum - Cicadas - Kosambi - Alun-Alun - Kebon Kelapa - Leuwipanjang"
                           class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">{{ old('titik_pemberhentian') }}</textarea>
             </div>
 
