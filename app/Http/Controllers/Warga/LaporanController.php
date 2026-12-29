@@ -293,10 +293,14 @@ class LaporanController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate($this->standardLaporanRules(), [
+        $rules = $this->standardLaporanRules();
+        $rules['foto'] = 'required|image|mimes:jpeg,png,jpg,webp|max:5120';
+
+        $request->validate($rules, [
             'judul.required'       => 'Judul laporan wajib diisi.',
             'kategori_id.required' => 'Kategori permasalahan wajib dipilih.',
             'deskripsi.required'   => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
+            'foto.required'        => 'Foto bukti wajib diunggah.',
         ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($request);
 
