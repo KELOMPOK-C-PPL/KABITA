@@ -98,6 +98,19 @@ const _createUrl  = '{{ route("guest.laporan.create") }}';
 const _guestCreateUrl = '{{ route("guest.laporan.create") }}';
 const _petaDataUrl    = '{{ route("peta.data") }}';
 
+// Data laporan berasal dari isian publik, jadi semua teks diamankan sebelum dirangkai menjadi HTML.
+function amankanTeks(laporan) {
+    var peta = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+    var aman = {};
+    Object.keys(laporan).forEach(function(kunci) {
+        var nilai = laporan[kunci];
+        aman[kunci] = typeof nilai === 'string'
+            ? nilai.replace(/[&<>"']/g, function(c) { return peta[c]; })
+            : nilai;
+    });
+    return aman;
+}
+
 function makeIcon(warna, ikon) {
     return L.divIcon({
         html: '<div class="custom-marker" style="background:' + warna + '">' + ikon + '</div>',
@@ -162,7 +175,8 @@ function loadMarkers() {
                     : 'Tidak ada laporan yang cocok dengan filter';
             }
 
-            wilayahData.forEach(function(l) {
+            wilayahData.forEach(function(laporan) {
+                var l = amankanTeks(laporan);
                 var icon = makeIcon(l.warna, l.ikon);
 
                 var fotoHtml = l.foto

@@ -184,9 +184,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:
 kabupatenMap.ready.then(function() {
     if (kabupatenMap.isAllowed(reportPoint)) {
         map.setView(reportPoint, 16);
+        const label = document.createElement('span');
+        label.textContent = @json($laporan->kategori?->nama_kategori ?? 'Lokasi Laporan');
         L.circleMarker(reportPoint, {
-            radius: 12, fillColor: '{{ $laporan->kategori?->warna ?? "#0052CC" }}', color: 'white', weight: 3, fillOpacity: 0.9
-        }).addTo(map).bindPopup('{{ $laporan->kategori?->nama_kategori ?? "Lokasi Laporan" }}').openPopup();
+            radius: 12, fillColor: @json($laporan->kategori?->warna ?? '#0052CC'), color: 'white', weight: 3, fillOpacity: 0.9
+        }).addTo(map).bindPopup(label).openPopup();
     } else if (kabupatenMap.boundaryLayer) {
         map.fitBounds(kabupatenMap.boundaryLayer.getBounds(), { padding: [16, 16] });
     }
