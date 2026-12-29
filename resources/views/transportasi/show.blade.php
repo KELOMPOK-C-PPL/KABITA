@@ -24,7 +24,7 @@
                     </div>
                     <div>
                         <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-gray-900 shadow">
-                            Status: {{ ucfirst($transportasi->status_operasional) }}
+                            Status: {{ $transportasi->status_label }}
                         </span>
                     </div>
                 </div>
@@ -43,7 +43,7 @@
                     </div>
                     <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
                         <span class="text-xs text-gray-400 block font-medium">Status Operasional</span>
-                        <span class="text-sm font-bold text-emerald-600 mt-1 block">{{ ucfirst($transportasi->status_operasional) }}</span>
+                        <span class="text-sm font-bold text-emerald-600 mt-1 block">{{ $transportasi->status_label }}</span>
                     </div>
                 </div>
 

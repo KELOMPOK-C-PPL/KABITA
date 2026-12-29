@@ -88,4 +88,9 @@ class Transportasi extends Model
             default => 'slate',
         };
     }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return ucwords(str_replace('_', ' ', $this->status_operasional));
+    }
 }

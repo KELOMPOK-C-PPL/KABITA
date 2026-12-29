@@ -117,7 +117,7 @@
                                     {{ $t->status_operasional == 'terkendala' ? 'bg-amber-100 text-amber-700' : '' }}
                                     {{ $t->status_operasional == 'perbaikan' ? 'bg-blue-100 text-blue-700' : '' }}
                                     {{ $t->status_operasional == 'tidak_beroperasi' ? 'bg-rose-100 text-rose-700' : '' }}">
-                                    {{ ucfirst($t->status_operasional) }}
+                                    {{ $t->status_label }}
                                 </span>
                             </div>
 

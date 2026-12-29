@@ -60,7 +60,7 @@
                                     {{ $t->status_operasional == 'terkendala' ? 'bg-amber-100 text-amber-800' : '' }}
                                     {{ $t->status_operasional == 'perbaikan' ? 'bg-blue-100 text-blue-800' : '' }}
                                     {{ $t->status_operasional == 'tidak_beroperasi' ? 'bg-rose-100 text-rose-800' : '' }}">
-                                    {{ ucfirst($t->status_operasional) }}
+                                    {{ $t->status_label }}
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-right">

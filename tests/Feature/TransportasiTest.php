@@ -48,4 +48,11 @@ class TransportasiTest extends TestCase
             $this->assertSame([$target->id], Transportasi::search($q)->pluck('id')->all());
         }
     }
+
+    public function test_detail_menampilkan_status_tanpa_garis_bawah(): void
+    {
+        $bus = $this->moda(['status_operasional' => 'tidak_beroperasi']);
+        $this->get(route('transportasi.show', $bus))->assertOk()->assertSeeText('Tidak Beroperasi')
+            ->assertDontSeeText('Tidak_beroperasi');
+    }
 }
