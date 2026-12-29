@@ -43,12 +43,13 @@ class Transportasi extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $subQuery) use ($keyword) {
-            $subQuery->where('nama_moda', 'like', "%{$keyword}%")
-                ->orWhere('kode_trayek', 'like', "%{$keyword}%")
-                ->orWhere('rute_asal', 'like', "%{$keyword}%")
-                ->orWhere('rute_tujuan', 'like', "%{$keyword}%")
-                ->orWhere('titik_pemberhentian', 'like', "%{$keyword}%");
+        $literal = strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $columns = ['nama_moda', 'kode_trayek', 'rute_asal', 'rute_tujuan', 'titik_pemberhentian'];
+
+        return $query->where(function (Builder $subQuery) use ($columns, $literal) {
+            foreach ($columns as $column) {
+                $subQuery->orWhereRaw("$column LIKE ? ESCAPE '!'", ["%$literal%"]);
+            }
         });
     }
 

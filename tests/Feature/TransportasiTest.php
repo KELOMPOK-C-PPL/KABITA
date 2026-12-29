@@ -39,4 +39,13 @@ class TransportasiTest extends TestCase
             ->assertOk()
             ->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$bus->id]);
     }
+
+    public function test_simbol_pada_kode_trayek_dicari_secara_harfiah(): void
+    {
+        $this->moda();
+        $target = $this->moda(['kode_trayek' => 'BK_50%!']);
+        foreach (['_', '%', '!', 'BK_50%!'] as $q) {
+            $this->assertSame([$target->id], Transportasi::search($q)->pluck('id')->all());
+        }
+    }
 }
