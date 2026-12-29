@@ -77,7 +77,7 @@
             </span>
         </div>
 
-        @if($perBulan->isEmpty())
+        @if($perBulan->sum('total') === 0)
             <div class="flex-1 flex items-center justify-center py-12 text-center text-sm text-slate-400">
                 Belum ada tren laporan dalam 6 bulan terakhir.
             </div>
