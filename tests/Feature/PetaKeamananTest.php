@@ -44,6 +44,79 @@ class PetaKeamananTest extends TestCase
         ], $data));
     }
 
+    private function buatWarga(): User
+    {
+        return User::create([
+            'name' => 'Warga Peta',
+            'email' => 'warga_aman@kabita.id',
+            'password' => bcrypt('password'),
+            'role' => 'warga',
+            'is_active' => true,
+        ]);
+    }
+
+    public function test_filter_peta_berbentuk_array_tidak_membuat_server_error(): void
+    {
+        $this->buatLaporan();
+
+        foreach (['q', 'status', 'kategori_id', 'wilayah', 'keparahan'] as $kunci) {
+            $this->getJson(route('peta.data', [$kunci => ['a', 'b']]))
+                ->assertOk()
+                ->assertJsonCount(1);
+        }
+    }
+
+    public function test_filter_peta_tidak_bisa_memunculkan_laporan_pending(): void
+    {
+        $this->buatLaporan(['status' => Laporan::STATUS_PENDING]);
+
+        $this->getJson(route('peta.data', ['status' => 'pending']))->assertOk()->assertJsonCount(0);
+        $this->getJson(route('peta.data', ['q' => "' OR 1=1 --"]))->assertOk()->assertJsonCount(0);
+    }
+
+    public function test_tamu_tidak_bisa_berkomentar(): void
+    {
+        $laporan = $this->buatLaporan();
+
+        $this->post(route('peta.komentar.store', $laporan), ['isi' => 'Halo semua'])
+            ->assertRedirect(route('login'));
+
+        $this->assertDatabaseCount('komentars', 0);
+    }
+
+    public function test_komentar_pada_laporan_yang_belum_publik_ditolak(): void
+    {
+        $warga = $this->buatWarga();
+
+        foreach ([Laporan::STATUS_PENDING, Laporan::STATUS_DITOLAK] as $status) {
+            $laporan = $this->buatLaporan(['status' => $status]);
+
+            $this->actingAs($warga)
+                ->post(route('peta.komentar.store', $laporan), ['isi' => 'Halo semua'])
+                ->assertNotFound();
+        }
+
+        $this->assertDatabaseCount('komentars', 0);
+    }
+
+    public function test_komentar_dibatasi_sepuluh_kali_per_menit(): void
+    {
+        $warga = $this->buatWarga();
+        $laporan = $this->buatLaporan();
+
+        for ($i = 1; $i <= 10; $i++) {
+            $this->actingAs($warga)
+                ->post(route('peta.komentar.store', $laporan), ['isi' => "Komentar ke-$i"])
+                ->assertRedirect();
+        }
+
+        $this->actingAs($warga)
+            ->post(route('peta.komentar.store', $laporan), ['isi' => 'Komentar ke-11'])
+            ->assertTooManyRequests();
+
+        $this->assertDatabaseCount('komentars', 10);
+    }
+
     public function test_popup_peta_mengamankan_teks_laporan_sebelum_dirangkai(): void
     {
         $this->get(route('peta.index'))

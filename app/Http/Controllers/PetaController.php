@@ -43,8 +43,17 @@ class PetaController extends Controller
             ->whereIn('status', $allowedStatuses)
             ->whereIn('wilayah', KabupatenBandung::kecamatan());
 
-        if ($request->filled('q')) {
-            $q = trim($request->q);
+        // Parameter filter bisa diisi apa saja lewat URL; nilai selain teks (mis. q[]=a) diabaikan.
+        $filter = collect(['q', 'status', 'kategori_id', 'wilayah', 'keparahan'])
+            ->mapWithKeys(function (string $kunci) use ($request) {
+                $nilai = $request->query($kunci);
+
+                return [$kunci => is_string($nilai) ? mb_substr(trim($nilai), 0, 100) : ''];
+            })
+            ->all();
+
+        if ($filter['q'] !== '') {
+            $q = $filter['q'];
             $query->where(function ($sub) use ($q) {
                 $sub->where('judul', 'like', "%{$q}%")
                     ->orWhere('deskripsi', 'like', "%{$q}%")
@@ -54,20 +63,20 @@ class PetaController extends Controller
             });
         }
 
-        if ($request->filled('status') && in_array($request->status, $allowedStatuses, true)) {
-            $query->where('status', $request->status);
+        if (in_array($filter['status'], $allowedStatuses, true)) {
+            $query->where('status', $filter['status']);
         }
 
-        if ($request->filled('kategori_id')) {
-            $query->where('kategori_id', $request->kategori_id);
+        if ($filter['kategori_id'] !== '') {
+            $query->where('kategori_id', $filter['kategori_id']);
         }
 
-        if ($request->filled('wilayah')) {
-            $query->where('wilayah', $request->wilayah);
+        if ($filter['wilayah'] !== '') {
+            $query->where('wilayah', $filter['wilayah']);
         }
 
-        if ($request->filled('keparahan') && in_array($request->keparahan, ['rendah', 'sedang', 'tinggi'], true)) {
-            $query->where('tingkat_keparahan', $request->keparahan);
+        if (in_array($filter['keparahan'], ['rendah', 'sedang', 'tinggi'], true)) {
+            $query->where('tingkat_keparahan', $filter['keparahan']);
         }
 
         $laporans = $query->latest()->get()->map(function (Laporan $laporan) {
