@@ -39,10 +39,7 @@ class DashboardController extends Controller
         ];
 
         // Chart data: laporan per kategori
-        $katQuery = Laporan::with('kategori');
-        if ($isDinas) {
-            $katQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $katQuery = Laporan::with('kategori')->untukInstansi($user);
         $perKategori = $katQuery->selectRaw('kategori_id, count(*) as total')
             ->groupBy('kategori_id')
             ->get()
