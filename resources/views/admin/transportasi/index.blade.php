@@ -59,6 +59,7 @@
         <a class="px-2 py-2 text-sm text-gray-600" href="{{ route('admin.transportasi.index') }}">Reset filter</a>
     </form>
 
+    <p class="mb-3 text-sm text-gray-600">{{ $transportasis->total() }} rute ditemukan</p>
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-700">
@@ -120,7 +121,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-10 text-center text-gray-400">Belum ada data transportasi umum.</td>
+                            <td colspan="5" class="px-5 py-10 text-center text-gray-400">{{ $filters ? 'Tidak ada rute yang sesuai dengan filter.' : 'Belum ada data transportasi umum.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>
