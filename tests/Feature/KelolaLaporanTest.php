@@ -131,6 +131,53 @@ class KelolaLaporanTest extends TestCase
         }
     }
 
+    public function test_warga_dapat_mengunggah_foto_bukti_laporan(): void
+    {
+        Storage::fake('public');
+        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
+        $this->actingAs($this->warga)
+            ->post(route('warga.laporan.store'), [
+                'judul'             => 'Jalan Rusak dengan Dokumentasi',
+                'kategori_id'       => $this->kategori->id,
+                'wilayah'           => 'Baleendah',
+                'alamat_detail'     => 'Depan kantor desa',
+                'latitude'          => -7.02,
+                'longitude'         => 107.60,
+                'deskripsi'         => 'Foto menunjukkan kondisi jalan rusak yang perlu segera ditangani.',
+                'tingkat_keparahan' => 'tinggi',
+                'foto'              => UploadedFile::fake()->createWithContent('bukti-jalan.png', $png1x1),
+            ])
+            ->assertRedirect(route('warga.laporan.index'));
+
+        $laporan = Laporan::where('judul', 'Jalan Rusak dengan Dokumentasi')->firstOrFail();
+
+        $this->assertNotNull($laporan->foto);
+        Storage::disk('public')->assertExists($laporan->foto);
+        $this->actingAs($this->warga)
+            ->get(route('warga.laporan.show', $laporan))
+            ->assertOk()
+            ->assertSee('Foto Laporan');
+    }
+
+    public function test_warga_mendapat_pesan_validasi_saat_dokumentasi_bukan_gambar(): void
+    {
+        $this->actingAs($this->warga)
+            ->post(route('warga.laporan.store'), [
+                'judul'             => 'Dokumentasi Format Tidak Sesuai',
+                'kategori_id'       => $this->kategori->id,
+                'wilayah'           => 'Baleendah',
+                'latitude'          => -7.02,
+                'longitude'         => 107.60,
+                'deskripsi'         => 'Dokumentasi dengan format yang tidak sesuai harus ditolak sistem.',
+                'tingkat_keparahan' => 'sedang',
+                'foto'              => UploadedFile::fake()->create('bukti.pdf', 100, 'application/pdf'),
+            ])
+            ->assertSessionHasErrors('foto');
+
+        $this->assertDatabaseCount('laporans', 0);
+    }
+
     public function test_warga_dapat_memverifikasi_wilayah_sebelum_membuka_form_laporan(): void
     {
         Http::fake([
