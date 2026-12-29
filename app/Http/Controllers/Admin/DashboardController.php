@@ -22,7 +22,6 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $isDinas = $this->isDinasScoped($user);
         $scopeDinas = fn($q) => $q->untukInstansi($user);
 
         $stats = [
@@ -61,10 +60,7 @@ class DashboardController extends Controller
             ->sortKeys()
             ->values();
 
-        $lapQuery = Laporan::with(['user', 'kategori'])->latest();
-        if ($isDinas) {
-            $lapQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $lapQuery = Laporan::with(['user', 'kategori'])->latest()->untukInstansi($user);
         $laporanTerbaru = $lapQuery->take(10)->get();
 
         return view('admin.dashboard', compact('stats', 'perKategori', 'perBulan', 'laporanTerbaru'));
