@@ -10,6 +10,7 @@ use App\Models\Transportasi;
 use App\Models\User;
 use App\Models\Wilayah;
 use App\Support\FilterLaporan;
+use App\Support\StatistikLaporan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -22,58 +23,25 @@ class DashboardController extends Controller
 
     public function index()
     {
-        $user = Auth::user();
-        $scopeDinas = fn($q) => $q->untukInstansi($user);
+        $statistik = new StatistikLaporan(Auth::user());
 
-        $stats = [
-            'total_laporan' => $scopeDinas(Laporan::query())->count(),
-            'pending' => $scopeDinas(Laporan::where('status', Laporan::STATUS_PENDING))->count(),
-            'diverifikasi' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIVERIFIKASI))->count(),
-            'diproses' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIPROSES))->count(),
-            'selesai' => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
-            'ditolak' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DITOLAK))->count(),
+        return view('admin.dashboard', [
+            'stats' => $statistik->ringkasan() + $this->statistikSistem(),
+            'perKategori' => $statistik->perKategori(),
+            'perBulan' => $statistik->perBulan(),
+            'laporanTerbaru' => $statistik->laporan()->with(['user', 'kategori'])->latest()->take(10)->get(),
+        ]);
+    }
+
+    /** Angka yang berlaku untuk seluruh sistem, tidak dibatasi instansi. */
+    private function statistikSistem(): array
+    {
+        return [
             'total_transportasi' => Transportasi::where('is_active', true)->count(),
             'total_wilayah' => Wilayah::count(),
             'total_warga' => User::where('role', 'warga')->count(),
             'total_admin' => User::whereIn('role', ['admin', 'dinas'])->count(),
         ];
-
-        // Chart data: laporan per kategori
-        $katQuery = Laporan::with('kategori')->untukInstansi($user);
-        $perKategori = $katQuery->selectRaw('kategori_id, count(*) as total')
-            ->groupBy('kategori_id')
-            ->get()
-            ->map(fn($l) => [
-                'label' => $l->kategori->nama_kategori ?? 'Lainnya',
-                'total' => $l->total,
-                // Warna dipakai di atribut style, jadi hanya kode heksadesimal yang diteruskan
-                'warna' => preg_match('/^#[0-9a-fA-F]{3,8}$/', (string) $l->kategori?->warna)
-                    ? $l->kategori->warna
-                    : '#6C3DE6',
-            ])
-            ->sortByDesc('total')
-            ->values();
-
-        // Chart data: laporan per bulan (6 bulan terakhir, bulan tanpa laporan tetap tampil bernilai 0)
-        $awalBulan = now()->startOfMonth()->subMonths(5);
-        $jumlahPerBulan = Laporan::where('created_at', '>=', $awalBulan)
-            ->untukInstansi($user)
-            ->get(['created_at'])
-            ->countBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'));
-
-        $perBulan = collect(range(0, 5))->map(function ($i) use ($awalBulan, $jumlahPerBulan) {
-            $bulan = $awalBulan->copy()->addMonths($i)->format('Y-m');
-
-            return (object) [
-                'bulan' => $bulan,
-                'total' => (int) ($jumlahPerBulan[$bulan] ?? 0),
-            ];
-        });
-
-        $lapQuery = Laporan::with(['user', 'kategori'])->latest()->untukInstansi($user);
-        $laporanTerbaru = $lapQuery->take(10)->get();
-
-        return view('admin.dashboard', compact('stats', 'perKategori', 'perBulan', 'laporanTerbaru'));
     }
 
     /**
@@ -82,15 +50,8 @@ class DashboardController extends Controller
     public function kelolaLaporan(Request $request)
     {
         $user = Auth::user();
-        $scopeDinas = fn($q) => $q->untukInstansi($user);
-
-        $metrik = [
-            'total'        => $scopeDinas(Laporan::query())->count(),
-            'pending'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_PENDING))->count(),
-            'diverifikasi' => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIVERIFIKASI))->count(),
-            'diproses'     => $scopeDinas(Laporan::where('status', Laporan::STATUS_DIPROSES))->count(),
-            'selesai'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
-        ];
+        $ringkasan = (new StatistikLaporan($user))->ringkasan();
+        $metrik = ['total' => $ringkasan['total_laporan']] + $ringkasan;
 
         $query = Laporan::with(['user', 'kategori'])->untukInstansi($user);
 
