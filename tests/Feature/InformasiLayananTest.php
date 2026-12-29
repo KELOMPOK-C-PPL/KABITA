@@ -89,8 +89,35 @@ class InformasiLayananTest extends TestCase
         $response->assertSee('Drainase Tersumbat');
         $response->assertSee('Dinas Pekerjaan Umum dan Tata Ruang (DPUTR) Kabupaten Bandung');
         $response->assertSee('1 Kategori Masalah');
-        $response->assertSee('1 Wilayah Kecamatan');
+        $response->assertSeeText('31 Wilayah Kecamatan');
         $response->assertSee('1 Rute Transportasi Aktif');
         $response->assertSee('1 Laporan Dipublikasikan (1 Tuntas)');
+    }
+
+    /** SCRUM-51: Panduan dan FAQ sesuai aturan Lapor Cepat serta halaman Lacak Laporan */
+    public function test_panduan_menyebut_isian_wajib_dan_menautkan_lacak_laporan(): void
+    {
+        $response = $this->get(route('informasi-layanan.index'));
+
+        $response->assertStatus(200);
+        $response->assertSee('Apa saja yang wajib diisi pada Lapor Cepat?');
+        $response->assertSeeText('unggah foto bukti (wajib)');
+        $response->assertSeeText('Judul (minimal 5 karakter)');
+        $response->assertSeeText('Tidak Beroperasi');
+        $response->assertSee(route('guest.laporan.lacak'), false);
+    }
+
+    /** SCRUM-51: Jumlah kecamatan mengikuti cakupan Kabupaten Bandung walau data master wilayah usang */
+    public function test_jumlah_kecamatan_tidak_bergantung_pada_data_master_wilayah(): void
+    {
+        foreach (['Coblong', 'Lengkong'] as $nama) {
+            Wilayah::create(['nama' => $nama, 'tipe' => 'Kecamatan', 'kode_pos' => '40100']);
+        }
+
+        $response = $this->get(route('informasi-layanan.index'));
+
+        $response->assertStatus(200);
+        $response->assertViewHas('totalWilayah', 31);
+        $response->assertSeeText('31 Wilayah Kecamatan');
     }
 }
