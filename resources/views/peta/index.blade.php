@@ -60,14 +60,6 @@
                 <span>Lapor Cepat</span>
             </a>
 
-            <button id="btn-filter" type="button" class="text-xs px-4 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold transition-colors">
-                Terapkan
-            </button>
-
-            <button id="btn-reset" type="button" class="text-xs px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition-colors">
-                Reset
-            </button>
-
             @if(auth()->check() && auth()->user()->isAdminOrDinas())
                 <div class="ml-auto flex items-center">
                     <span id="count-info" class="text-xs font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
@@ -270,17 +262,20 @@ map.on('click', function(e) {
         .openOn(map);
 });
 
-document.getElementById('btn-filter').addEventListener('click', loadMarkers);
-document.getElementById('btn-reset').addEventListener('click', function() {
-    document.getElementById('filter-q').value = '';
-    document.getElementById('filter-wilayah').value = '';
-    document.getElementById('filter-kategori').value = '';
-    document.getElementById('filter-status').value = '';
-    document.getElementById('filter-keparahan').value = '';
-    loadMarkers();
+let filterSearchTimer = null;
+document.getElementById('filter-q').addEventListener('input', function() {
+    clearTimeout(filterSearchTimer);
+    filterSearchTimer = setTimeout(loadMarkers, 300);
 });
 document.getElementById('filter-q').addEventListener('keydown', function(e) {
-    if (e.key === 'Enter') loadMarkers();
+    if (e.key === 'Enter') {
+        clearTimeout(filterSearchTimer);
+        loadMarkers();
+    }
+});
+['filter-wilayah', 'filter-kategori', 'filter-status', 'filter-keparahan'].forEach(function(id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', loadMarkers);
 });
 kabupatenMap.ready.then(function() {
     mapBoundaryReady = true;
