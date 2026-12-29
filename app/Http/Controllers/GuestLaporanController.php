@@ -51,31 +51,32 @@ class GuestLaporanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'judul'             => 'nullable|string|min:5|max:255',
+            'judul'             => 'required|string|min:5|max:255',
             'kategori_id'       => 'required|exists:kategoris,id',
             'deskripsi'         => 'required|string|min:10|max:2000',
             'wilayah'           => 'required|string|max:100',
             'alamat_detail'     => 'nullable|string|max:255',
             'latitude'          => 'required|numeric|between:-90,90',
             'longitude'         => 'required|numeric|between:-180,180',
-            'foto'              => Laporan::fotoValidationRule(),
+            'foto'              => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
             'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
             'nama_pelapor'      => 'nullable|string|max:100',
             'kontak_pelapor'    => 'nullable|string|max:100',
         ], [
+            'judul.required'       => 'Judul laporan wajib diisi.',
+            'judul.min'            => 'Judul laporan minimal 5 karakter.',
             'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
             'deskripsi.required'   => 'Deskripsi kejadian wajib diisi.',
             'deskripsi.min'        => 'Deskripsi kejadian minimal 10 karakter.',
             'wilayah.required'     => 'Wilayah kecamatan wajib dipilih.',
             'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
             'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
+            'foto.required'        => 'Foto bukti wajib diunggah.',
         ] + Laporan::fotoValidationMessages());
         $this->ensureKabupatenBandungPoint($validated);
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
-        $judul = $request->filled('judul')
-            ? $validated['judul']
-            : ($kategori->nama_kategori . ' di ' . $validated['wilayah']);
+        $judul = $validated['judul'];
 
         $fotoPath = null;
         if ($request->hasFile('foto')) {
