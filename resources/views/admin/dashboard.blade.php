@@ -285,36 +285,54 @@ if (trenData.length > 0 && document.getElementById('chart-tren')) {
         return (namaBulan[m - 1] || parts[1]) + ' ' + parts[0];
     };
 
+    const totalTren = trenData.map(d => Number(d.total || 0));
+    const warnaBatang = totalTren.map((_, idx) => idx === totalTren.length - 1 ? '#0052CC' : '#BFD4F7');
+
+    // Angka jumlah laporan di atas setiap batang
+    const labelAngka = {
+        id: 'labelAngka',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            ctx.save();
+            ctx.font = '600 12px "DM Sans", sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            chart.getDatasetMeta(0).data.forEach((batang, idx) => {
+                ctx.fillText(String(totalTren[idx]), batang.x, batang.y - 6);
+            });
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('chart-tren'), {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: trenData.map(d => formatBulan(d.bulan)),
             datasets: [{
                 label: 'Jumlah Laporan',
-                data: trenData.map(d => d.total),
-                borderColor: '#0052CC',
-                backgroundColor: 'rgba(0, 82, 204, 0.10)',
-                borderWidth: 2.5,
-                tension: 0.35,
-                fill: true,
-                pointBackgroundColor: '#0052CC',
-                pointBorderColor: '#FFFFFF',
-                pointBorderWidth: 2,
-                pointRadius: 5,
-                pointHoverRadius: 7,
+                data: totalTren,
+                backgroundColor: warnaBatang,
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 56,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 18 } },
             scales: {
                 y: {
                     beginAtZero: true,
+                    grace: '10%',
+                    border: { display: false },
                     ticks: { stepSize: 1, precision: 0, color: '#64748B', font: { family: 'DM Sans', size: 11 } },
-                    grid: { color: 'rgba(148, 163, 184, 0.15)' }
+                    grid: { color: 'rgba(148, 163, 184, 0.18)' }
                 },
                 x: {
-                    ticks: { color: '#64748B', font: { family: 'DM Sans', size: 11 } },
+                    border: { display: false },
+                    ticks: { color: '#475569', font: { family: 'DM Sans', size: 12, weight: '500' } },
                     grid: { display: false }
                 }
             },
@@ -326,7 +344,8 @@ if (trenData.length > 0 && document.getElementById('chart-tren')) {
                     }
                 }
             }
-        }
+        },
+        plugins: [labelAngka]
     });
 }
 </script>
