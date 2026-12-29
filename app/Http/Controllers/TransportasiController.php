@@ -32,7 +32,8 @@ class TransportasiController extends Controller
             ->ofType($tipe)
             ->withStatus($status);
 
-        $transportasis = $query->orderBy('nama_moda')->get();
+        $filters = array_filter(compact('q', 'tipe', 'status'), fn ($value) => $value !== '');
+        $transportasis = $query->orderBy('nama_moda')->orderBy('id')->paginate(12)->appends($filters);
 
         $counts = Transportasi::query()->active()
             ->selectRaw('status_operasional, COUNT(*) as jumlah')
@@ -41,7 +42,7 @@ class TransportasiController extends Controller
 
         $stats = ['total' => $counts->sum()] + $counts->all() + array_fill_keys(Transportasi::STATUSES, 0);
 
-        return view('transportasi.index', compact('transportasis', 'stats', 'q', 'tipe', 'status'));
+        return view('transportasi.index', compact('transportasis', 'stats', 'q', 'tipe', 'status', 'filters'));
     }
 
     /**

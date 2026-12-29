@@ -89,7 +89,7 @@
                     </select>
                 </div>
                 <div class="md:col-span-4 flex items-center justify-end gap-3 pt-2">
-                    @if($q !== '' || $tipe !== '' || $status !== '')
+                    @if($filters)
                         <a href="{{ route('transportasi.index') }}" class="text-xs text-gray-500 hover:text-gray-700">Reset Filter</a>
                     @endif
                     <button type="submit" class="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-colors shadow-sm">
@@ -172,6 +172,7 @@
                 @endforeach
             </div>
         @endif
+        <div class="mt-6">{{ $transportasis->links() }}</div>
     </div>
 </div>
 @endsection

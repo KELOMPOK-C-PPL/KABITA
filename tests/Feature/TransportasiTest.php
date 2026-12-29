@@ -156,4 +156,18 @@ class TransportasiTest extends TestCase
         parse_str(parse_url($rows->previousPageUrl(), PHP_URL_QUERY), $query);
         $this->assertEquals(['q' => '0', 'tipe' => 'Bus', 'page' => '1'], $query);
     }
+
+    public function test_halaman_kedua_hanya_memuat_sisa_hasil_publik(): void
+    {
+        $this->moda(['is_active' => false]);
+        for ($n = 0; $n < 13; $n++) {
+            $last = $this->moda();
+        }
+        $rows = $this->get(route('transportasi.index', ['q' => 'BK', 'page' => 2]))
+            ->assertOk()->viewData('transportasis');
+
+        $this->assertSame(13, $rows->total());
+        $this->assertSame([$last->id], $rows->pluck('id')->all());
+        $this->assertStringContainsString('q=BK', $rows->previousPageUrl());
+    }
 }
