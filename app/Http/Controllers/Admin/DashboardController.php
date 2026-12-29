@@ -72,7 +72,6 @@ class DashboardController extends Controller
     public function kelolaLaporan(Request $request)
     {
         $user = Auth::user();
-        $isDinas = $this->isDinasScoped($user);
         $scopeDinas = fn($q) => $q->untukInstansi($user);
 
         $metrik = [
@@ -83,11 +82,7 @@ class DashboardController extends Controller
             'selesai'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
         ];
 
-        $query = Laporan::with(['user', 'kategori']);
-
-        if ($isDinas) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori'])->untukInstansi($user);
 
         if ($request->filled('q')) {
             $q = $request->q;
