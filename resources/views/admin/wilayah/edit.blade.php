@@ -33,11 +33,13 @@
                         <option value="Desa" {{ old('tipe', $wilayah->tipe) == 'Desa' ? 'selected' : '' }}>Desa</option>
                         <option value="Kota/Kabupaten" {{ old('tipe', $wilayah->tipe) == 'Kota/Kabupaten' ? 'selected' : '' }}>Kota / Kabupaten</option>
                     </select>
+                    @error('tipe') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-gray-700 uppercase mb-1">Kode Pos</label>
-                    <input type="text" name="kode_pos" value="{{ old('kode_pos', $wilayah->kode_pos) }}"
+                    <input type="text" name="kode_pos" value="{{ old('kode_pos', $wilayah->kode_pos) }}" maxlength="10"
                            class="w-full px-3 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
+                    @error('kode_pos') <p class="text-xs text-red-500 mt-1">{{ $message }}</p> @enderror
                 </div>
             </div>
 
