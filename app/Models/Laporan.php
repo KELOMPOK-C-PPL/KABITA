@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
@@ -122,6 +123,19 @@ class Laporan extends Model
     public function isVerified(): bool
     {
         return $this->status === self::STATUS_DIVERIFIKASI;
+    }
+
+    /**
+     * Batasi laporan sesuai instansi petugas dinas.
+     * Admin atau akun tanpa instansi tidak dibatasi.
+     */
+    public function scopeUntukInstansi(Builder $query, ?User $user): Builder
+    {
+        if ($user && $user->isDinas() && $user->instansi) {
+            $query->whereHas('kategori', fn ($k) => $k->where('dinas_terkait', $user->instansi));
+        }
+
+        return $query;
     }
 
     public function isDiproses(): bool
