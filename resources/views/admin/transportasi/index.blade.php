@@ -40,6 +40,7 @@
                         <tr class="hover:bg-gray-50/70 transition-colors">
                             <td class="px-5 py-4">
                                 <div class="font-bold text-gray-900 text-sm mb-0.5">{{ $t->nama_moda }}</div>
+                                <div class="mb-1 text-xs text-gray-600">{{ $t->is_active ? 'Tampil di publik' : 'Disembunyikan' }}</div>
                                 <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700">
                                     {{ $t->tipe }} • {{ $t->kode_trayek }}
                                 </span>

@@ -110,4 +110,13 @@ class TransportasiTest extends TestCase
         $this->get($form)->assertOk()->assertSee('value="Kereta" selected', false)
             ->assertSee('value="perbaikan" selected', false);
     }
+
+    public function test_admin_dapat_membedakan_visibilitas_dari_status_operasional(): void
+    {
+        $this->loginAdmin();
+        $this->moda(['is_active' => false]);
+        $this->moda(['status_operasional' => 'tidak_beroperasi']);
+        $this->get(route('admin.transportasi.index'))->assertOk()
+            ->assertSeeText('Disembunyikan')->assertSeeText('Tampil di publik');
+    }
 }
