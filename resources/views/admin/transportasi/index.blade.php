@@ -23,6 +23,25 @@
         </div>
     @endif
 
+    <form method="GET" action="{{ route('admin.transportasi.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        <label class="flex-1 min-w-48 text-sm font-semibold">
+            Cari rute
+            <input type="search" name="q" value="{{ $q }}" placeholder="Moda, kode trayek, asal, tujuan, atau halte"
+                   class="mt-1 block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        </label>
+        <label class="text-sm font-semibold">
+            Status operasional
+            <select name="status" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua status</option>
+                @foreach (\App\Models\Transportasi::STATUSES as $value)
+                    <option value="{{ $value }}" @selected($status === $value)>{{ ucwords(str_replace('_', ' ', $value)) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <button type="submit" class="rounded-xl bg-primary px-4 py-2 text-sm text-white">Terapkan</button>
+        <a class="px-2 py-2 text-sm text-gray-600" href="{{ route('admin.transportasi.index') }}">Reset filter</a>
+    </form>
+
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-700">

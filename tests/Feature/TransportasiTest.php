@@ -119,4 +119,15 @@ class TransportasiTest extends TestCase
         $this->get(route('admin.transportasi.index'))->assertOk()
             ->assertSeeText('Disembunyikan')->assertSeeText('Tampil di publik');
     }
+
+    public function test_admin_mencari_trayek_berdasarkan_status(): void
+    {
+        $this->loginAdmin();
+        $this->moda();
+        $bus = $this->moda(['status_operasional' => 'perbaikan']);
+        $this->moda(['status_operasional' => 'perbaikan', 'kode_trayek' => 'AK-01']);
+        $this->get(route('admin.transportasi.index', ['q' => 'BK', 'status' => 'perbaikan']))
+            ->assertOk()->assertSee('value="BK"', false)
+            ->assertViewHas('transportasis', fn ($rows) => $rows->pluck('id')->all() === [$bus->id]);
+    }
 }

@@ -66,7 +66,7 @@ class TransportasiController extends Controller
 
         $transportasis = $query->orderBy('nama_moda')->paginate(10)->withQueryString();
 
-        return view('admin.transportasi.index', compact('transportasis'));
+        return view('admin.transportasi.index', compact('transportasis', 'q', 'status'));
     }
 
     public function create()
