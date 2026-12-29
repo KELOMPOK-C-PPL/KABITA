@@ -2,10 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Kategori;
 use App\Models\Laporan;
 use App\Models\Transportasi;
-use App\Models\User;
+use App\Support\KabupatenBandung;
 
 class HomeController extends Controller
 {
@@ -16,20 +15,27 @@ class HomeController extends Controller
     {
         $modaAktif = Transportasi::where('is_active', true);
 
+        // Jumlah moda aktif per status operasional, cukup satu query.
+        $modaPerStatus = (clone $modaAktif)
+            ->selectRaw('status_operasional, COUNT(*) as jumlah')
+            ->groupBy('status_operasional')
+            ->pluck('jumlah', 'status_operasional');
+
         $stats = [
             'total_laporan' => Laporan::count(),
-            'terverifikasi' => Laporan::whereIn('status', Laporan::STATUS_PUBLIK)->count(),
-            'diproses'      => Laporan::where('status', Laporan::STATUS_DIPROSES)->count(),
             'selesai'       => Laporan::where('status', Laporan::STATUS_SELESAI)->count(),
-            'pending'       => Laporan::where('status', Laporan::STATUS_PENDING)->count(),
-            'total_warga'   => User::where('role', 'warga')->count(),
-            'total_moda'    => (clone $modaAktif)->count(),
-            'moda_normal'   => (clone $modaAktif)->where('status_operasional', 'normal')->count(),
-            'moda_terkendala' => (clone $modaAktif)->where('status_operasional', '!=', 'normal')->count(),
+            'total_moda'    => (int) $modaPerStatus->sum(),
+            'moda_normal'   => (int) $modaPerStatus->get('normal', 0),
+            'moda_terkendala' => (int) $modaPerStatus->get('terkendala', 0),
+            'moda_perbaikan' => (int) $modaPerStatus->get('perbaikan', 0),
+            'moda_tidak_beroperasi' => (int) $modaPerStatus->get('tidak_beroperasi', 0),
         ];
 
-        $laporanTerbaru = Laporan::with(['user', 'kategori'])
+        // Hanya laporan yang juga bisa dibuka di peta publik, agar tautannya tidak 404.
+        // Data pelapor tidak ikut dimuat karena tidak ditampilkan di beranda.
+        $laporanTerbaru = Laporan::with('kategori')
             ->whereIn('status', Laporan::STATUS_PUBLIK)
+            ->whereIn('wilayah', KabupatenBandung::kecamatan())
             ->latest()
             ->take(6)
             ->get();
@@ -44,8 +50,6 @@ class HomeController extends Controller
         $liveLaporan   = $laporanTerbaru->take(2);
         $liveTransport = $transportasiUtama->first();
 
-        $kategoris = Kategori::all();
-
-        return view('welcome', compact('stats', 'laporanTerbaru', 'transportasiUtama', 'kategoris', 'liveLaporan', 'liveTransport'));
+        return view('welcome', compact('stats', 'laporanTerbaru', 'transportasiUtama', 'liveLaporan', 'liveTransport'));
     }
 }
