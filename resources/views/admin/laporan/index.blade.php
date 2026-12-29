@@ -127,11 +127,6 @@
                                 <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
                                     {{ $item->kategori->ikon ?? '' }} {{ $item->kategori->nama_kategori ?? 'Umum' }}
                                 </span>
-                                @if($item->kategori && $item->kategori->dinas_terkait)
-                                    <span class="inline-flex items-center text-[10px] px-2 py-0.5 rounded-full bg-[#EBF3FF] text-[#0052CC] font-semibold">
-                                        {{ $item->kategori->dinas_terkait }}
-                                    </span>
-                                @endif
                             </div>
                         </td>
                         <td class="px-5 py-4">
@@ -139,8 +134,6 @@
                                 <span class="font-semibold text-slate-900">{{ $item->nama_pelapor_display }}</span>
                                 @if($item->isGuestReport())
                                     <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Tamu</span>
-                                @else
-                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#0052CC] border border-blue-200">Warga</span>
                                 @endif
                             </div>
                             <span class="text-[11px] text-slate-400 block mt-0.5">
@@ -156,7 +149,7 @@
                         <td class="px-5 py-4 text-right">
                             <a href="{{ route('admin.laporan.show', $item->id) }}"
                                class="inline-flex items-center gap-1 px-3.5 py-2 rounded-xl bg-[#EBF3FF] hover:bg-[#0052CC] text-[#0052CC] hover:text-white text-xs font-semibold transition-colors">
-                                Kelola / Detail
+                                Kelola
                             </a>
                         </td>
                     </tr>
@@ -188,8 +181,6 @@
                         <span class="text-slate-700 font-medium">{{ $item->nama_pelapor_display }}</span>
                         @if($item->isGuestReport())
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Tamu</span>
-                        @else
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-blue-50 text-[#0052CC] border border-blue-200">Warga</span>
                         @endif
                     </div>
                     <a href="{{ route('admin.laporan.show', $item->id) }}"
