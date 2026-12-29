@@ -208,11 +208,11 @@
             />
 
             <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti (Opsional)</label>
-                <input id="foto-bukti" type="file" name="foto" accept="image/jpeg,image/png,image/jpg,image/webp"
+                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti <span class="text-rose-500">*</span></label>
+                <input id="foto-bukti" type="file" name="foto" required accept="image/jpeg,image/png,image/jpg,image/webp"
                        aria-describedby="foto-bukti-help"
                        class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#EBF3FF] file:text-[#0052CC] hover:file:bg-blue-100">
-                <p id="foto-bukti-help" class="text-xs text-slate-400 mt-1">Maks. 5MB · JPG, PNG, WebP</p>
+                <p id="foto-bukti-help" class="text-xs text-slate-400 mt-1">Wajib diisi · Maks. 5MB · JPG, PNG, WebP</p>
                 <div id="foto-bukti-preview" class="hidden mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
                     <img id="foto-bukti-preview-image" src="" alt="Pratinjau foto bukti" class="h-16 w-16 rounded-lg object-cover border border-slate-200">
                     <div class="min-w-0 flex-1">
@@ -513,7 +513,17 @@ kabupatenMap.ready.then(function(result) {
         map.setView([initLat, initLng], 16);
         document.getElementById('lat-display').value = initLat;
         document.getElementById('lng-display').value = initLng;
-        scheduleWilayahCheck();
+        if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+            KabupatenBandungMap.resolveLocation(initLat, initLng, {
+                wilayahSelect: wilayahSelectEl,
+                alamatInput: document.querySelector('input[name="alamat_detail"]'),
+                tomSelect: wilayahTomSelect,
+            }).then(function() {
+                scheduleWilayahCheck();
+            });
+        } else {
+            scheduleWilayahCheck();
+        }
     } else if (initLat && initLng) {
         document.getElementById('lat-display').value = '';
         document.getElementById('lng-display').value = '';
@@ -531,7 +541,17 @@ map.on('click', e => {
     marker = L.marker(e.latlng).addTo(map);
     document.getElementById('lat-display').value = e.latlng.lat.toFixed(6);
     document.getElementById('lng-display').value = e.latlng.lng.toFixed(6);
-    scheduleWilayahCheck();
+    if (typeof KabupatenBandungMap.resolveLocation === 'function') {
+        KabupatenBandungMap.resolveLocation(e.latlng.lat, e.latlng.lng, {
+            wilayahSelect: wilayahSelectEl,
+            alamatInput: document.querySelector('input[name="alamat_detail"]'),
+            tomSelect: wilayahTomSelect,
+        }).then(function() {
+            scheduleWilayahCheck();
+        });
+    } else {
+        scheduleWilayahCheck();
+    }
 });
 
 function showKonfirmasiModal() {
