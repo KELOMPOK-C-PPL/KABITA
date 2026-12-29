@@ -20,7 +20,7 @@ class PetaController extends Controller
             ->sortBy('nama')
             ->values();
 
-        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+        $allowedStatuses = Laporan::STATUS_PUBLIK;
         $ringkasan = [
             'total'        => Laporan::whereIn('status', $allowedStatuses)->count(),
             'diverifikasi' => Laporan::where('status', 'diverifikasi')->count(),
@@ -36,7 +36,7 @@ class PetaController extends Controller
      */
     public function data(Request $request)
     {
-        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+        $allowedStatuses = Laporan::STATUS_PUBLIK;
 
         $query = Laporan::with(['kategori', 'user'])
             ->withCount('komentars')
