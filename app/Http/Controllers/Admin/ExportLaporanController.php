@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
+use App\Support\CsvSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -74,11 +75,11 @@ class ExportLaporanController extends Controller
             foreach ($laporans as $item) {
                 fputcsv($output, [
                     $item->id,
-                    $item->judul ?? 'Laporan #' . $item->id,
-                    $item->kategori->nama_kategori ?? '-',
-                    $item->user->name ?? '-',
-                    $item->user->email ?? '-',
-                    $item->wilayah,
+                    CsvSanitizer::cell($item->judul ?? 'Laporan #' . $item->id),
+                    CsvSanitizer::cell($item->kategori->nama_kategori ?? '-'),
+                    CsvSanitizer::cell($item->user->name ?? '-'),
+                    CsvSanitizer::cell($item->user->email ?? '-'),
+                    CsvSanitizer::cell($item->wilayah),
                     $item->latitude,
                     $item->longitude,
                     ucfirst($item->tingkat_keparahan),
