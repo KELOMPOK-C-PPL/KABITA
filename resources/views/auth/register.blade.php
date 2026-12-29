@@ -3,7 +3,7 @@
 @section('title', 'Daftar')
 
 @section('content')
-<div class="min-h-screen bg-gradient-to-br from-[#F8F8FF] via-white to-[#EEF2FF] flex items-center justify-center px-4 py-20">
+<div class="min-h-screen bg-[#F8FAFC] flex items-center justify-center px-4 py-20">
     <div class="w-full max-w-md">
         <div class="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xs">
             <div class="text-center mb-7">
@@ -37,7 +37,7 @@
                 <div>
                     <label for="name" class="block text-sm font-medium text-gray-700 mb-1.5">Nama</label>
                     <input type="text" id="name" name="name" value="{{ old('name') }}" required
-                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('name') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]' }} focus:outline-none focus:ring-2 transition-all text-sm"
+                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('name') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#0052CC]/25 focus:border-[#0052CC]' }} focus:outline-none focus:ring-2 transition-all text-sm"
                            placeholder="Nama Anda">
                     @error('name')
                         <p class="text-xs text-red-600 mt-1.5 font-medium flex items-center gap-1">
@@ -50,7 +50,7 @@
                 <div>
                     <label for="email" class="block text-sm font-medium text-gray-700 mb-1.5">Alamat Email</label>
                     <input type="email" id="email" name="email" value="{{ old('email') }}" required
-                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('email') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]' }} focus:outline-none focus:ring-2 transition-all text-sm"
+                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('email') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#0052CC]/25 focus:border-[#0052CC]' }} focus:outline-none focus:ring-2 transition-all text-sm"
                            placeholder="nama@email.com">
                     @error('email')
                         <p class="text-xs text-red-600 mt-1.5 font-medium flex items-center gap-1">
@@ -63,7 +63,7 @@
                 <div>
                     <label for="password" class="block text-sm font-medium text-gray-700 mb-1.5">Password</label>
                     <input type="password" id="password" name="password" required
-                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('password') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]' }} focus:outline-none focus:ring-2 transition-all text-sm"
+                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('password') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#0052CC]/25 focus:border-[#0052CC]' }} focus:outline-none focus:ring-2 transition-all text-sm"
                            placeholder="Minimal 8 karakter">
                     @error('password')
                         <p class="text-xs text-red-600 mt-1.5 font-medium flex items-center gap-1">
@@ -76,7 +76,7 @@
                 <div>
                     <label for="password_confirmation" class="block text-sm font-medium text-gray-700 mb-1.5">Konfirmasi Password</label>
                     <input type="password" id="password_confirmation" name="password_confirmation" required
-                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]' }} focus:outline-none focus:ring-2 transition-all text-sm"
+                           class="w-full px-4 py-3 rounded-xl border {{ $errors->has('password_confirmation') ? 'border-red-400 bg-red-50/40 text-red-900 focus:ring-red-200 focus:border-red-500' : 'border-gray-200 bg-gray-50 focus:ring-[#0052CC]/25 focus:border-[#0052CC]' }} focus:outline-none focus:ring-2 transition-all text-sm"
                            placeholder="Ulangi password di atas">
                     @error('password_confirmation')
                         <p class="text-xs text-red-600 mt-1.5 font-medium flex items-center gap-1">
