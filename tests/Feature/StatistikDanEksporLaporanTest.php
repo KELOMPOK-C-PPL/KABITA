@@ -124,6 +124,30 @@ class StatistikDanEksporLaporanTest extends TestCase
         $this->assertStringNotContainsString('Jalan Berlubang Raya Kopo', $content);
     }
 
+    /** SCRUM-38 / FR-31: Judul berawalan karakter rumus diberi tanda petik pada CSV */
+    public function test_ekspor_csv_mengamankan_judul_berawalan_rumus(): void
+    {
+        Laporan::create([
+            'user_id' => $this->warga->id,
+            'kategori_id' => $this->katSampah->id,
+            'judul' => '=HYPERLINK("http://contoh.test","klik")',
+            'latitude' => -6.99,
+            'longitude' => 107.63,
+            'wilayah' => 'Dayeuhkolot',
+            'deskripsi' => 'Uji keamanan ekspor.',
+            'tingkat_keparahan' => 'rendah',
+            'status' => 'diproses',
+        ]);
+
+        $response = $this->actingAs($this->admin)->get(route('admin.laporan.export'));
+
+        $response->assertStatus(200);
+        $content = $response->streamedContent();
+
+        $this->assertStringContainsString("'=HYPERLINK", $content);
+        $this->assertStringNotContainsString(',"=HYPERLINK', $content);
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {

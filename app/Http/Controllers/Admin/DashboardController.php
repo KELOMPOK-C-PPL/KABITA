@@ -22,8 +22,7 @@ class DashboardController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $isDinas = $this->isDinasScoped($user);
-        $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
+        $scopeDinas = fn($q) => $q->untukInstansi($user);
 
         $stats = [
             'total_laporan' => $scopeDinas(Laporan::query())->count(),
@@ -39,10 +38,7 @@ class DashboardController extends Controller
         ];
 
         // Chart data: laporan per kategori
-        $katQuery = Laporan::with('kategori');
-        if ($isDinas) {
-            $katQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $katQuery = Laporan::with('kategori')->untukInstansi($user);
         $perKategori = $katQuery->selectRaw('kategori_id, count(*) as total')
             ->groupBy('kategori_id')
             ->get()
@@ -53,10 +49,8 @@ class DashboardController extends Controller
             ]);
 
         // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
-        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6));
-        if ($isDinas) {
-            $bulanQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6))
+            ->untukInstansi($user);
         $perBulan = $bulanQuery->get(['created_at'])
             ->groupBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'))
             ->map(fn($group, $bulan) => (object) [
@@ -66,10 +60,7 @@ class DashboardController extends Controller
             ->sortKeys()
             ->values();
 
-        $lapQuery = Laporan::with(['user', 'kategori'])->latest();
-        if ($isDinas) {
-            $lapQuery->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $lapQuery = Laporan::with(['user', 'kategori'])->latest()->untukInstansi($user);
         $laporanTerbaru = $lapQuery->take(10)->get();
 
         return view('admin.dashboard', compact('stats', 'perKategori', 'perBulan', 'laporanTerbaru'));
@@ -81,8 +72,7 @@ class DashboardController extends Controller
     public function kelolaLaporan(Request $request)
     {
         $user = Auth::user();
-        $isDinas = $this->isDinasScoped($user);
-        $scopeDinas = fn($q) => $isDinas ? $q->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi)) : $q;
+        $scopeDinas = fn($q) => $q->untukInstansi($user);
 
         $metrik = [
             'total'        => $scopeDinas(Laporan::query())->count(),
@@ -92,11 +82,7 @@ class DashboardController extends Controller
             'selesai'      => $scopeDinas(Laporan::where('status', Laporan::STATUS_SELESAI))->count(),
         ];
 
-        $query = Laporan::with(['user', 'kategori']);
-
-        if ($isDinas) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori'])->untukInstansi($user);
 
         if ($request->filled('q')) {
             $q = $request->q;
@@ -139,10 +125,9 @@ class DashboardController extends Controller
     public function antrian()
     {
         $user = Auth::user();
-        $query = Laporan::with(['user', 'kategori'])->where('status', Laporan::STATUS_PENDING);
-        if ($this->isDinasScoped($user)) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori'])
+            ->where('status', Laporan::STATUS_PENDING)
+            ->untukInstansi($user);
         $laporans = $query->latest()->paginate(15);
 
         return view('admin.verifikasi.antrian', compact('laporans'));
@@ -173,13 +158,10 @@ class DashboardController extends Controller
     public function permohonanHapus()
     {
         $user = Auth::user();
-        $query = Laporan::with(['user', 'kategori'])
-            ->where('status_penghapusan', 'menunggu_verifikasi');
-
         // Dinas hanya melihat permohonan hapus laporan sesuai instansinya
-        if ($user && $user->isDinas() && $user->instansi) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori'])
+            ->where('status_penghapusan', 'menunggu_verifikasi')
+            ->untukInstansi($user);
 
         $laporans = $query->latest('tanggal_pengajuan_hapus')->paginate(15);
 

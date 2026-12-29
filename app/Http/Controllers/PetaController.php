@@ -20,7 +20,7 @@ class PetaController extends Controller
             ->sortBy('nama')
             ->values();
 
-        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+        $allowedStatuses = Laporan::STATUS_PUBLIK;
         $ringkasan = [
             'total'        => Laporan::whereIn('status', $allowedStatuses)->count(),
             'diverifikasi' => Laporan::where('status', 'diverifikasi')->count(),
@@ -36,9 +36,10 @@ class PetaController extends Controller
      */
     public function data(Request $request)
     {
-        $allowedStatuses = ['diverifikasi', 'diproses', 'selesai'];
+        $allowedStatuses = Laporan::STATUS_PUBLIK;
 
         $query = Laporan::with(['kategori', 'user'])
+            ->withCount('komentars')
             ->whereIn('status', $allowedStatuses)
             ->whereIn('wilayah', KabupatenBandung::kecamatan());
 
@@ -91,7 +92,7 @@ class PetaController extends Controller
                 'pelapor'           => $laporan->nama_pelapor_display,
                 'foto'              => $laporan->foto ? asset('storage/' . $laporan->foto) : null,
                 'url'               => route('peta.show', $laporan->id),
-                'komentar_count'    => $laporan->komentars()->count(),
+                'komentar_count'    => $laporan->komentars_count,
             ];
         });
 
@@ -104,7 +105,7 @@ class PetaController extends Controller
     public function show($id)
     {
         $laporan = Laporan::with(['kategori', 'user', 'komentars.user', 'verifikasi.administrator'])
-            ->whereIn('status', ['diverifikasi', 'diproses', 'selesai'])
+            ->whereIn('status', Laporan::STATUS_PUBLIK)
             ->whereIn('wilayah', KabupatenBandung::kecamatan())
             ->findOrFail($id);
 
