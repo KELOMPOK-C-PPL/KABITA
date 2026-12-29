@@ -68,11 +68,13 @@
                 Reset
             </button>
 
-            <div class="ml-auto flex items-center gap-3">
-                <span id="count-info" class="text-xs text-slate-600 font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
-                    {{ $ringkasan['total'] ?? 0 }} titik laporan
-                </span>
-            </div>
+            @if(auth()->check() && auth()->user()->isAdminOrDinas())
+                <div class="ml-auto flex items-center">
+                    <span id="count-info" class="text-xs font-semibold bg-[#EBF3FF] text-[#0052CC] px-3 py-1 rounded-full">
+                        {{ $ringkasan['total'] ?? 0 }} titik laporan
+                    </span>
+                </div>
+            @endif
         </div>
     </div>
 
@@ -161,9 +163,12 @@ function loadMarkers() {
             });
 
             markers.clearLayers();
-            document.getElementById('count-info').textContent = wilayahData.length
-                ? wilayahData.length + ' titik laporan'
-                : 'Tidak ada laporan yang cocok dengan filter';
+            var countInfoEl = document.getElementById('count-info');
+            if (countInfoEl) {
+                countInfoEl.textContent = wilayahData.length
+                    ? wilayahData.length + ' titik laporan'
+                    : 'Tidak ada laporan yang cocok dengan filter';
+            }
 
             wilayahData.forEach(function(l) {
                 var icon = makeIcon(l.warna, l.ikon);
