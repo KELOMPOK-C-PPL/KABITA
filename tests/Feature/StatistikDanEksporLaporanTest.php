@@ -102,6 +102,25 @@ class StatistikDanEksporLaporanTest extends TestCase
         $response->assertSee('Jalan Berlubang Raya Kopo');
     }
 
+    /** FR-20: Grafik tren memuat enam bulan berurutan dan setiap grafik hanya muncul satu kali */
+    public function test_grafik_tren_memuat_enam_bulan_berurutan_dan_tidak_ganda(): void
+    {
+        $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
+
+        $response->assertStatus(200);
+
+        $content = $response->getContent();
+        $awal = now()->startOfMonth()->subMonths(5);
+
+        for ($i = 0; $i < 6; $i++) {
+            $bulan = $awal->copy()->addMonths($i)->format('Y-m');
+            $this->assertStringContainsString('"bulan":"' . $bulan . '"', $content);
+        }
+
+        $this->assertSame(1, substr_count($content, 'id="chart-kategori"'));
+        $this->assertSame(1, substr_count($content, 'id="chart-tren"'));
+    }
+
     /** FR-20: Akun Dinas hanya melihat statistik sesuai instansinya */
     public function test_dinas_hanya_melihat_statistik_sesuai_instansi(): void
     {

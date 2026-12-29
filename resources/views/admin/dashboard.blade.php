@@ -61,7 +61,7 @@
             <div class="relative h-56 sm:h-60 w-full">
                 <canvas id="chart-kategori"></canvas>
             </div>
-            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-2 max-h-44 overflow-y-auto pr-1"></div>
+            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-3 max-h-48 overflow-y-auto pr-1"></div>
         @endif
     </div>
 
@@ -77,7 +77,7 @@
             </span>
         </div>
 
-        @if($perBulan->isEmpty())
+        @if($perBulan->sum('total') === 0)
             <div class="flex-1 flex items-center justify-center py-12 text-center text-sm text-slate-400">
                 Belum ada tren laporan dalam 6 bulan terakhir.
             </div>
@@ -197,6 +197,26 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
         return (!w || w.toUpperCase() === '#6C3DE6') ? fallbackPalette[idx % fallbackPalette.length] : w;
     });
 
+    // Angka total di tengah donat agar jumlah laporan langsung terbaca
+    const teksTengah = {
+        id: 'teksTengah',
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            const x = (chartArea.left + chartArea.right) / 2;
+            const y = (chartArea.top + chartArea.bottom) / 2;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = '#0F172A';
+            ctx.font = '700 30px "DM Sans", sans-serif';
+            ctx.fillText(String(totalSemua), x, y - 9);
+            ctx.fillStyle = '#64748B';
+            ctx.font = '500 12px "DM Sans", sans-serif';
+            ctx.fillText('Total Laporan', x, y + 17);
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('chart-kategori'), {
         type: 'doughnut',
         data: {
@@ -204,15 +224,16 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
             datasets: [{
                 data: kategoriData.map(d => d.total),
                 backgroundColor: colors,
-                borderWidth: 2,
-                borderColor: '#FFFFFF',
+                borderWidth: 0,
+                spacing: 3,
+                borderRadius: 6,
                 hoverOffset: 6,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
+            cutout: '72%',
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -225,7 +246,8 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
                     }
                 }
             }
-        }
+        },
+        plugins: [teksTengah]
     });
 
     const breakdownEl = document.getElementById('kategori-breakdown');
@@ -234,14 +256,19 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
             const val = Number(d.total || 0);
             const pct = totalSemua > 0 ? Math.round((val / totalSemua) * 100) : 0;
             return `
-                <div class="flex items-center justify-between gap-2 text-xs">
-                    <div class="flex items-center gap-2 min-w-0">
-                        <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
-                        <span class="font-medium text-slate-700 truncate">${d.label}</span>
+                <div class="text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
+                            <span class="font-medium text-slate-700 truncate">${d.label}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="font-bold text-slate-900">${val}</span>
+                            <span class="text-[11px] text-slate-400 w-9 text-right">${pct}%</span>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 flex-shrink-0">
-                        <span class="font-bold text-slate-900">${val}</span>
-                        <span class="text-[11px] text-slate-400 w-9 text-right">${pct}%</span>
+                    <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div class="h-full rounded-full" style="width:${pct}%;background:${colors[idx]}"></div>
                     </div>
                 </div>
             `;
@@ -258,36 +285,54 @@ if (trenData.length > 0 && document.getElementById('chart-tren')) {
         return (namaBulan[m - 1] || parts[1]) + ' ' + parts[0];
     };
 
+    const totalTren = trenData.map(d => Number(d.total || 0));
+    const warnaBatang = totalTren.map((_, idx) => idx === totalTren.length - 1 ? '#0052CC' : '#BFD4F7');
+
+    // Angka jumlah laporan di atas setiap batang
+    const labelAngka = {
+        id: 'labelAngka',
+        afterDatasetsDraw(chart) {
+            const { ctx } = chart;
+            ctx.save();
+            ctx.font = '600 12px "DM Sans", sans-serif';
+            ctx.fillStyle = '#0F172A';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            chart.getDatasetMeta(0).data.forEach((batang, idx) => {
+                ctx.fillText(String(totalTren[idx]), batang.x, batang.y - 6);
+            });
+            ctx.restore();
+        }
+    };
+
     new Chart(document.getElementById('chart-tren'), {
-        type: 'line',
+        type: 'bar',
         data: {
             labels: trenData.map(d => formatBulan(d.bulan)),
             datasets: [{
                 label: 'Jumlah Laporan',
-                data: trenData.map(d => d.total),
-                borderColor: '#0052CC',
-                backgroundColor: 'rgba(0, 82, 204, 0.10)',
-                borderWidth: 2.5,
-                tension: 0.35,
-                fill: true,
-                pointBackgroundColor: '#0052CC',
-                pointBorderColor: '#FFFFFF',
-                pointBorderWidth: 2,
-                pointRadius: 5,
-                pointHoverRadius: 7,
+                data: totalTren,
+                backgroundColor: warnaBatang,
+                borderRadius: 8,
+                borderSkipped: false,
+                maxBarThickness: 56,
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
+            layout: { padding: { top: 18 } },
             scales: {
                 y: {
                     beginAtZero: true,
+                    grace: '10%',
+                    border: { display: false },
                     ticks: { stepSize: 1, precision: 0, color: '#64748B', font: { family: 'DM Sans', size: 11 } },
-                    grid: { color: 'rgba(148, 163, 184, 0.15)' }
+                    grid: { color: 'rgba(148, 163, 184, 0.18)' }
                 },
                 x: {
-                    ticks: { color: '#64748B', font: { family: 'DM Sans', size: 11 } },
+                    border: { display: false },
+                    ticks: { color: '#475569', font: { family: 'DM Sans', size: 12, weight: '500' } },
                     grid: { display: false }
                 }
             },
@@ -299,7 +344,8 @@ if (trenData.length > 0 && document.getElementById('chart-tren')) {
                     }
                 }
             }
-        }
+        },
+        plugins: [labelAngka]
     });
 }
 </script>
