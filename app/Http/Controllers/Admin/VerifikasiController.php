@@ -89,6 +89,15 @@ class VerifikasiController extends Controller
         }
     }
 
+    private function redirectAfterUpdate(Request $request, string $pesanSukses): RedirectResponse
+    {
+        if ($request->filled('redirect_to')) {
+            return redirect($request->redirect_to)->with('success', $pesanSukses);
+        }
+
+        return redirect()->route(self::ROUTE_ANTRIAN)->with('success', $pesanSukses);
+    }
+
     public function approve(Request $request, Laporan $laporan): RedirectResponse
     {
         $this->authorizeDinasScope($laporan);
@@ -221,12 +230,7 @@ class VerifikasiController extends Controller
             $this->formatLaporanLabel($laporan, 'Laporan #') . ' statusnya kini ' . $statusLabel . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : '')
         );
 
-        $pesanSukses = 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!';
-        if ($request->filled('redirect_to')) {
-            return redirect($request->redirect_to)->with('success', $pesanSukses);
-        }
-
-        return redirect()->route(self::ROUTE_ANTRIAN)->with('success', $pesanSukses);
+        return $this->redirectAfterUpdate($request, 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!');
     }
 
     public function approveDelete(Laporan $laporan): RedirectResponse
