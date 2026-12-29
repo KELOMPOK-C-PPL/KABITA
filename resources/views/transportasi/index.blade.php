@@ -174,9 +174,9 @@
 
                         {{-- Footer Action: Detail Rute (FR-23) --}}
                         <div class="border-t border-gray-100 pt-4 mt-2">
-                            <a href="{{ route('transportasi.show', $t->id) }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-primary hover:text-white text-gray-700 text-xs font-semibold transition-colors">
+                            <a aria-label="Lihat Titik Pemberhentian & Halte {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('transportasi.show', $t->id) }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-primary hover:text-white text-gray-700 text-xs font-semibold transition-colors">
                                 <span>Lihat Titik Pemberhentian & Halte</span>
-                                <span>→</span>
+                                <span aria-hidden="true">→</span>
                             </a>
                         </div>
                     </div>
