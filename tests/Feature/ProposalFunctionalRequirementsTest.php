@@ -138,6 +138,28 @@ class ProposalFunctionalRequirementsTest extends TestCase
             ->assertDontSee($normal->nama_moda);
     }
 
+    public function test_filter_transportasi_mengabaikan_nilai_tipe_dan_status_yang_tidak_valid(): void
+    {
+        $transport = Transportasi::create($this->dataTransportasi());
+
+        $this->get(route('transportasi.index', [
+            'tipe' => 'Pesawat',
+            'status' => 'tidak_dikenal',
+        ]))
+            ->assertOk()
+            ->assertSee($transport->nama_moda);
+    }
+
+    public function test_transportasi_tidak_aktif_tidak_dapat_dibuka_dari_halaman_publik(): void
+    {
+        $transport = Transportasi::create(array_replace($this->dataTransportasi(), [
+            'is_active' => false,
+        ]));
+
+        $this->get(route('transportasi.show', $transport))
+            ->assertNotFound();
+    }
+
     private function dataTransportasi(): array
     {
         return [
