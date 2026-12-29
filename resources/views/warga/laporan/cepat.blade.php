@@ -176,7 +176,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}?v={{ filemtime(public_path('js/kabupaten-bandung-map.js')) }}"></script>
 <script>
 let curLat = parseFloat("{{ $initLat }}") || -7.02;
 let curLng = parseFloat("{{ $initLng }}") || 107.60;

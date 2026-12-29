@@ -306,7 +306,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}?v={{ filemtime(public_path('js/kabupaten-bandung-map.js')) }}"></script>
 <script src="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/js/tom-select.complete.min.js"></script>
 <script>
 const wilayahSelectEl = document.getElementById('wilayah');

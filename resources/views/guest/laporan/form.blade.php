@@ -209,7 +209,7 @@
 
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="{{ asset('js/kabupaten-bandung-map.js') }}"></script>
+<script src="{{ asset('js/kabupaten-bandung-map.js') }}?v={{ filemtime(public_path('js/kabupaten-bandung-map.js')) }}"></script>
 <script>
 const initLat = {{ old('latitude', $initLat) }};
 const initLng = {{ old('longitude', $initLng) }};
