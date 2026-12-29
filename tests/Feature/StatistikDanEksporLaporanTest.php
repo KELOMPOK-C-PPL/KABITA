@@ -280,6 +280,18 @@ class StatistikDanEksporLaporanTest extends TestCase
         $response->assertDontSee('${d.label}', false);
     }
 
+    /** SCRUM-37: Pilihan kategori milik dinas hanya berisi kategori instansinya */
+    public function test_dropdown_kategori_dinas_hanya_berisi_kategori_instansinya(): void
+    {
+        $this->actingAs($this->dinasDlh)
+            ->get(route('admin.laporan.index'))
+            ->assertViewHas('kategoris', fn ($kategoris) => $kategoris->pluck('id')->all() === [$this->katSampah->id]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index'))
+            ->assertViewHas('kategoris', fn ($kategoris) => $kategoris->count() === 2);
+    }
+
     /** SCRUM-38 / FR-31: Admin dapat mengekspor CSV dengan filter status dan wilayah */
     public function test_admin_bisa_ekspor_csv_dengan_filter_status_dan_wilayah(): void
     {

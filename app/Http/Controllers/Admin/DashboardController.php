@@ -97,7 +97,11 @@ class DashboardController extends Controller
         FilterLaporan::terapkan($query, $request);
 
         $laporans = $query->latest()->paginate(15)->withQueryString();
-        $kategoris = Kategori::all();
+        // Dinas hanya ditawari kategori yang memang menjadi tanggung jawab instansinya
+        $kategoris = Kategori::when(
+            $this->isDinasScoped($user),
+            fn ($q) => $q->where('dinas_terkait', $user->instansi)
+        )->get();
         $wilayahs = Wilayah::orderBy('nama')->get();
 
         return view('admin.laporan.index', compact('laporans', 'kategoris', 'wilayahs', 'metrik'));
