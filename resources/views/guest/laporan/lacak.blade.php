@@ -49,6 +49,7 @@
                 <p class="text-sm text-slate-500 mt-1">{{ session('error') }}</p>
             </div>
         @elseif(isset($laporan))
+<div data-live-laporan class="contents">
             {{-- Card Status Utama --}}
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
                 @if($laporan->foto)
@@ -125,6 +126,7 @@
 
             {{-- Card Timeline Riwayat Status --}}
             <x-timeline-status :logs="$laporan->statusLogs" />
+</div>
         @else
             <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 text-center">
                 <p class="text-sm text-slate-600">Belum memiliki laporan? Sampaikan masalah lingkungan di sekitarmu tanpa perlu login.</p>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\KabupatenBandung;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -125,10 +126,21 @@ class Laporan extends Model
         return $this->status === self::STATUS_DIVERIFIKASI;
     }
 
-    /**
-     * Batasi laporan sesuai instansi petugas dinas.
-     * Admin atau akun tanpa instansi tidak dibatasi.
-     */
+    public function scopeUntukPeta(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_PUBLIK)
+            ->where(function (Builder $area) {
+                $area->whereIn('wilayah', KabupatenBandung::kecamatan())
+                    // Lapor Cepat menyimpan nama kabupaten jika kecamatan kosong.
+                    ->orWhere(function (Builder $cepat) {
+                        $cepat->where('wilayah', 'Kabupaten Bandung')
+                            ->whereBetween('latitude', [KabupatenBandung::MIN_LATITUDE, KabupatenBandung::MAX_LATITUDE])
+                            ->whereBetween('longitude', [KabupatenBandung::MIN_LONGITUDE, KabupatenBandung::MAX_LONGITUDE]);
+                    });
+            });
+    }
+
+    /** Batasi laporan sesuai instansi petugas dinas. */
     public function scopeUntukInstansi(Builder $query, ?User $user): Builder
     {
         if ($user && $user->isDinas() && $user->instansi) {

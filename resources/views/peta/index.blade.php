@@ -81,7 +81,6 @@
 <script>
 const kabupatenMap = KabupatenBandungMap.create('map', { zoom: 10, fitBoundary: true });
 const map = kabupatenMap.map;
-let mapBoundaryReady = false;
 
 let markers = L.layerGroup().addTo(map);
 
@@ -131,7 +130,14 @@ function statusBadge(status) {
     return '<span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;' + s + '">' + text + '</span>';
 }
 
+let activeRequest;
+let lastMarkers;
+
 function loadMarkers() {
+    activeRequest?.abort();
+    activeRequest = new AbortController();
+    const request = activeRequest;
+    const signal = AbortSignal.any([request.signal, AbortSignal.timeout(15000)]);
     var q          = document.getElementById('filter-q').value;
     var wilayah    = document.getElementById('filter-wilayah').value;
     var kategoriId = document.getElementById('filter-kategori').value;
@@ -147,9 +153,14 @@ function loadMarkers() {
 
     var url = _petaDataUrl + (params.toString() ? '?' + params.toString() : '');
 
-    fetch(url)
-        .then(function(r) { return r.json(); })
+    return fetch(url, { signal, cache: 'no-store' })
+        .then(function(r) {
+            if (!r.ok) throw new Error(r.status);
+            return r.json();
+        })
         .then(function(data) {
+            const snapshot = JSON.stringify(data);
+            if (signal.aborted || snapshot === lastMarkers) return;
             const wilayahData = data.filter(function(l) {
                 return kabupatenMap.isAllowed([l.latitude, l.longitude]);
             });
@@ -162,7 +173,12 @@ function loadMarkers() {
                     : 'Tidak ada laporan yang cocok dengan filter';
             }
 
-            wilayahData.forEach(function(l) {
+            wilayahData.forEach(function(report) {
+                // Leaflet merender popup sebagai HTML, termasuk data yang baru masuk.
+                const l = { ...report };
+                for (const key of ['judul', 'deskripsi', 'pelapor', 'tindak_lanjut', 'kategori', 'wilayah', 'dinas', 'kode_tiket', 'ikon', 'warna', 'foto', 'url']) {
+                    if (l[key]) l[key] = String(l[key]).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+                }
                 var icon = makeIcon(l.warna, l.ikon);
 
                 var fotoHtml = l.foto
@@ -228,6 +244,17 @@ function loadMarkers() {
 
                 marker.addTo(markers);
             });
+            lastMarkers = snapshot;
+        })
+        .catch(function(error) {
+            if (request === activeRequest) {
+                const count = document.getElementById('count-info');
+                if (count) count.textContent = 'Peta belum diperbarui. Mencoba kembali…';
+                lastMarkers = null;
+            }
+        })
+        .finally(function() {
+            if (request === activeRequest) activeRequest = null;
         });
 }
 
@@ -278,8 +305,8 @@ document.getElementById('filter-q').addEventListener('keydown', function(e) {
     if (el) el.addEventListener('change', loadMarkers);
 });
 kabupatenMap.ready.then(function() {
-    mapBoundaryReady = true;
     loadMarkers();
+    pantauLaporan(() => activeRequest ? null : loadMarkers());
 });
 
 window.addEventListener('resize', function() {

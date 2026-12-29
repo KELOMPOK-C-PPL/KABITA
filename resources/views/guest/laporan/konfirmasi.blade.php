@@ -52,8 +52,10 @@
                 <span class="font-medium text-slate-700">Kec. {{ $laporan->wilayah }}</span>
             </div>
             <div class="flex items-center justify-between gap-2">
+                <div data-live-laporan class="contents">
                 <span class="text-slate-500 text-xs">Status</span>
                 <x-status-badge :status="$laporan->status" />
+                </div>
             </div>
         </div>
 

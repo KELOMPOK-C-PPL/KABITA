@@ -4,7 +4,7 @@
 @section('page-title', 'Antrian Verifikasi')
 
 @section('content')
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+<div data-live-laporan class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex items-center justify-between">
         <div>
             <h2 class="text-base font-bold text-slate-900">Laporan Menunggu Verifikasi</h2>

@@ -7,6 +7,8 @@ use App\Models\Laporan;
 use App\Models\Transportasi;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProposalFunctionalRequirementsTest extends TestCase
@@ -213,7 +215,10 @@ class ProposalFunctionalRequirementsTest extends TestCase
     /** FR-6, FR-7, FR-8: Membuat Laporan Masalah (Warga) */
     public function test_warga_bisa_membuat_laporan_masalah(): void
     {
+        Storage::fake('public');
+        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $response = $this->actingAs($this->warga)->post(route('warga.laporan.store'), [
+            'foto' => UploadedFile::fake()->createWithContent('bukti.png', $png1x1),
             'judul' => 'Jalan Rusak Berlubang di Depan Balai Desa',
             'kategori_id' => $this->kategori->id,
             'latitude' => -7.02,

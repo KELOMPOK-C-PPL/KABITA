@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- 1. Hero Banner (Rich JAKI Civic Blue + Layered Visual Card) --}}
-<section class="pt-6 pb-4 bg-white">
+<section data-live-laporan class="pt-6 pb-4 bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
 
         <div class="relative overflow-hidden bg-white border border-[#0052CC] rounded-[28px] px-6 pt-10 pb-12 sm:px-12 sm:pt-12 sm:pb-14 text-[#0052CC] shadow-lg shadow-blue-900/5">
@@ -307,7 +307,7 @@
             </a>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
+        <div data-live-laporan class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
             @forelse($laporanTerbaru as $lap)
                 <a href="{{ route('peta.show', $lap->id) }}"
                    class="group bg-white rounded-2xl border border-slate-200/90 hover:border-[#0052CC] hover:shadow-md transition-all overflow-hidden flex flex-col justify-between">

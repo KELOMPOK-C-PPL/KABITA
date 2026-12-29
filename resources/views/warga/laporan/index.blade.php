@@ -6,7 +6,7 @@
 @section('content')
 {{-- Baris Metrik Pribadi --}}
 @if(isset($stats))
-<div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+<div data-live-laporan class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
     <x-metric-card label="Total Laporan" :value="$stats['total']" accent="border-l-[#0052CC]" />
     <x-metric-card label="Menunggu Verifikasi" :value="$stats['pending']" accent="border-l-amber-500" />
     <x-metric-card label="Sedang Diproses" :value="$stats['proses']" accent="border-l-sky-500" />
@@ -63,7 +63,7 @@
 </div>
 
 {{-- Daftar Laporan --}}
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+<div data-live-laporan class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     @if($laporans->isEmpty())
         <div class="text-center py-16 px-4">
             <div class="w-14 h-14 rounded-2xl bg-[#EBF3FF] text-[#0052CC] flex items-center justify-center mx-auto mb-4">

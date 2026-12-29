@@ -9,6 +9,7 @@
 @endpush
 
 @section('content')
+<div data-live-laporan class="contents">
 <div class="max-w-3xl space-y-6">
     {{-- Laporan Card --}}
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
@@ -165,6 +166,7 @@
             @endforelse
         </div>
     </div>
+</div>
 </div>
 @endsection
 

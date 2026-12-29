@@ -40,8 +40,7 @@ class PetaController extends Controller
 
         $query = Laporan::with(['kategori', 'user'])
             ->withCount('komentars')
-            ->whereIn('status', $allowedStatuses)
-            ->whereIn('wilayah', KabupatenBandung::kecamatan());
+            ->untukPeta();
 
         if ($request->filled('q')) {
             $q = trim($request->q);
@@ -105,8 +104,7 @@ class PetaController extends Controller
     public function show($id)
     {
         $laporan = Laporan::with(['kategori', 'user', 'komentars.user', 'verifikasi.administrator'])
-            ->whereIn('status', Laporan::STATUS_PUBLIK)
-            ->whereIn('wilayah', KabupatenBandung::kecamatan())
+            ->untukPeta()
             ->findOrFail($id);
 
         return view('peta.show', compact('laporan'));

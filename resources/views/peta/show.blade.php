@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+<div data-live-laporan class="contents">
 <div class="bg-[#F8FAFC] min-h-screen py-8 sm:py-10">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
         <a href="{{ route('peta.index') }}" class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-[#0052CC] mb-6 transition-colors">
@@ -134,6 +135,7 @@
                         <p class="text-sm text-slate-400">Belum ada komentar. Jadilah yang pertama memberikan informasi tambahan!</p>
                     @endforelse
                 </div>
+</div>
 
                 {{-- Form Komentar / Login Gate --}}
                 @auth
