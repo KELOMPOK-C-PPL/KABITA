@@ -125,10 +125,9 @@ class DashboardController extends Controller
     public function antrian()
     {
         $user = Auth::user();
-        $query = Laporan::with(['user', 'kategori'])->where('status', Laporan::STATUS_PENDING);
-        if ($this->isDinasScoped($user)) {
-            $query->whereHas('kategori', fn($k) => $k->where('dinas_terkait', $user->instansi));
-        }
+        $query = Laporan::with(['user', 'kategori'])
+            ->where('status', Laporan::STATUS_PENDING)
+            ->untukInstansi($user);
         $laporans = $query->latest()->paginate(15);
 
         return view('admin.verifikasi.antrian', compact('laporans'));
