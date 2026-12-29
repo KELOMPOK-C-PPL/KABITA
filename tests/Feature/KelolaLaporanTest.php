@@ -638,4 +638,40 @@ class KelolaLaporanTest extends TestCase
             ->assertSee('Laporan Inbox Warga')
             ->assertDontSee('Laporan Inbox Tamu');
     }
+
+    public function test_riwayat_status_diurutkan_dari_yang_terbaru(): void
+    {
+        $laporan = Laporan::create([
+            'kode_tiket'        => 'KBT-2026ORD1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Urutan Log',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Menguji urutan log riwayat perubahan status terbaru.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->warga->id,
+            'status_dari' => null,
+            'status_ke'   => Laporan::STATUS_PENDING,
+            'catatan'     => 'Log pertama',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->admin->id,
+            'status_dari' => Laporan::STATUS_PENDING,
+            'status_ke'   => Laporan::STATUS_DIVERIFIKASI,
+            'catatan'     => 'Log kedua terbaru',
+        ]);
+
+        $urutanStatus = $laporan->statusLogs()->pluck('status_ke')->all();
+
+        $this->assertSame([Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_PENDING], $urutanStatus);
+    }
 }
