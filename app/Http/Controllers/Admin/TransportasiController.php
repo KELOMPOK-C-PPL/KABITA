@@ -25,7 +25,7 @@ class TransportasiController extends Controller
             'titik_pemberhentian'    => [
                 'bail', 'required', 'string',
                 function (string $attribute, string $value, \Closure $fail) {
-                    if (Transportasi::parseStops(" $value ") === []) {
+                    if (Transportasi::parseStops($value) === []) {
                         $fail('Masukkan setidaknya satu nama halte.');
                     }
                 },

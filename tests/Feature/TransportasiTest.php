@@ -188,4 +188,11 @@ class TransportasiTest extends TestCase
         ])->assertSessionHasErrors('nama_moda');
         $this->get($url)->assertOk()->assertSee('Rp 5.000')->assertSeeText('Periksa kembali data transportasi.');
     }
+
+    public function test_pemisah_di_awal_dan_akhir_tidak_menjadi_nama_halte(): void
+    {
+        $this->assertSame(['Alun-Alun', 'Pasar'], Transportasi::parseStops('- Alun-Alun - Pasar -'));
+        $this->assertSame([], Transportasi::parseStops('-'));
+        $this->assertSame(['K-1'], Transportasi::parseStops('K-1'));
+    }
 }
