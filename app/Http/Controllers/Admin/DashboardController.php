@@ -50,17 +50,21 @@ class DashboardController extends Controller
             ->sortByDesc('total')
             ->values();
 
-        // Chart data: laporan per bulan (6 bulan terakhir, kompatibel SQLite & MySQL)
-        $bulanQuery = Laporan::where('created_at', '>=', now()->subMonths(6))
-            ->untukInstansi($user);
-        $perBulan = $bulanQuery->get(['created_at'])
-            ->groupBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'))
-            ->map(fn($group, $bulan) => (object) [
+        // Chart data: laporan per bulan (6 bulan terakhir, bulan tanpa laporan tetap tampil bernilai 0)
+        $awalBulan = now()->startOfMonth()->subMonths(5);
+        $jumlahPerBulan = Laporan::where('created_at', '>=', $awalBulan)
+            ->untukInstansi($user)
+            ->get(['created_at'])
+            ->countBy(fn($l) => $l->created_at?->format('Y-m') ?? now()->format('Y-m'));
+
+        $perBulan = collect(range(0, 5))->map(function ($i) use ($awalBulan, $jumlahPerBulan) {
+            $bulan = $awalBulan->copy()->addMonths($i)->format('Y-m');
+
+            return (object) [
                 'bulan' => $bulan,
-                'total' => $group->count(),
-            ])
-            ->sortKeys()
-            ->values();
+                'total' => (int) ($jumlahPerBulan[$bulan] ?? 0),
+            ];
+        });
 
         $lapQuery = Laporan::with(['user', 'kategori'])->latest()->untukInstansi($user);
         $laporanTerbaru = $lapQuery->take(10)->get();
