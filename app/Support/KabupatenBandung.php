@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use Illuminate\Database\Eloquent\Builder;
+
 final class KabupatenBandung
 {
     /**
@@ -60,6 +62,13 @@ final class KabupatenBandung
             && $latitude <= self::MAX_LATITUDE
             && $longitude >= self::MIN_LONGITUDE
             && $longitude <= self::MAX_LONGITUDE;
+    }
+
+    public static function constrainQueryToServiceBounds(Builder $query): Builder
+    {
+        return $query
+            ->whereBetween('latitude', [self::MIN_LATITUDE, self::MAX_LATITUDE])
+            ->whereBetween('longitude', [self::MIN_LONGITUDE, self::MAX_LONGITUDE]);
     }
 
     private function __construct()

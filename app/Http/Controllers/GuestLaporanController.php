@@ -19,17 +19,7 @@ class GuestLaporanController extends Controller
 
     private function validationMessages(): array
     {
-        return [
-            'judul.required'       => 'Judul laporan wajib diisi.',
-            'judul.min'            => 'Judul laporan minimal 5 karakter.',
-            'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
-            'deskripsi.required'   => 'Deskripsi kejadian wajib diisi.',
-            'deskripsi.min'        => 'Deskripsi kejadian minimal 10 karakter.',
-            'wilayah.required'     => 'Wilayah kecamatan wajib dipilih.',
-            'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
-            'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
-            'foto.required'        => 'Foto bukti wajib diunggah.',
-        ] + Laporan::fotoValidationMessages();
+        return Laporan::reportValidationMessages();
     }
 
     public function create(Request $request)
@@ -88,20 +78,11 @@ class GuestLaporanController extends Controller
             (float) $validated['longitude']
         );
 
-        $kategori = Kategori::findOrFail($validated['kategori_id']);
-        $laporan = $this->submissionService->create([
-            'user_id'           => Auth::id(),
-            'nama_pelapor'      => $validated['nama_pelapor'] ?? null,
-            'kontak_pelapor'    => $validated['kontak_pelapor'] ?? null,
-            'kategori_id'       => $kategori->id,
-            'judul'             => $validated['judul'],
-            'latitude'          => $validated['latitude'],
-            'longitude'         => $validated['longitude'],
-            'wilayah'           => $validated['wilayah'],
-            'alamat_detail'     => $validated['alamat_detail'] ?? null,
-            'deskripsi'         => $validated['deskripsi'],
-            'tingkat_keparahan' => $validated['tingkat_keparahan'] ?? 'sedang',
-        ], $request->file('foto'));
+        $attributes = $this->submissionService->reportAttributes($validated);
+        $attributes['user_id'] = Auth::id();
+        $attributes['nama_pelapor'] = $validated['nama_pelapor'] ?? null;
+        $attributes['kontak_pelapor'] = $validated['kontak_pelapor'] ?? null;
+        $laporan = $this->submissionService->create($attributes, $request->file('foto'));
 
         return redirect()->route('guest.laporan.konfirmasi', $laporan->kode_tiket)
             ->with('success', 'Laporan Anda berhasil dikirim dan masuk ke antrean verifikasi.');
