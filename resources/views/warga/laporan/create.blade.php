@@ -152,8 +152,7 @@
         <form method="POST" action="{{ route('warga.laporan.store') }}" enctype="multipart/form-data" class="space-y-5 w-full" id="form-laporan">
             @csrf
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-8 [&>*]:min-w-0">
-                <div class="space-y-5 min-w-0">
+            <div class="space-y-5 w-full min-w-0">
                     <x-form-input
                         name="judul"
                         label="Judul Laporan"
@@ -169,10 +168,6 @@
                             </option>
                         @endforeach
                     </x-form-select>
-
-                </div>
-
-                <div class="space-y-5 min-w-0">
                     <x-form-select name="wilayah" label="Wilayah (Kecamatan)" :required="true">
                         <option value="">Pilih kecamatan...</option>
                         @foreach($kecamatan as $k)
@@ -208,9 +203,6 @@
                         maxlength="2000"
                         placeholder="Jelaskan kondisi yang terjadi secara detail (minimal 15 karakter)..."
                     />
-                </div>
-
-                <div class="space-y-5 min-w-0">
                     <div>
                         <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti <span class="text-rose-500">*</span></label>
                         <input id="foto-bukti" type="file" name="foto" required accept="image/jpeg,image/png,image/jpg,image/webp"
@@ -250,7 +242,6 @@
                         </div>
                         <div id="wilayah-check-status" class="hidden mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2" role="status" aria-live="polite"></div>
                     </div>
-                </div>
             </div>
 
             <div class="flex gap-3 pt-2">
