@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tom-select@2.3.1/dist/css/tom-select.css" />
 <style>
-#picker-map { height: 260px; border-radius: 16px; overflow: hidden; }
+#picker-map { height: min(58vh, 620px); min-height: 380px; border-radius: 16px; overflow: hidden; }
 
 /* Tom Select — disamakan ukuran & tampilannya dengan field Kategori KABITA */
 .ts-wrapper {
@@ -139,8 +139,8 @@
 @endpush
 
 @section('content')
-<div class="max-w-2xl">
-    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-7">
+<div class="w-full max-w-none">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-7 lg:p-9 w-full">
         @if($errors->any())
             <div class="bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-3 rounded-xl mb-6">
                 <ul class="list-disc list-inside space-y-1 text-xs">
@@ -149,104 +149,108 @@
             </div>
         @endif
 
-        <form method="POST" action="{{ route('warga.laporan.store') }}" enctype="multipart/form-data" class="space-y-5" id="form-laporan">
+        <form method="POST" action="{{ route('warga.laporan.store') }}" enctype="multipart/form-data" class="space-y-5 w-full" id="form-laporan">
             @csrf
 
-            <x-form-input
-                name="judul"
-                label="Judul Laporan"
-                :required="true"
-                placeholder="Contoh: Aspal Rusak Berlubang Parah di Depan Puskesmas"
-            />
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5 lg:gap-8 [&>*]:min-w-0">
+                <div class="space-y-5 min-w-0">
+                    <x-form-input
+                        name="judul"
+                        label="Judul Laporan"
+                        :required="true"
+                        placeholder="Contoh: Aspal Rusak Berlubang Parah di Depan Puskesmas"
+                    />
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 [&>*]:min-w-0">
-                <x-form-select name="kategori_id" label="Kategori" :required="true">
-                    <option value="">Pilih kategori...</option>
-                    @foreach($kategoris as $k)
-                        <option value="{{ $k->id }}" {{ old('kategori_id') == $k->id ? 'selected' : '' }}>
-                            {{ $k->ikon }} {{ $k->nama_kategori }} @if($k->dinas_terkait) — {{ $k->dinas_terkait }} @endif
-                        </option>
-                    @endforeach
-                </x-form-select>
+                    <x-form-select name="kategori_id" label="Kategori" :required="true">
+                        <option value="">Pilih kategori...</option>
+                        @foreach($kategoris as $k)
+                            <option value="{{ $k->id }}" {{ old('kategori_id') == $k->id ? 'selected' : '' }}>
+                                {{ $k->nama_kategori }} @if($k->dinas_terkait) — {{ $k->dinas_terkait }} @endif
+                            </option>
+                        @endforeach
+                    </x-form-select>
 
-                <x-form-select name="wilayah" label="Wilayah (Kecamatan)" :required="true">
-                    <option value="">Pilih kecamatan...</option>
-                    @foreach($kecamatan as $k)
-                        <option value="{{ $k }}" {{ old('wilayah') === $k ? 'selected' : '' }}>{{ $k }}</option>
-                    @endforeach
-                </x-form-select>
-            </div>
+                </div>
 
-            <x-form-input
-                name="alamat_detail"
-                label="Patokan / Alamat Detail (Opsional)"
-                placeholder="Contoh: Dekat SDN 1 Soreang / Jl. Raya Banjaran"
-            />
+                <div class="space-y-5 min-w-0">
+                    <x-form-select name="wilayah" label="Wilayah (Kecamatan)" :required="true">
+                        <option value="">Pilih kecamatan...</option>
+                        @foreach($kecamatan as $k)
+                            <option value="{{ $k }}" {{ old('wilayah') === $k ? 'selected' : '' }}>{{ $k }}</option>
+                        @endforeach
+                    </x-form-select>
+                    <x-form-input
+                        name="alamat_detail"
+                        label="Patokan / Alamat Detail (Opsional)"
+                        placeholder="Contoh: Dekat SDN 1 Soreang / Jl. Raya Banjaran"
+                    />
 
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-2">Tingkat Keparahan <span class="text-rose-500">*</span></label>
-                <div class="grid grid-cols-3 gap-3">
-                    @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $val => $label)
-                        <label class="cursor-pointer">
-                            <input type="radio" name="tingkat_keparahan" value="{{ $val }}" {{ old('tingkat_keparahan', 'sedang') === $val ? 'checked' : '' }} class="sr-only peer">
-                            <div class="text-center px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 peer-checked:border-[#0052CC] peer-checked:bg-[#EBF3FF] peer-checked:text-[#0052CC] peer-checked:font-semibold transition-all text-sm font-medium">
-                                {{ $label }}
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Tingkat Keparahan <span class="text-rose-500">*</span></label>
+                        <div class="grid grid-cols-3 gap-3">
+                            @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $val => $label)
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="tingkat_keparahan" value="{{ $val }}" {{ old('tingkat_keparahan', 'sedang') === $val ? 'checked' : '' }} class="sr-only peer">
+                                    <span class="block text-center px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 peer-checked:border-[#0052CC] peer-checked:bg-[#EBF3FF] peer-checked:text-[#0052CC] peer-checked:font-semibold transition-all text-sm font-medium">
+                                        {{ $label }}
+                                    </span>
+                                </label>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <x-form-textarea
+                        name="deskripsi"
+                        label="Deskripsi Kejadian"
+                        :required="true"
+                        rows="6"
+                        minlength="15"
+                        maxlength="2000"
+                        placeholder="Jelaskan kondisi yang terjadi secara detail (minimal 15 karakter)..."
+                    />
+                </div>
+
+                <div class="space-y-5 min-w-0">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti <span class="text-rose-500">*</span></label>
+                        <input id="foto-bukti" type="file" name="foto" required accept="image/jpeg,image/png,image/jpg,image/webp"
+                               aria-describedby="foto-bukti-help"
+                               class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#EBF3FF] file:text-[#0052CC] hover:file:bg-blue-100">
+                        <p id="foto-bukti-help" class="text-xs text-slate-400 mt-1">Wajib diisi · Maks. 5MB · JPG, PNG, WebP</p>
+                        <div id="foto-bukti-preview" class="hidden mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
+                            <img id="foto-bukti-preview-image" src="" alt="Pratinjau foto bukti" class="h-16 w-16 rounded-lg object-cover border border-slate-200">
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs font-semibold text-slate-700">Foto siap diunggah</p>
+                                <p id="foto-bukti-preview-name" class="text-xs text-slate-500 truncate"></p>
                             </div>
-                        </label>
-                    @endforeach
-                </div>
-            </div>
-
-            <x-form-textarea
-                name="deskripsi"
-                label="Deskripsi Kejadian"
-                :required="true"
-                rows="4"
-                minlength="15"
-                maxlength="2000"
-                placeholder="Jelaskan kondisi yang terjadi secara detail (minimal 15 karakter)..."
-            />
-
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1.5">Foto Bukti <span class="text-rose-500">*</span></label>
-                <input id="foto-bukti" type="file" name="foto" required accept="image/jpeg,image/png,image/jpg,image/webp"
-                       aria-describedby="foto-bukti-help"
-                       class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-sm file:font-semibold file:bg-[#EBF3FF] file:text-[#0052CC] hover:file:bg-blue-100">
-                <p id="foto-bukti-help" class="text-xs text-slate-400 mt-1">Wajib diisi · Maks. 5MB · JPG, PNG, WebP</p>
-                <div id="foto-bukti-preview" class="hidden mt-3 flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
-                    <img id="foto-bukti-preview-image" src="" alt="Pratinjau foto bukti" class="h-16 w-16 rounded-lg object-cover border border-slate-200">
-                    <div class="min-w-0 flex-1">
-                        <p class="text-xs font-semibold text-slate-700">Foto siap diunggah</p>
-                        <p id="foto-bukti-preview-name" class="text-xs text-slate-500 truncate"></p>
+                            <button type="button" id="foto-bukti-reset" class="text-xs font-semibold text-rose-600 hover:text-rose-700">Hapus</button>
+                        </div>
                     </div>
-                    <button type="button" id="foto-bukti-reset" class="text-xs font-semibold text-rose-600 hover:text-rose-700">
-                        Hapus
-                    </button>
-                </div>
-            </div>
 
-            <div>
-                <label class="block text-sm font-semibold text-slate-700 mb-1">Pinpoint Lokasi di Peta <span class="text-rose-500">*</span></label>
-                <p class="text-xs text-slate-400 mb-2">Klik pada peta untuk menentukan titik kejadian</p>
-                <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
-                     Peta dibatasi hanya untuk Kabupaten Bandung. Pastikan kecamatan yang dipilih sesuai dengan titik pada peta.
-                </p>
-                <div id="picker-map" class="border border-slate-200"></div>
-                <div class="grid grid-cols-2 gap-3 mt-3">
                     <div>
-                        <label class="text-xs text-slate-500">Latitude</label>
-                        <input type="number" id="lat-display" name="latitude" step="any" readonly
-                               value="{{ old('latitude', $initLat) }}"
-                               class="w-full px-3 py-2 rounded-xl bg-slate-100 text-sm text-slate-700 focus:outline-none">
-                    </div>
-                    <div>
-                        <label class="text-xs text-slate-500">Longitude</label>
-                        <input type="number" id="lng-display" name="longitude" step="any" readonly
-                               value="{{ old('longitude', $initLng) }}"
-                               class="w-full px-3 py-2 rounded-xl bg-slate-100 text-sm text-slate-700 focus:outline-none">
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Pinpoint Lokasi di Peta <span class="text-rose-500">*</span></label>
+                        <p class="text-xs text-slate-400 mb-2">Klik pada peta untuk menentukan titik kejadian</p>
+                        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mb-2">
+                            Peta dibatasi hanya untuk Kabupaten Bandung. Pastikan kecamatan yang dipilih sesuai dengan titik pada peta.
+                        </p>
+                        <div id="picker-map" class="border border-slate-200"></div>
+                        <div class="grid grid-cols-2 gap-3 mt-3">
+                            <div>
+                                <label class="text-xs text-slate-500">Latitude</label>
+                                <input type="number" id="lat-display" name="latitude" step="any" readonly
+                                       value="{{ old('latitude', $initLat) }}"
+                                       class="w-full px-3 py-2 rounded-xl bg-slate-100 text-sm text-slate-700 focus:outline-none">
+                            </div>
+                            <div>
+                                <label class="text-xs text-slate-500">Longitude</label>
+                                <input type="number" id="lng-display" name="longitude" step="any" readonly
+                                       value="{{ old('longitude', $initLng) }}"
+                                       class="w-full px-3 py-2 rounded-xl bg-slate-100 text-sm text-slate-700 focus:outline-none">
+                            </div>
+                        </div>
+                        <div id="wilayah-check-status" class="hidden mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2" role="status" aria-live="polite"></div>
                     </div>
                 </div>
-                <div id="wilayah-check-status" class="hidden mt-3 px-3.5 py-2.5 rounded-xl border text-xs font-medium flex items-start gap-2" role="status" aria-live="polite"></div>
             </div>
 
             <div class="flex gap-3 pt-2">

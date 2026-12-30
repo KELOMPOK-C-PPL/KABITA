@@ -330,7 +330,7 @@
                         <div class="p-5">
                             <div class="flex items-center justify-between gap-2 mb-3">
                                 <span class="text-xs font-medium text-slate-700 bg-[#F5F8FC] border border-slate-200/70 px-2.5 py-0.5 rounded-full">
-                                    {{ $lap->kategori?->ikon }} {{ $lap->kategori?->nama_kategori ?? 'Tanpa Kategori' }}
+                                    {{ $lap->kategori?->nama_kategori ?? 'Tanpa Kategori' }}
                                 </span>
                                 <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold
                                     {{ $lap->status == 'diverifikasi' ? 'bg-blue-50 text-[#0052CC]' : '' }}

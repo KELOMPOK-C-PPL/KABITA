@@ -100,7 +100,7 @@
                                 <span class="font-mono text-[11px] font-semibold text-[#0052CC] block mb-0.5">{{ $laporan->kode_tiket }}</span>
                             @endif
                             <div class="font-bold text-slate-900 text-sm">{{ $laporan->judul ?? $laporan->kategori?->nama_kategori }}</div>
-                            <span class="text-xs text-slate-500">{{ $laporan->kategori?->ikon }} {{ $laporan->kategori?->nama_kategori }}</span>
+                            <span class="text-xs text-slate-500">{{ $laporan->kategori?->nama_kategori }}</span>
                         </td>
                         <td class="px-5 py-4 text-slate-600 text-sm">{{ $laporan->wilayah }}</td>
                         <td class="px-5 py-4">

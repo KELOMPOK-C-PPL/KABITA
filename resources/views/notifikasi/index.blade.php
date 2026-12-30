@@ -22,7 +22,7 @@
 
     @if(session('success'))
         <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
-            <span>✓</span> {{ session('success') }}
+            {{ session('success') }}
         </div>
     @endif
 
@@ -30,9 +30,6 @@
         @forelse($notifikasis as $n)
             <div class="p-5 flex items-start justify-between gap-4 {{ $n->is_read ? 'bg-white' : 'bg-indigo-50/40' }} transition-colors">
                 <div class="flex items-start gap-3">
-                    <div class="w-10 h-10 rounded-xl {{ $n->is_read ? 'bg-gray-100 text-gray-500' : 'bg-primary text-white' }} flex items-center justify-center text-lg flex-shrink-0 shadow-xs">
-                        🔔
-                    </div>
                     <div>
                         <div class="flex items-center gap-2">
                             <h3 class="font-bold text-sm text-gray-900">{{ $n->judul }}</h3>
@@ -42,7 +39,7 @@
                         </div>
                         <p class="text-xs text-gray-600 mt-1 leading-relaxed">{{ $n->pesan }}</p>
                         <div class="flex items-center gap-3 mt-2 text-xs text-gray-400">
-                            <span>🕒 {{ $n->created_at->diffForHumans() }}</span>
+                            <span>{{ $n->created_at->diffForHumans() }}</span>
                             @if($n->laporan_id)
                                 <span>•</span>
                                 <a href="{{ auth()->user()->isAdmin() ? route('admin.laporan.show', $n->laporan_id) : route('warga.laporan.show', $n->laporan_id) }}" class="text-primary hover:underline font-medium">
@@ -64,7 +61,6 @@
             </div>
         @empty
             <div class="p-12 text-center">
-                <div class="w-12 h-12 bg-gray-100 rounded-full flex items-center justify-center text-2xl mx-auto mb-3">📭</div>
                 <h4 class="font-bold text-gray-800 text-sm">Belum Ada Notifikasi</h4>
                 <p class="text-xs text-gray-500 mt-1">Setiap kali ada pembaruan status laporan, pemberitahuan akan muncul di sini.</p>
             </div>

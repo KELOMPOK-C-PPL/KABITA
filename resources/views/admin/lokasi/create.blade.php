@@ -66,7 +66,7 @@
                             <input type="checkbox" name="kategoris[]" value="{{ $kat->id }}"
                                    {{ in_array($kat->id, old('kategoris', [])) ? 'checked' : '' }}
                                    class="rounded text-[#6C3DE6] focus:ring-[#6C3DE6]/30">
-                            <span>{{ $kat->ikon }} {{ $kat->nama_kategori }}</span>
+                            <span>{{ $kat->nama_kategori }}</span>
                         </label>
                     @endforeach
                 </div>

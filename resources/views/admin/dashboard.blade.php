@@ -134,7 +134,7 @@
                             <span class="font-mono text-[11px] font-semibold text-[#0052CC] block">{{ $l->kode_tiket }}</span>
                         @endif
                         <div class="font-bold text-slate-900 text-sm">{{ $l->judul ?? 'Laporan #' . $l->id }}</div>
-                        <span class="text-xs text-slate-500">{{ $l->kategori?->ikon }} {{ $l->kategori?->nama_kategori ?? 'Umum' }}</span>
+                        <span class="text-xs text-slate-500">{{ $l->kategori?->nama_kategori ?? 'Umum' }}</span>
                     </td>
                     <td class="px-5 py-3.5">
                         <div class="flex items-center gap-1.5">

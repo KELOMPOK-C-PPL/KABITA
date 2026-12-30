@@ -15,7 +15,7 @@
 
     @if(session('success'))
         <div class="mx-6 mt-4 px-4 py-3 rounded-xl bg-green-50 border border-green-200 text-green-700 text-sm flex items-center gap-2">
-            <span>✓</span> {{ session('success') }}
+            {{ session('success') }}
         </div>
     @endif
     @if(session('error'))
@@ -26,7 +26,6 @@
 
     @if($laporans->isEmpty())
         <div class="text-center py-16">
-            <span class="text-5xl block mb-4">✅</span>
             <p class="font-semibold text-gray-700">Tidak Ada Permohonan Hapus</p>
             <p class="text-sm text-gray-400 mt-1">Semua permohonan penghapusan sudah diproses.</p>
         </div>
@@ -36,17 +35,13 @@
                 <div class="px-6 py-5 hover:bg-gray-50 transition-colors">
                     <div class="flex items-start gap-4">
                         {{-- Ikon Kategori --}}
-                        <div class="w-12 h-12 rounded-xl flex items-center justify-center text-2xl flex-shrink-0"
-                             style="background: {{ $laporan->kategori->warna }}20">
-                            {{ $laporan->kategori->ikon }}
-                        </div>
 
                         {{-- Info Laporan --}}
                         <div class="flex-1 min-w-0">
                             <div class="flex items-start justify-between gap-3 mb-2">
                                 <div>
                                     <p class="font-semibold text-gray-800">{{ $laporan->kategori->nama_kategori }}</p>
-                                    <p class="text-sm text-gray-500">📍 {{ $laporan->wilayah }} · oleh <strong>{{ $laporan->user->name }}</strong></p>
+                                    <p class="text-sm text-gray-500">{{ $laporan->wilayah }} · oleh <strong>{{ $laporan->user->name }}</strong></p>
                                     <p class="text-xs text-gray-400 mt-0.5">Laporan dibuat: {{ $laporan->created_at->format('d M Y') }}</p>
                                 </div>
                                 <div class="flex items-center gap-2 flex-shrink-0">
@@ -56,14 +51,14 @@
                                     </span>
                                     <span class="px-2.5 py-1 rounded-full text-xs font-semibold
                                         {{ $laporan->status === 'diverifikasi' ? 'bg-green-100 text-green-700' : ($laporan->status === 'ditolak' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700') }}">
-                                        {{ $laporan->status === 'diverifikasi' ? '✓ Terverifikasi' : ($laporan->status === 'ditolak' ? '✕ Ditolak' : '⏳ Pending') }}
+                                        {{ $laporan->status === 'diverifikasi' ? 'Terverifikasi' : ($laporan->status === 'ditolak' ? 'Ditolak' : 'Pending') }}
                                     </span>
                                 </div>
                             </div>
 
                             {{-- Alasan Penghapusan --}}
                             <div class="bg-red-50 border border-red-100 rounded-xl p-3 mb-3">
-                                <p class="text-xs font-semibold text-red-700 mb-1">🗑️ Alasan Penghapusan dari Warga:</p>
+                                <p class="text-xs font-semibold text-red-700 mb-1">Alasan Penghapusan dari Warga:</p>
                                 <p class="text-sm text-red-600">"{{ $laporan->alasan_penghapusan }}"</p>
                                 <p class="text-xs text-red-400 mt-1">Diajukan: {{ $laporan->tanggal_pengajuan_hapus->format('d M Y, H:i') }} WIB</p>
                             </div>
@@ -84,7 +79,7 @@
                                     <button type="button"
                                             onclick="showApproveModal('form-approve-{{ $laporan->id }}', '{{ addslashes($laporan->kategori->nama_kategori) }}', '{{ addslashes($laporan->user->name) }}')"
                                             class="text-xs px-3 py-1.5 rounded-lg bg-red-500 text-white hover:bg-red-600 hover:shadow-md transition-all font-semibold">
-                                        🗑️ Setujui Hapus
+                                        Setujui Hapus
                                     </button>
                                 </form>
 
@@ -94,7 +89,7 @@
                                     <button type="button"
                                             onclick="showRejectModal('form-reject-{{ $laporan->id }}', '{{ addslashes($laporan->kategori->nama_kategori) }}', '{{ addslashes($laporan->user->name) }}')"
                                             class="text-xs px-3 py-1.5 rounded-lg border-2 border-gray-300 text-gray-600 hover:bg-gray-50 transition-colors font-semibold">
-                                        ✕ Tolak Permohonan
+                                        Tolak Permohonan
                                     </button>
                                 </form>
                             </div>
@@ -158,7 +153,7 @@
             <textarea id="reject-alasan-input" rows="3"
                       placeholder="Contoh: Laporan masih relevan dan sedang dalam penanganan petugas..."
                       class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/30 focus:border-orange-500 resize-none text-gray-800 placeholder-gray-400"></textarea>
-            <p id="reject-alasan-error" class="text-xs text-red-500 mt-1 hidden font-medium">⚠️ Alasan penolakan wajib diisi.</p>
+            <p id="reject-alasan-error" class="text-xs text-red-500 mt-1 hidden font-medium">Alasan penolakan wajib diisi.</p>
         </div>
 
         <div class="flex gap-3">

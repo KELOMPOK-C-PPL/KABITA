@@ -34,7 +34,7 @@
             <select id="filter-kategori" class="text-xs rounded-xl px-3.5 py-2.5 bg-slate-100 border border-transparent focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] text-slate-700 transition-all">
                 <option value="">Semua Kategori</option>
                 @foreach($kategoris as $k)
-                    <option value="{{ $k->id }}">{{ $k->ikon }} {{ $k->nama_kategori }}</option>
+                    <option value="{{ $k->id }}">{{ $k->nama_kategori }}</option>
                 @endforeach
             </select>
 
@@ -115,9 +115,9 @@ function amankanTeks(laporan) {
     return aman;
 }
 
-function makeIcon(warna, ikon) {
+function makeIcon(warna) {
     return L.divIcon({
-        html: '<div class="custom-marker" style="background:' + warna + '">' + ikon + '</div>',
+        html: '<div class="custom-marker" style="background:' + warna + '"></div>',
         className: '',
         iconSize: [36, 36],
         iconAnchor: [18, 18],
@@ -198,7 +198,7 @@ function loadMarkers() {
 
             wilayahData.forEach(function(laporan) {
                 var l = amankanTeks(laporan);
-                var icon = makeIcon(l.warna, l.ikon);
+                var icon = makeIcon(l.warna);
 
                 var reportTargetUrl = (_isLoggedIn && _isWarga) ? _createUrl : _guestCreateUrl;
                 var buatLaporanBtn =
@@ -207,7 +207,6 @@ function loadMarkers() {
                 var popup =
                     '<div class="popup-inner">' +
                     '<div style="display:flex;align-items:center;gap:6px;margin-bottom:6px">' +
-                        '<span style="font-size:16px">' + l.ikon + '</span>' +
                         '<strong style="font-size:12px;color:#0052cc">' + l.kategori + '</strong>' +
                     '</div>' +
                     '<p style="font-size:13px;font-weight:700;color:#0f172a;margin:0 0 6px">' + l.judul + '</p>' +

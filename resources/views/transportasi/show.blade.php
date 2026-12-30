@@ -51,7 +51,7 @@
                 @if($transportasi->keterangan_operasional)
                     <div class="bg-blue-50/70 border border-blue-200 rounded-xl p-4 text-sm text-blue-900">
                         <div class="font-bold flex items-center gap-1.5 mb-1">
-                            <span>ℹ️</span> Informasi Operasional Terkini:
+                            Informasi Operasional Terkini:
                         </div>
                         <p class="text-blue-800 leading-relaxed whitespace-pre-line break-words">{{ $transportasi->keterangan_operasional }}</p>
                     </div>
@@ -60,7 +60,7 @@
                 {{-- Titik Pemberhentian & Halte (FR-23) --}}
                 <div>
                     <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
-                        <span>🚏</span> Titik Pemberhentian & Urutan Halte
+                        Titik Pemberhentian & Urutan Halte
                     </h2>
                     <div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200">
                         @foreach(\App\Models\Transportasi::parseStops($transportasi->titik_pemberhentian) as $idx => $halte)

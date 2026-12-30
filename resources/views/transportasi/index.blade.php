@@ -21,35 +21,30 @@
         {{-- Statistik Operasional --}}
         <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold">🚍</div>
                 <div>
                     <div class="text-2xl font-black text-gray-900">{{ $stats['total'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Total Moda & Trayek</div>
                 </div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-2xl font-bold">✅</div>
                 <div>
                     <div class="text-2xl font-black text-emerald-600">{{ $stats['normal'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Beroperasi Normal</div>
                 </div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center text-2xl font-bold">⚠️</div>
                 <div>
                     <div class="text-2xl font-black text-amber-600">{{ $stats['terkendala'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Terkendala / Padat</div>
                 </div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
-                <div class="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center text-2xl font-bold">🛠️</div>
                 <div>
                     <div class="text-2xl font-black text-blue-600">{{ $stats['perbaikan'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Pengalihan / Perbaikan</div>
                 </div>
             </div>
             <div class="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
-                <span class="text-2xl" aria-hidden="true">⛔</span>
                 <div>
                     <div class="text-2xl font-black text-rose-600">{{ $stats['tidak_beroperasi'] }}</div>
                     <div class="text-xs font-medium text-gray-500">Tidak Beroperasi</div>
@@ -63,7 +58,6 @@
                 <div class="md:col-span-2">
                     <label for="kata-kunci-rute" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Kata Kunci Rute</label>
                     <div class="relative">
-                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">🔍</span>
                         <input type="search" id="kata-kunci-rute" name="q" value="{{ $q }}" placeholder="Asal, tujuan, moda, kode trayek, atau halte"
                                class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none">
                     </div>
@@ -107,7 +101,6 @@
         @endif
         @if($transportasis->isEmpty())
             <div class="bg-white rounded-2xl border border-gray-200 p-12 text-center">
-                <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">🚏</div>
                 <h3 class="text-lg font-bold text-gray-800">Tidak ada data rute transportasi ditemukan</h3>
                 @if ($transportasis->total() > 0)
                     <a href="{{ $transportasis->url(1) }}" class="text-primary">Kembali ke halaman pertama</a>

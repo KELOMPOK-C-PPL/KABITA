@@ -303,12 +303,12 @@
     <div class="fixed top-24 right-4 z-[9950] max-w-sm" id="flash-msg">
         @if(session('success'))
             <div class="bg-emerald-50 border border-emerald-200 text-emerald-900 px-4 py-3 rounded-2xl shadow-md flex items-center gap-2 text-sm">
-                <span class="text-emerald-600 font-bold">✓</span> {{ session('success') }}
+                {{ session('success') }}
             </div>
         @endif
         @if(session('error'))
             <div class="bg-red-50 border border-red-200 text-red-900 px-4 py-3 rounded-2xl shadow-md flex items-center gap-2 text-sm">
-                <span class="text-red-600 font-bold">✕</span> {{ session('error') }}
+                {{ session('error') }}
             </div>
         @endif
     </div>

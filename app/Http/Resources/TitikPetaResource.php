@@ -46,7 +46,7 @@ class TitikPetaResource extends JsonResource
             'kategori' => $kategori->nama_kategori ?? 'Umum',
             'dinas' => $kategori->dinas_terkait ?? null,
             'warna' => $kategori->warna ?? '#0052CC',
-            'ikon' => $kategori->ikon ?? '📍',
+            'ikon' => $kategori->ikon ?? '',
         ];
     }
 

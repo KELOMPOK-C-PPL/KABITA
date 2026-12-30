@@ -183,12 +183,12 @@
             <div class="flex items-center gap-2 sm:gap-3">
                 @if(session('success'))
                     <div class="hidden md:flex bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3 py-1.5 rounded-xl items-center gap-1.5">
-                        <span>✓</span> {{ session('success') }}
+                        {{ session('success') }}
                     </div>
                 @endif
                 @if(session('error'))
                     <div class="hidden md:flex bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3 py-1.5 rounded-xl items-center gap-1.5">
-                        <span>✕</span> {{ session('error') }}
+                        {{ session('error') }}
                     </div>
                 @endif
 
@@ -290,12 +290,12 @@
         <main class="flex-1 overflow-y-auto p-4 sm:p-6 bg-[#F8FAFC]">
             @if(session('success'))
                 <div class="md:hidden mb-4 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center gap-2">
-                    <span>✓</span> {{ session('success') }}
+                    {{ session('success') }}
                 </div>
             @endif
             @if(session('error'))
                 <div class="md:hidden mb-4 bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold px-3.5 py-2.5 rounded-xl flex items-center gap-2">
-                    <span>✕</span> {{ session('error') }}
+                    {{ session('error') }}
                 </div>
             @endif
             @yield('content')

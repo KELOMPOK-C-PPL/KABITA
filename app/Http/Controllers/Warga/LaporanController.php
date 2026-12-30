@@ -114,7 +114,7 @@ class LaporanController extends Controller
         $this->submissionService->create($attributes, $request->file('foto'));
 
         return redirect()->route(self::ROUTE_INDEX)
-            ->with('success', '⚡ Laporan Cepat Anda berhasil dikirim dan otomatis masuk dalam antrean verifikasi!');
+            ->with('success', 'Laporan Cepat Anda berhasil dikirim dan otomatis masuk dalam antrean verifikasi!');
     }
 
     public function create(Request $request)

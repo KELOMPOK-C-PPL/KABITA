@@ -24,9 +24,6 @@
         <div class="divide-y divide-slate-100">
             @foreach($laporans as $laporan)
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4 px-5 sm:px-6 py-4 hover:bg-slate-50/70 transition-colors">
-                    <div class="w-11 h-11 rounded-xl flex items-center justify-center text-xl flex-shrink-0" style="background: {{ $laporan->kategori?->warna ?? '#0052CC' }}15">
-                        {{ $laporan->kategori?->ikon ?? '•' }}
-                    </div>
                     <div class="flex-1 min-w-0">
                         <div class="flex flex-wrap items-center gap-2 mb-0.5">
                             @if($laporan->kode_tiket)

@@ -9,14 +9,13 @@
         <p class="text-sm text-gray-500">{{ $lokasis->total() }} lokasi kos terdaftar di Bandung</p>
     </div>
     <a href="{{ route('admin.lokasi.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all">
-        ➕ Tambah Lokasi Kos
+        Tambah Lokasi Kos
     </a>
 </div>
 
 <div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
     @if($lokasis->isEmpty())
         <div class="text-center py-16">
-            <span class="text-5xl block mb-3">🏡</span>
             <p class="font-semibold text-gray-700">Belum ada lokasi kos</p>
             <p class="text-sm text-gray-400 mt-1">Tambahkan lokasi kos pertama Anda sekarang.</p>
         </div>
@@ -40,9 +39,6 @@
                             @if($lokasi->foto)
                                 <img src="{{ asset('storage/' . $lokasi->foto) }}" class="w-12 h-12 object-cover rounded-xl border border-gray-100 shadow-sm flex-shrink-0">
                             @else
-                                <div class="w-12 h-12 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center font-bold text-xl flex-shrink-0">
-                                    🏡
-                                </div>
                             @endif
                             <div>
                                 <h4 class="font-bold text-gray-800">{{ $lokasi->nama }}</h4>
@@ -51,7 +47,7 @@
                         </div>
                     </td>
                     <td class="px-5 py-4">
-                        <p class="font-medium text-gray-700 text-xs">📍 {{ $lokasi->wilayah }}</p>
+                        <p class="font-medium text-gray-700 text-xs">{{ $lokasi->wilayah }}</p>
                         <p class="text-xs text-gray-400 mt-0.5 line-clamp-1">{{ $lokasi->alamat }}</p>
                     </td>
                     <td class="px-5 py-4">
@@ -64,7 +60,7 @@
                             @forelse($lokasi->kategoris as $k)
                                 <span class="px-2 py-0.5 text-[11px] rounded-md font-medium border"
                                       style="background: {{ $k->warna }}10; color: {{ $k->warna }}; border-color: {{ $k->warna }}30">
-                                    {{ $k->ikon }} {{ $k->nama_kategori }}
+                                    {{ $k->nama_kategori }}
                                 </span>
                             @empty
                                 <span class="text-xs text-gray-400">-</span>

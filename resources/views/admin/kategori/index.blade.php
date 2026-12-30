@@ -8,7 +8,7 @@
     {{-- Form Tambah Kategori --}}
     <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 h-fit">
         <h3 class="font-bold text-gray-800 mb-4 flex items-center gap-2">
-            <span>✨</span> Tambah Kategori Baru
+            Tambah Kategori Baru
         </h3>
 
         @if($errors->any())
@@ -37,12 +37,7 @@
                 </select>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Ikon Terpilih *</label>
-                    <input type="text" id="tambah-ikon-input" name="ikon" value="{{ old('ikon', '⚠️') }}" required placeholder="⚠️" maxlength="10"
-                           class="w-full px-3.5 py-2.5 text-center text-xl rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]">
-                </div>
+            <div class="grid gap-3">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Warna Hex *</label>
                     <div class="flex items-center gap-2">
@@ -53,19 +48,6 @@
                                class="w-full px-2.5 py-2.5 font-mono text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]"
                                oninput="document.getElementById('color-picker-new').value = this.value">
                     </div>
-                </div>
-            </div>
-
-            {{-- Preset Emoji Picker Grid --}}
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Pilih Emoji Cepat:</label>
-                <div class="grid grid-cols-6 gap-1.5 p-2 bg-gray-50 rounded-xl border border-gray-100 max-h-36 overflow-y-auto">
-                    @foreach(['🚦', '🌊', '🏘️', '🕳️', '🗑️', '🔥', '🌳', '💡', '🚧', '🚗', '🚨', '⚠️', '🌧️', '⚡', '🏥', '🏢', '💧', '🛑', '🚲', '🌋', '💨', '🛡️', '📦', '⚠️'] as $emoji)
-                        <button type="button" onclick="selectEmoji('tambah-ikon-input', '{{ $emoji }}')"
-                                class="w-9 h-9 text-lg rounded-lg hover:bg-white hover:shadow-sm hover:scale-110 flex items-center justify-center transition-all bg-transparent">
-                            {{ $emoji }}
-                        </button>
-                    @endforeach
                 </div>
             </div>
 
@@ -91,7 +73,6 @@
 
             @if($kategoris->isEmpty())
                 <div class="text-center py-12">
-                    <span class="text-4xl block mb-2">🏷️</span>
                     <p class="text-gray-500 text-sm">Belum ada kategori terdaftar.</p>
                 </div>
             @else
@@ -99,10 +80,6 @@
                     @foreach($kategoris as $kategori)
                         <div class="p-5 flex items-center justify-between hover:bg-gray-50/70 transition-colors" id="kategori-row-{{ $kategori->id }}">
                             <div class="flex items-center gap-4">
-                                <div class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl shadow-sm border border-black/5"
-                                     style="background: {{ $kategori->warna }}18; color: {{ $kategori->warna }}">
-                                    {{ $kategori->ikon }}
-                                </div>
                                 <div>
                                     <div class="flex items-center gap-2">
                                         <h4 class="font-bold text-gray-800 text-base">{{ $kategori->nama_kategori }}</h4>
@@ -111,7 +88,7 @@
                                     <div class="flex flex-wrap items-center gap-2 mt-1">
                                         @if($kategori->dinas_terkait)
                                             <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-50 text-blue-700 font-semibold border border-blue-100">
-                                                🏛️ {{ $kategori->dinas_terkait }}
+                                                {{ $kategori->dinas_terkait }}
                                             </span>
                                         @endif
                                         <span class="text-xs text-gray-400">{{ $kategori->laporans_count }} laporan terkait</span>
@@ -120,7 +97,7 @@
                             </div>
 
                             <div class="flex items-center gap-2">
-                                <button onclick="openEditModal({{ $kategori->id }}, '{{ addslashes($kategori->nama_kategori) }}', '{{ $kategori->ikon }}', '{{ $kategori->warna }}', '{{ addslashes($kategori->dinas_terkait ?? '') }}')"
+                                <button onclick="openEditModal({{ $kategori->id }}, '{{ addslashes($kategori->nama_kategori) }}', '{{ $kategori->warna }}', '{{ addslashes($kategori->dinas_terkait ?? '') }}')"
                                         class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors">
                                     Edit
                                 </button>
@@ -167,12 +144,7 @@
                 </select>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Ikon Terpilih *</label>
-                    <input type="text" id="edit-ikon" name="ikon" required maxlength="10"
-                           class="w-full px-3.5 py-2.5 text-center text-xl rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]">
-                </div>
+            <div class="grid gap-3">
                 <div>
                     <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1.5">Warna Hex *</label>
                     <div class="flex items-center gap-2">
@@ -183,19 +155,6 @@
                                class="w-full px-2.5 py-2.5 font-mono text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]"
                                oninput="document.getElementById('edit-color-picker').value = this.value">
                     </div>
-                </div>
-            </div>
-
-            {{-- Preset Emoji Picker Grid for Modal --}}
-            <div>
-                <label class="block text-xs font-semibold text-gray-500 uppercase tracking-wider mb-1.5">Pilih Emoji Cepat:</label>
-                <div class="grid grid-cols-6 gap-1.5 p-2 bg-gray-50 rounded-xl border border-gray-100 max-h-36 overflow-y-auto">
-                    @foreach(['🚦', '🌊', '🏘️', '🕳️', '🗑️', '🔥', '🌳', '💡', '🚧', '🚗', '🚨', '⚠️', '🌧️', '⚡', '🏥', '🏢', '💧', '🛑', '🚲', '🌋', '💨', '🛡️', '📦', '⚠️'] as $emoji)
-                        <button type="button" onclick="selectEmoji('edit-ikon', '{{ $emoji }}')"
-                                class="w-9 h-9 text-lg rounded-lg hover:bg-white hover:shadow-sm hover:scale-110 flex items-center justify-center transition-all bg-transparent">
-                            {{ $emoji }}
-                        </button>
-                    @endforeach
                 </div>
             </div>
 
@@ -214,22 +173,12 @@
 
 @push('scripts')
 <script>
-function selectEmoji(inputId, emoji) {
-    const input = document.getElementById(inputId);
-    if (input) {
-        input.value = emoji;
-        input.classList.add('ring-2', 'ring-[#6C3DE6]');
-        setTimeout(() => input.classList.remove('ring-2', 'ring-[#6C3DE6]'), 600);
-    }
-}
-
-function openEditModal(id, nama, ikon, warna, dinas = '') {
+function openEditModal(id, nama, warna, dinas = '') {
     const modal = document.getElementById('edit-modal');
     const form = document.getElementById('edit-form');
     form.action = `/admin/kategori/${id}`;
     document.getElementById('edit-nama').value = nama;
     document.getElementById('edit-dinas').value = dinas;
-    document.getElementById('edit-ikon').value = ikon;
     document.getElementById('edit-warna').value = warna;
     document.getElementById('edit-color-picker').value = warna;
     modal.classList.remove('hidden');

@@ -33,7 +33,7 @@
                     <label class="block text-sm font-medium text-gray-700 mb-1.5">Kategori *</label>
                     <select name="kategori_id" required class="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-sm focus:outline-none focus:ring-2 focus:ring-[#6C3DE6]/30 focus:border-[#6C3DE6]">
                         @foreach($kategoris as $k)
-                            <option value="{{ $k->id }}" {{ old('kategori_id', $laporan->kategori_id) == $k->id ? 'selected' : '' }}>{{ $k->ikon }} {{ $k->nama_kategori }}</option>
+                            <option value="{{ $k->id }}" {{ old('kategori_id', $laporan->kategori_id) == $k->id ? 'selected' : '' }}>{{ $k->nama_kategori }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -50,7 +50,7 @@
             <div>
                 <label class="block text-sm font-medium text-gray-700 mb-1.5">Tingkat Keparahan *</label>
                 <div class="flex gap-3">
-                    @foreach(['rendah' => '🟢 Rendah', 'sedang' => '🟡 Sedang', 'tinggi' => '🔴 Tinggi'] as $val => $label)
+                    @foreach(['rendah' => 'Rendah', 'sedang' => 'Sedang', 'tinggi' => 'Tinggi'] as $val => $label)
                         <label class="flex-1 cursor-pointer">
                             <input type="radio" name="tingkat_keparahan" value="{{ $val }}" {{ old('tingkat_keparahan', $laporan->tingkat_keparahan) === $val ? 'checked' : '' }} class="sr-only peer">
                             <div class="text-center px-3 py-2.5 rounded-xl border-2 border-gray-200 peer-checked:border-[#6C3DE6] peer-checked:bg-[#6C3DE6]/5 transition-all text-sm font-medium">{{ $label }}</div>

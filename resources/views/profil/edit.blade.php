@@ -12,7 +12,7 @@
 
     @if(session('success'))
         <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
-            <span>✓</span> {{ session('success') }}
+            {{ session('success') }}
         </div>
     @endif
 

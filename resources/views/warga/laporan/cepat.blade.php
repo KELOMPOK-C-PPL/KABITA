@@ -21,7 +21,7 @@
         {{-- Header Card --}}
         <div class="text-center mb-8">
             <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-500/10 to-purple-500/10 border border-amber-300/40 text-amber-700 text-xs font-bold mb-3 shadow-xs">
-                <span>⚡</span> Fitur Laporan Cepat 1 Menit
+                Fitur Laporan Cepat 1 Menit
             </div>
             <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Kirim Laporan Cepat</h1>
             <p class="text-gray-500 text-sm mt-1.5">Foto masalah, tentukan titik lokasi, dan laporkan langsung ke dinas pemerintah terkait.</p>
@@ -57,17 +57,15 @@
                                 onclick="pilihKategori({{ $k->id }}, '{{ addslashes($k->nama_kategori) }}', '{{ addslashes($k->dinas_terkait ?? 'Pemerintah Kabupaten Bandung') }}')"
                                 id="btn-kat-{{ $k->id }}"
                                 class="category-chip text-left p-3 rounded-2xl border-2 border-gray-100 hover:border-purple-300 transition-all flex flex-col justify-between group bg-white cursor-pointer">
-                            <div class="text-2xl mb-1.5">{{ $k->ikon }}</div>
                             <div>
                                 <div class="text-xs font-bold text-gray-800 group-hover:text-[#6C3DE6] line-clamp-1 leading-snug">{{ $k->nama_kategori }}</div>
-                                <div class="text-[10px] text-gray-400 mt-0.5 line-clamp-1">🏛️ {{ Str::limit($k->dinas_terkait ?? 'Dinas Terkait', 22) }}</div>
+                                <div class="text-[10px] text-gray-400 mt-0.5 line-clamp-1">{{ Str::limit($k->dinas_terkait ?? 'Dinas Terkait', 22) }}</div>
                             </div>
                         </button>
                     @endforeach
                 </div>
 
                 <div id="info-dinas-banner" class="hidden mt-3 p-3 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-900 flex items-center gap-2">
-                    <span class="text-base">🏛️</span>
                     <span>Laporan ini akan diteruskan ke: <strong id="nama-dinas-terpilih" class="font-bold text-purple-950"></strong></span>
                 </div>
             </div>
@@ -82,13 +80,12 @@
                            class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
                            onchange="previewFoto(event)">
                     <div id="foto-placeholder" class="py-3">
-                        <div class="w-12 h-12 mx-auto rounded-full bg-purple-100 text-[#6C3DE6] flex items-center justify-center text-xl mb-2">📷</div>
                         <p class="text-xs font-semibold text-gray-700">Klik untuk ambil foto / upload gambar</p>
                         <p class="text-[10px] text-gray-400 mt-0.5">Format JPG, PNG, WEBP (Maksimal 5MB)</p>
                     </div>
                     <div id="foto-preview-wrapper" class="hidden relative">
                         <img id="foto-preview" src="#" alt="Preview Foto" class="max-h-48 mx-auto rounded-xl object-cover shadow-sm">
-                        <p class="text-xs text-emerald-600 font-semibold mt-2">✓ Foto terpilih. Klik lagi untuk mengganti.</p>
+                        <p class="text-xs text-emerald-600 font-semibold mt-2">Foto terpilih. Klik lagi untuk mengganti.</p>
                     </div>
                 </div>
             </div>
@@ -101,8 +98,8 @@
                     </label>
                     <button type="button" onclick="deteksiLokasiSaya()"
                             class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold transition-all">
-                        <span id="gps-spinner" class="hidden animate-spin text-xs">⏳</span>
-                        <span>📍 Deteksi GPS Saya</span>
+                        <span id="gps-spinner" class="hidden text-xs">Mencari…</span>
+                        <span>Deteksi GPS Saya</span>
                     </button>
                 </div>
 
@@ -145,15 +142,15 @@
                 <div class="grid grid-cols-3 gap-3">
                     <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 text-xs font-semibold text-gray-700 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50 has-[:checked]:text-emerald-700">
                         <input type="radio" name="tingkat_keparahan" value="rendah" class="sr-only">
-                        <span>🟢 Rendah</span>
+                        <span>Rendah</span>
                     </label>
                     <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 text-xs font-semibold text-gray-700 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-50 has-[:checked]:text-amber-700">
                         <input type="radio" name="tingkat_keparahan" value="sedang" checked class="sr-only">
-                        <span>🟡 Sedang</span>
+                        <span>Sedang</span>
                     </label>
                     <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 text-xs font-semibold text-gray-700 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-700">
                         <input type="radio" name="tingkat_keparahan" value="tinggi" class="sr-only">
-                        <span>🔴 Tinggi</span>
+                        <span>Mendesak</span>
                     </label>
                 </div>
             </div>
@@ -162,7 +159,7 @@
             <div class="pt-2">
                 <button type="submit"
                         class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#6C3DE6] via-indigo-600 to-[#3B82F6] text-white font-bold hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200 text-base shadow-md shadow-[#6C3DE6]/25 flex items-center justify-center gap-2">
-                    <span>🚀</span> Kirim Laporan Cepat Sekarang
+                    Kirim Laporan Cepat Sekarang
                 </button>
                 <p class="text-center text-[11px] text-gray-400 mt-2.5">
                     Laporan akan otomatis diverifikasi dan diteruskan ke dinas terkait Kabupaten Bandung.

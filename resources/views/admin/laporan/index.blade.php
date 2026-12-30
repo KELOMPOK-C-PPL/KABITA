@@ -58,7 +58,7 @@
             <select name="kategori_id" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-transparent focus:bg-white focus:border-[#0052CC] focus:ring-2 focus:ring-[#0052CC]/25 text-xs text-slate-800 focus:outline-none">
                 <option value="">Semua Kategori</option>
                 @foreach($kategoris as $k)
-                    <option value="{{ $k->id }}" {{ request('kategori_id') == $k->id ? 'selected' : '' }}>{{ $k->ikon }} {{ $k->nama_kategori }}</option>
+                    <option value="{{ $k->id }}" {{ request('kategori_id') == $k->id ? 'selected' : '' }}>{{ $k->nama_kategori }}</option>
                 @endforeach
             </select>
         </div>
@@ -126,7 +126,7 @@
                             <div class="font-bold text-slate-900 text-sm mb-1">{{ $item->judul ?? 'Laporan #' . $item->id }}</div>
                             <div class="flex flex-wrap items-center gap-1.5">
                                 <span class="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
-                                    {{ $item->kategori->ikon ?? '' }} {{ $item->kategori->nama_kategori ?? 'Umum' }}
+                                    {{ $item->kategori->nama_kategori ?? 'Umum' }}
                                 </span>
                             </div>
                         </td>

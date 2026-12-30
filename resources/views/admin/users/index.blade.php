@@ -9,7 +9,7 @@
         <p class="text-sm text-gray-500">{{ $users->total() }} pengguna terdaftar</p>
     </div>
     <a href="{{ route('admin.users.create') }}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#6C3DE6] to-[#3B82F6] text-white text-sm font-semibold hover:shadow-lg hover:-translate-y-0.5 transition-all">
-        ➕ Tambah Pengguna
+        Tambah Pengguna
     </a>
 </div>
 
@@ -56,7 +56,7 @@
                     </span>
                     @if($user->instansi)
                         <p class="text-[10px] text-blue-600 font-medium mt-1 truncate max-w-[200px]" title="{{ $user->instansi }}">
-                            🏛️ {{ $user->instansi }}
+                            {{ $user->instansi }}
                         </p>
                     @endif
                 </td>

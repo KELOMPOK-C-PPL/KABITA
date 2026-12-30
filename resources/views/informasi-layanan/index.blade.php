@@ -100,7 +100,6 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
                     @foreach($kategoris as $k)
                         <div class="p-4 rounded-2xl border border-slate-100 bg-slate-50/70 flex items-start gap-3">
-                            <span class="text-2xl p-2 rounded-xl bg-white border border-slate-100 shadow-2xs flex-shrink-0">{{ $k->ikon }}</span>
                             <div class="min-w-0">
                                 <h3 class="text-sm font-bold text-slate-900">{{ $k->nama_kategori }}</h3>
                                 <p class="text-xs text-slate-500 mt-0.5 leading-snug">

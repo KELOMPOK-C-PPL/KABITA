@@ -41,7 +41,7 @@
                                 </span>
                             @endif
                             <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">
-                                {{ $laporan->kategori?->ikon }} {{ $laporan->kategori?->nama_kategori ?? 'Umum' }} · {{ $laporan->wilayah }}
+                                {{ $laporan->kategori?->nama_kategori ?? 'Umum' }} · {{ $laporan->wilayah }}
                             </span>
                             @if($laporan->kategori?->dinas_terkait)
                                 <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#0052CC] border border-blue-200">

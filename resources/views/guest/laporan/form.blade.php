@@ -54,9 +54,6 @@
                                        class="sr-only peer kategori-radio"
                                        required>
                                 <div class="flex items-center gap-2 px-3.5 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-slate-700 text-xs sm:text-sm font-medium transition-all peer-checked:border-[#0052CC] peer-checked:bg-[#EBF3FF] peer-checked:text-[#0052CC] peer-checked:font-semibold hover:border-slate-300">
-                                    @if($k->ikon)
-                                        <span class="text-base leading-none flex-shrink-0">{{ $k->ikon }}</span>
-                                    @endif
                                     <span class="truncate">{{ $k->nama_kategori }}</span>
                                 </div>
                             </label>

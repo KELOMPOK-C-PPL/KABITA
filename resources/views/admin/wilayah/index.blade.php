@@ -12,14 +12,14 @@
         </div>
         <div>
             <a href="{{ route('admin.wilayah.create') }}" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-dark text-white text-xs font-bold transition-all shadow-sm">
-                <span>➕</span> Tambah Wilayah Baru
+                Tambah Wilayah Baru
             </a>
         </div>
     </div>
 
     @if(session('success'))
         <div class="mb-6 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center gap-2">
-            <span>✓</span> {{ session('success') }}
+            {{ session('success') }}
         </div>
         @endif
 
