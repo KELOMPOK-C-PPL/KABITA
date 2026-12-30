@@ -19,7 +19,7 @@
         </div>
 
         {{-- Statistik Operasional --}}
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4 mb-8">
             <div class="bg-white p-5 rounded-2xl border border-gray-100 shadow-sm flex items-center gap-4">
                 <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-2xl font-bold">🚍</div>
                 <div>
@@ -48,6 +48,13 @@
                     <div class="text-xs font-medium text-gray-500">Pengalihan / Perbaikan</div>
                 </div>
             </div>
+            <div class="bg-white rounded-2xl border border-gray-200 p-4 flex items-center gap-3">
+                <span class="text-2xl" aria-hidden="true">⛔</span>
+                <div>
+                    <div class="text-2xl font-black text-rose-600">{{ $stats['tidak_beroperasi'] }}</div>
+                    <div class="text-xs font-medium text-gray-500">Tidak Beroperasi</div>
+                </div>
+            </div>
         </div>
 
         {{-- Form Pencarian Rute & Filter (FR-22) --}}
@@ -62,27 +69,27 @@
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Jenis Moda</label>
-                    <select name="tipe" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="filter-tipe" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Jenis Moda</label>
+                    <select id="filter-tipe" name="tipe" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Jenis Moda</option>
-                        <option value="Bus" {{ request('tipe') == 'Bus' ? 'selected' : '' }}>Bus Kota (TMB / TMP)</option>
-                        <option value="Angkot" {{ request('tipe') == 'Angkot' ? 'selected' : '' }}>Angkutan Kota (Angkot)</option>
-                        <option value="Kereta" {{ request('tipe') == 'Kereta' ? 'selected' : '' }}>Kereta / LRT / Feeder</option>
-                        <option value="Feeder" {{ request('tipe') == 'Feeder' ? 'selected' : '' }}>Feeder Khusus</option>
+                        <option value="Bus" {{ $tipe == 'Bus' ? 'selected' : '' }}>Bus Kota (TMB / TMP)</option>
+                        <option value="Angkot" {{ $tipe == 'Angkot' ? 'selected' : '' }}>Angkutan Kota (Angkot)</option>
+                        <option value="Kereta" {{ $tipe == 'Kereta' ? 'selected' : '' }}>Kereta / LRT</option>
+                        <option value="Feeder" {{ $tipe == 'Feeder' ? 'selected' : '' }}>Feeder Khusus</option>
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Status Kondisi</label>
-                    <select name="status" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
+                    <label for="filter-status" class="block text-xs font-semibold text-gray-700 uppercase tracking-wider mb-1">Status Kondisi</label>
+                    <select id="filter-status" name="status" class="w-full py-2.5 px-3 rounded-xl border border-gray-300 text-sm focus:ring-2 focus:ring-primary focus:border-transparent outline-none bg-white">
                         <option value="">Semua Status</option>
-                        <option value="normal" {{ request('status') == 'normal' ? 'selected' : '' }}>Normal</option>
-                        <option value="terkendala" {{ request('status') == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
-                        <option value="perbaikan" {{ request('status') == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
-                        <option value="tidak_beroperasi" @selected(request('status') === 'tidak_beroperasi')>Tidak Beroperasi</option>
+                        <option value="normal" {{ $status == 'normal' ? 'selected' : '' }}>Normal</option>
+                        <option value="terkendala" {{ $status == 'terkendala' ? 'selected' : '' }}>Terkendala</option>
+                        <option value="perbaikan" {{ $status == 'perbaikan' ? 'selected' : '' }}>Pengalihan / Perbaikan</option>
+                        <option value="tidak_beroperasi" @selected($status === 'tidak_beroperasi')>Tidak Beroperasi</option>
                     </select>
                 </div>
                 <div class="md:col-span-4 flex items-center justify-end gap-3 pt-2">
-                    @if(request()->hasAny(['q', 'tipe', 'status']))
+                    @if($filters)
                         <a href="{{ route('transportasi.index') }}" class="text-xs text-gray-500 hover:text-gray-700">Reset Filter</a>
                     @endif
                     <button type="submit" class="px-5 py-2.5 bg-primary text-white text-sm font-semibold rounded-xl hover:bg-primary-dark transition-colors shadow-sm">
@@ -93,11 +100,22 @@
         </div>
 
         {{-- Daftar Moda & Rute Transportasi (FR-21, FR-23, FR-26) --}}
+        @if ($transportasis->isNotEmpty())
+            <p class="mb-4 text-sm text-gray-600">
+                Menampilkan {{ $transportasis->firstItem() }}–{{ $transportasis->lastItem() }} dari {{ $transportasis->total() }} rute
+            </p>
+        @endif
         @if($transportasis->isEmpty())
             <div class="bg-white rounded-2xl border border-gray-200 p-12 text-center">
                 <div class="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center text-3xl mx-auto mb-4">🚏</div>
                 <h3 class="text-lg font-bold text-gray-800">Tidak ada data rute transportasi ditemukan</h3>
-                <p class="text-sm text-gray-500 mt-1">Coba gunakan kata kunci asal, tujuan, atau filter yang berbeda.</p>
+                @if ($transportasis->total() > 0)
+                    <a href="{{ $transportasis->url(1) }}" class="text-primary">Kembali ke halaman pertama</a>
+                @elseif ($filters)
+                    <a href="{{ route('transportasi.index') }}" class="text-primary">Lihat semua rute</a>
+                @else
+                    <p class="text-sm text-gray-500 mt-1">Belum ada rute yang dipublikasikan.</p>
+                @endif
             </div>
         @else
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -117,7 +135,7 @@
                                     {{ $t->status_operasional == 'terkendala' ? 'bg-amber-100 text-amber-700' : '' }}
                                     {{ $t->status_operasional == 'perbaikan' ? 'bg-blue-100 text-blue-700' : '' }}
                                     {{ $t->status_operasional == 'tidak_beroperasi' ? 'bg-rose-100 text-rose-700' : '' }}">
-                                    {{ ucfirst($t->status_operasional) }}
+                                    {{ $t->status_label }}
                                 </span>
                             </div>
 
@@ -156,15 +174,16 @@
 
                         {{-- Footer Action: Detail Rute (FR-23) --}}
                         <div class="border-t border-gray-100 pt-4 mt-2">
-                            <a href="{{ route('transportasi.show', $t->id) }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-primary hover:text-white text-gray-700 text-xs font-semibold transition-colors">
+                            <a aria-label="Lihat Titik Pemberhentian & Halte {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('transportasi.show', ['transportasi' => $t, ...$filters, 'page' => $transportasis->currentPage()]) }}" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-gray-100 hover:bg-primary hover:text-white text-gray-700 text-xs font-semibold transition-colors">
                                 <span>Lihat Titik Pemberhentian & Halte</span>
-                                <span>→</span>
+                                <span aria-hidden="true">→</span>
                             </a>
                         </div>
                     </div>
                 @endforeach
             </div>
         @endif
+        <div class="mt-6">{{ $transportasis->links() }}</div>
     </div>
 </div>
 @endsection

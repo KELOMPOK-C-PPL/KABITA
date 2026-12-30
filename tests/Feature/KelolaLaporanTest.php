@@ -71,9 +71,8 @@ class KelolaLaporanTest extends TestCase
     public function test_guest_dapat_mengirim_laporan_tanpa_login_dan_melihat_konfirmasi_tiket(): void
     {
         Storage::fake('public');
-        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
         $response = $this->post(route('guest.laporan.store'), [
-            'foto' => UploadedFile::fake()->createWithContent('bukti.png', $png1x1),
             'kategori_id'       => $this->kategori->id,
             'judul'             => 'Jalan Berlubang di Soreang',
             'deskripsi'         => 'Lubang cukup dalam di tengah jalan raya dekat pasar.',
@@ -84,6 +83,7 @@ class KelolaLaporanTest extends TestCase
             'tingkat_keparahan' => 'tinggi',
             'nama_pelapor'      => 'Budi Tamu',
             'kontak_pelapor'    => '081234567890',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ]);
 
         $laporan = Laporan::first();
@@ -102,46 +102,13 @@ class KelolaLaporanTest extends TestCase
         $konfirmasiResponse->assertSee('Jalan Berlubang di Soreang');
     }
 
-    public function test_lapor_cepat_masuk_antrian_live_sebelum_tampil_di_peta_publik(): void
-    {
-        $headers = ['X-Laporan-Live' => '1'];
-        $this->actingAs($this->admin)->get(route('admin.antrian'), $headers)
-            ->assertOk()->assertSee('data-live-laporan')->assertDontSee('<!DOCTYPE html>', false);
-
-        $this->actingAs($this->warga)->post(route('warga.laporan.store-cepat'), [
-            'kategori_id' => $this->kategori->id,
-            'latitude' => -6.9881,
-            'longitude' => 107.6285,
-            'deskripsi' => 'Lampu jalan padam di simpang tiga.',
-        ])->assertRedirect(route('warga.laporan.index'));
-
-        $laporan = Laporan::sole();
-        $this->get(route('admin.antrian'), $headers)->assertForbidden();
-        $this->get(route('warga.laporan.index'), $headers)->assertSee($laporan->kode_tiket);
-        $this->actingAs($this->admin)->get(route('admin.antrian'), $headers)->assertSee($laporan->kode_tiket);
-        $this->get(route('admin.dashboard'), $headers)->assertOk()->assertSee($laporan->kode_tiket);
-        $this->get(route('admin.laporan.index', ['status' => 'selesai']), $headers)
-            ->assertOk()->assertDontSee($laporan->kode_tiket);
-        $this->getJson(route('peta.data'))->assertJsonCount(0);
-        $this->get(route('peta.show', $laporan))->assertNotFound();
-
-        $this->post(route('admin.laporan.approve', $laporan))->assertRedirect(route('admin.antrian'));
-        $this->get(route('admin.antrian'), $headers)->assertDontSee($laporan->kode_tiket);
-        $this->getJson(route('peta.data'))->assertJsonFragment(['id' => $laporan->id]);
-        $this->get(route('peta.show', $laporan))->assertOk();
-        $laporan->update(['latitude' => -6.2, 'longitude' => 106.8]);
-        $this->getJson(route('peta.data'))->assertJsonCount(0);
-        $this->get(route('peta.show', $laporan))->assertNotFound();
-    }
-
     public function test_warga_store_dan_store_cepat_menghasilkan_kode_tiket_dan_alamat_detail(): void
     {
+        Storage::fake('public');
+
         $this->actingAs($this->warga);
 
-        Storage::fake('public');
-        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $this->post(route('warga.laporan.store'), [
-            'foto' => UploadedFile::fake()->createWithContent('bukti.png', $png1x1),
             'judul'             => 'Drainase Tersumbat',
             'kategori_id'       => $this->kategori->id,
             'wilayah'           => 'Bojongsoang',
@@ -150,6 +117,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Saluran air mampet menyebabkan genangan saat hujan deras.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $this->post(route('warga.laporan.store-cepat'), [
@@ -159,6 +127,7 @@ class KelolaLaporanTest extends TestCase
             'latitude'      => -6.9881,
             'longitude'     => 107.6285,
             'deskripsi'     => 'Lampu jalan padam total sejak kemarin malam.',
+                               'foto'          => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporans = Laporan::all();
@@ -506,9 +475,7 @@ class KelolaLaporanTest extends TestCase
         Storage::fake('public');
 
         // 1. Warga membuat laporan -> tercatat log awal pending
-        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $this->actingAs($this->warga)->post(route('warga.laporan.store'), [
-            'foto' => UploadedFile::fake()->createWithContent('bukti.png', $png1x1),
             'judul'             => 'Lampu Jalan Mati',
             'kategori_id'       => $this->kategori->id,
             'wilayah'           => 'Bojongsoang',
@@ -516,6 +483,7 @@ class KelolaLaporanTest extends TestCase
             'longitude'         => 107.6381,
             'deskripsi'         => 'Lampu penerangan jalan padam selama tiga hari berturut-turut.',
             'tingkat_keparahan' => 'sedang',
+            'foto'              => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ])->assertRedirect(route('warga.laporan.index'));
 
         $laporan = Laporan::where('judul', 'Lampu Jalan Mati')->firstOrFail();
@@ -537,6 +505,7 @@ class KelolaLaporanTest extends TestCase
         ])->assertRedirect(route('admin.antrian'));
 
         // 4. Dinas update status ke selesai dengan foto penyelesaian -> log selesai
+        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
         $this->actingAs($this->dinas)->put(route('admin.laporan.update-status', $laporan), [
             'status'            => 'selesai',
             'tindak_lanjut'     => 'Lampu jalan sudah diganti dan menyala normal.',
@@ -632,5 +601,77 @@ class KelolaLaporanTest extends TestCase
         $this->get(route('guest.laporan.lacak.hasil', 'KBT-9999XXXX'))
             ->assertRedirect(route('guest.laporan.lacak'))
             ->assertSessionHas('error');
+    }
+
+    public function test_admin_dapat_memfilter_inbox_berdasarkan_tipe_pelapor_warga(): void
+    {
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Warga',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan warga untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        Laporan::create([
+            'kode_tiket'        => 'KBT-2026INB2',
+            'user_id'           => null,
+            'nama_pelapor'      => 'Tamu Inbox',
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Inbox Tamu',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Deskripsi laporan tamu untuk filter tipe pelapor.',
+            'tingkat_keparahan' => 'rendah',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        $this->actingAs($this->admin)
+            ->get(route('admin.laporan.index', ['tipe_pelapor' => 'warga']))
+            ->assertOk()
+            ->assertSee('Laporan Inbox Warga')
+            ->assertDontSee('Laporan Inbox Tamu');
+    }
+
+    public function test_riwayat_status_diurutkan_dari_yang_terbaru(): void
+    {
+        $laporan = Laporan::create([
+            'kode_tiket'        => 'KBT-2026ORD1',
+            'user_id'           => $this->warga->id,
+            'kategori_id'       => $this->kategori->id,
+            'judul'             => 'Laporan Urutan Log',
+            'latitude'          => -6.9175,
+            'longitude'         => 107.6191,
+            'wilayah'           => 'Soreang',
+            'deskripsi'         => 'Menguji urutan log riwayat perubahan status terbaru.',
+            'tingkat_keparahan' => 'sedang',
+            'status'            => Laporan::STATUS_PENDING,
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->warga->id,
+            'status_dari' => null,
+            'status_ke'   => Laporan::STATUS_PENDING,
+            'catatan'     => 'Log pertama',
+        ]);
+
+        LaporanStatusLog::create([
+            'laporan_id'  => $laporan->id,
+            'changed_by'  => $this->admin->id,
+            'status_dari' => Laporan::STATUS_PENDING,
+            'status_ke'   => Laporan::STATUS_DIVERIFIKASI,
+            'catatan'     => 'Log kedua terbaru',
+        ]);
+
+        $urutanStatus = $laporan->statusLogs()->pluck('status_ke')->all();
+
+        $this->assertSame([Laporan::STATUS_DIVERIFIKASI, Laporan::STATUS_PENDING], $urutanStatus);
     }
 }

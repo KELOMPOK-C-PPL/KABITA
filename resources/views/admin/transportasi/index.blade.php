@@ -23,16 +23,54 @@
         </div>
     @endif
 
+    <form method="GET" action="{{ route('admin.transportasi.index') }}" class="mb-6 flex flex-wrap items-end gap-3">
+        <label class="flex-1 min-w-48 text-sm font-semibold">
+            Cari rute
+            <input type="search" name="q" value="{{ $q }}" placeholder="Moda, kode trayek, asal, tujuan, atau halte"
+                   class="mt-1 block w-full rounded-xl border border-gray-300 px-3 py-2 text-sm">
+        </label>
+        <label class="text-sm font-semibold">
+            Status operasional
+            <select name="status" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua status</option>
+                @foreach (\App\Models\Transportasi::STATUSES as $value)
+                    <option value="{{ $value }}" @selected($status === $value)>{{ ucwords(str_replace('_', ' ', $value)) }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="text-sm font-semibold">
+            Jenis moda
+            <select name="tipe" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua jenis</option>
+                @foreach (\App\Models\Transportasi::TYPES as $value)
+                    <option value="{{ $value }}" @selected($tipe === $value)>{{ $value }}</option>
+                @endforeach
+            </select>
+        </label>
+        <label class="text-sm font-semibold">
+            Visibilitas
+            <select name="visibility" class="mt-1 block rounded-xl border border-gray-300 px-3 py-2 text-sm">
+                <option value="">Semua visibilitas</option>
+                <option value="public" @selected($visibility === 'public')>Tampil di publik</option>
+                <option value="hidden" @selected($visibility === 'hidden')>Disembunyikan</option>
+            </select>
+        </label>
+        <button type="submit" class="rounded-xl bg-primary px-4 py-2 text-sm text-white">Terapkan</button>
+        <a class="px-2 py-2 text-sm text-gray-600" href="{{ route('admin.transportasi.index') }}">Reset filter</a>
+    </form>
+
+    <p class="mb-3 text-sm text-gray-600">{{ $transportasis->total() }} rute ditemukan</p>
     <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-gray-700">
+                <caption class="sr-only">Daftar rute dan status transportasi umum</caption>
                 <thead class="bg-gray-50 border-b border-gray-200 text-gray-500 font-semibold uppercase tracking-wider">
                     <tr>
-                        <th class="px-5 py-3.5">Moda & Trayek</th>
-                        <th class="px-5 py-3.5">Rute Perjalanan</th>
-                        <th class="px-5 py-3.5">Jadwal & Tarif</th>
-                        <th class="px-5 py-3.5">Status Operasional</th>
-                        <th class="px-5 py-3.5 text-right">Aksi</th>
+                        <th scope="col" class="px-5 py-3.5">Moda & Trayek</th>
+                        <th scope="col" class="px-5 py-3.5">Rute Perjalanan</th>
+                        <th scope="col" class="px-5 py-3.5">Jadwal & Tarif</th>
+                        <th scope="col" class="px-5 py-3.5">Status Operasional</th>
+                        <th scope="col" class="px-5 py-3.5 text-right">Aksi</th>
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-gray-100">
@@ -40,6 +78,7 @@
                         <tr class="hover:bg-gray-50/70 transition-colors">
                             <td class="px-5 py-4">
                                 <div class="font-bold text-gray-900 text-sm mb-0.5">{{ $t->nama_moda }}</div>
+                                <div class="mb-1 text-xs text-gray-600">{{ $t->is_active ? 'Tampil di publik' : 'Disembunyikan' }}</div>
                                 <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700">
                                     {{ $t->tipe }} • {{ $t->kode_trayek }}
                                 </span>
@@ -60,18 +99,21 @@
                                     {{ $t->status_operasional == 'terkendala' ? 'bg-amber-100 text-amber-800' : '' }}
                                     {{ $t->status_operasional == 'perbaikan' ? 'bg-blue-100 text-blue-800' : '' }}
                                     {{ $t->status_operasional == 'tidak_beroperasi' ? 'bg-rose-100 text-rose-800' : '' }}">
-                                    {{ ucfirst($t->status_operasional) }}
+                                    {{ $t->status_label }}
                                 </span>
                             </td>
                             <td class="px-5 py-4 text-right">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.transportasi.edit', $t->id) }}" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition-colors">
+                                    @if ($t->is_active)
+                                        <a aria-label="Lihat {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('transportasi.show', $t) }}" class="px-2 py-1.5 text-primary font-semibold">Lihat</a>
+                                    @endif
+                                    <a aria-label="Edit {{ $t->nama_moda }} {{ $t->kode_trayek }}" href="{{ route('admin.transportasi.edit', $t->id) }}" class="px-2.5 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold transition-colors">
                                         Edit
                                     </a>
                                     <form method="POST" action="{{ route('admin.transportasi.destroy', $t->id) }}" class="inline" onsubmit="return confirm('Hapus data transportasi ini?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors">
+                                        <button aria-label="Hapus {{ $t->nama_moda }} {{ $t->kode_trayek }}" type="submit" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold transition-colors">
                                             Hapus
                                         </button>
                                     </form>
@@ -80,7 +122,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="5" class="px-5 py-10 text-center text-gray-400">Belum ada data transportasi umum.</td>
+                            <td colspan="5" class="px-5 py-10 text-center text-gray-400">{{ $filters ? 'Tidak ada rute yang sesuai dengan filter.' : 'Belum ada data transportasi umum.' }}</td>
                         </tr>
                     @endforelse
                 </tbody>

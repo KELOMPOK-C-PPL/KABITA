@@ -216,9 +216,8 @@ class ProposalFunctionalRequirementsTest extends TestCase
     public function test_warga_bisa_membuat_laporan_masalah(): void
     {
         Storage::fake('public');
-        $png1x1 = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==');
+
         $response = $this->actingAs($this->warga)->post(route('warga.laporan.store'), [
-            'foto' => UploadedFile::fake()->createWithContent('bukti.png', $png1x1),
             'judul' => 'Jalan Rusak Berlubang di Depan Balai Desa',
             'kategori_id' => $this->kategori->id,
             'latitude' => -7.02,
@@ -226,6 +225,7 @@ class ProposalFunctionalRequirementsTest extends TestCase
             'wilayah' => 'Baleendah',
             'deskripsi' => 'Terdapat lubang besar sedalam 15 cm yang sangat membahayakan pengendara motor saat malam hari.',
             'tingkat_keparahan' => 'tinggi',
+            'foto' => UploadedFile::fake()->createWithContent('bukti.png', base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')),
         ]);
 
         $response->assertRedirect(route('warga.laporan.index'));

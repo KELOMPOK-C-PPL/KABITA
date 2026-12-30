@@ -6,7 +6,7 @@
 <div class="py-10 bg-gray-50/60 min-h-screen">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
         <div class="mb-6">
-            <a href="{{ route('transportasi.index') }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
+            <a href="{{ route('transportasi.index', $filters) }}" class="inline-flex items-center gap-2 text-sm text-gray-500 hover:text-primary transition-colors">
                 <span>←</span> Kembali ke Daftar Transportasi
             </a>
         </div>
@@ -24,7 +24,7 @@
                     </div>
                     <div>
                         <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-white text-gray-900 shadow">
-                            Status: {{ ucfirst($transportasi->status_operasional) }}
+                            Status: {{ $transportasi->status_label }}
                         </span>
                     </div>
                 </div>
@@ -43,7 +43,7 @@
                     </div>
                     <div class="p-4 rounded-xl bg-gray-50 border border-gray-100">
                         <span class="text-xs text-gray-400 block font-medium">Status Operasional</span>
-                        <span class="text-sm font-bold text-emerald-600 mt-1 block">{{ ucfirst($transportasi->status_operasional) }}</span>
+                        <span class="text-sm font-bold text-gray-900 mt-1 block">{{ $transportasi->status_label }}</span>
                     </div>
                 </div>
 
@@ -53,7 +53,7 @@
                         <div class="font-bold flex items-center gap-1.5 mb-1">
                             <span>ℹ️</span> Informasi Operasional Terkini:
                         </div>
-                        <p class="text-blue-800 leading-relaxed">{{ $transportasi->keterangan_operasional }}</p>
+                        <p class="text-blue-800 leading-relaxed whitespace-pre-line break-words">{{ $transportasi->keterangan_operasional }}</p>
                     </div>
                 @endif
 
@@ -62,15 +62,8 @@
                     <h2 class="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                         <span>🚏</span> Titik Pemberhentian & Urutan Halte
                     </h2>
-                    @php
-                        $halteList = preg_split('/\s+-\s+/', $transportasi->titik_pemberhentian);
-                        if (count($halteList) === 1) {
-                            $halteList = explode(',', $transportasi->titik_pemberhentian);
-                        }
-                        $halteList = array_map('trim', $halteList);
-                    @endphp
                     <div class="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-indigo-200">
-                        @foreach($halteList as $idx => $halte)
+                        @foreach(\App\Models\Transportasi::parseStops($transportasi->titik_pemberhentian) as $idx => $halte)
                             <div class="relative flex items-center gap-3">
                                 <div class="absolute -left-6 w-5 h-5 rounded-full border-2 border-primary bg-white flex items-center justify-center">
                                     <div class="w-2 h-2 rounded-full {{ $loop->first ? 'bg-emerald-500' : ($loop->last ? 'bg-rose-500' : 'bg-primary') }}"></div>
@@ -86,7 +79,7 @@
 
                 <div class="border-t border-gray-100 pt-6 flex items-center justify-between">
                     <p class="text-xs text-gray-400">Data terintegrasi Dasbor Pemantauan Transportasi Umum KABITA.</p>
-                    <a href="{{ route('transportasi.index') }}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
+                    <a href="{{ route('transportasi.index', $filters) }}" class="px-4 py-2 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold text-gray-700 transition-colors">
                         Kembali ke Rute Lain
                     </a>
                 </div>

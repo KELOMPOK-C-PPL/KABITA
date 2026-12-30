@@ -396,4 +396,15 @@ class AutentikasiProfilDanHakAksesTest extends TestCase
         $this->assertNull(session('_old_input.current_password'));
         $this->assertNull(session('_old_input.password'));
     }
+
+    public function test_akses_ditolak_menampilkan_notifikasi_error_bukan_halaman_403_polos(): void
+    {
+        $response = $this->actingAs($this->warga)->get(route('admin.dashboard'));
+
+        $response->assertForbidden();
+        $response->assertSee('Akses Ditolak');
+        $response->assertSee('Akses tidak diizinkan.');
+        $response->assertSee('Kembali ke Laporan Saya');
+        $response->assertDontSee('403');
+    }
 }

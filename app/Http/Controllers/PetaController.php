@@ -2,18 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Resources\TitikPetaResource;
 use App\Models\Kategori;
 use App\Models\Laporan;
-use App\Services\PetaLaporanService;
+use App\Support\FilterPeta;
 use App\Support\KabupatenBandung;
 use Illuminate\Http\Request;
 
 class PetaController extends Controller
 {
-    public function __construct(private readonly PetaLaporanService $petaLaporanService)
-    {
-    }
-
     /**
      * Menampilkan peta persebaran laporan masalah (FR-19 / SCRUM-50)
      */
@@ -25,13 +22,12 @@ class PetaController extends Controller
             ->sortBy('nama')
             ->values();
 
-        $allowedStatuses = Laporan::STATUS_PUBLIK;
-        $ringkasan = [
-            'total'        => Laporan::whereIn('status', $allowedStatuses)->count(),
-            'diverifikasi' => Laporan::where('status', 'diverifikasi')->count(),
-            'diproses'     => Laporan::where('status', 'diproses')->count(),
-            'selesai'      => Laporan::where('status', 'selesai')->count(),
-        ];
+        // Hitungan awal memakai cakupan yang sama dengan titik di peta.
+        $ringkasan = ['total' => Laporan::tayangPublik()->count()];
+
+        foreach (Laporan::STATUS_PUBLIK as $status) {
+            $ringkasan[$status] = Laporan::tayangPublik()->where('status', $status)->count();
+        }
 
         return view('peta.index', compact('kategoris', 'wilayahs', 'ringkasan'));
     }
@@ -41,7 +37,10 @@ class PetaController extends Controller
      */
     public function data(Request $request)
     {
-        return response()->json($this->petaLaporanService->data($request));
+        $query = Laporan::with(['kategori', 'user'])->withCount('komentars')->tayangPublik();
+        $laporans = FilterPeta::terapkan($query, $request)->latest()->get();
+
+        return response()->json(TitikPetaResource::collection($laporans)->resolve($request));
     }
 
     /**
@@ -50,7 +49,7 @@ class PetaController extends Controller
     public function show($id)
     {
         $laporan = Laporan::with(['kategori', 'user', 'komentars.user', 'verifikasi.administrator'])
-            ->untukPeta()
+            ->tayangPublik()
             ->findOrFail($id);
 
         return view('peta.show', compact('laporan'));

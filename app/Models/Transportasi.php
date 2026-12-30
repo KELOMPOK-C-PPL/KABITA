@@ -43,12 +43,13 @@ class Transportasi extends Model
             return $query;
         }
 
-        return $query->where(function (Builder $subQuery) use ($keyword) {
-            $subQuery->where('nama_moda', 'like', "%{$keyword}%")
-                ->orWhere('kode_trayek', 'like', "%{$keyword}%")
-                ->orWhere('rute_asal', 'like', "%{$keyword}%")
-                ->orWhere('rute_tujuan', 'like', "%{$keyword}%")
-                ->orWhere('titik_pemberhentian', 'like', "%{$keyword}%");
+        $literal = strtr($keyword, ['!' => '!!', '%' => '!%', '_' => '!_']);
+        $columns = ['nama_moda', 'kode_trayek', 'rute_asal', 'rute_tujuan', 'titik_pemberhentian'];
+
+        return $query->where(function (Builder $subQuery) use ($columns, $literal) {
+            foreach ($columns as $column) {
+                $subQuery->orWhereRaw("$column LIKE ? ESCAPE '!'", ["%$literal%"]);
+            }
         });
     }
 
@@ -86,5 +87,18 @@ class Transportasi extends Model
             'Feeder' => 'amber',
             default => 'slate',
         };
+    }
+
+    public function getStatusLabelAttribute(): string
+    {
+        return ucwords(str_replace('_', ' ', $this->status_operasional));
+    }
+
+    public static function parseStops(string $route): array
+    {
+        // A hyphen inside a name (Alun-Alun) is not a separator.
+        $stops = preg_split('/(?<!\S)-(?!\S)|,|\R/', $route);
+
+        return array_values(array_filter(array_map('trim', $stops), fn ($stop) => $stop !== ''));
     }
 }

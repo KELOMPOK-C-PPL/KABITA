@@ -118,7 +118,7 @@ class Laporan extends Model
 
     public function statusLogs()
     {
-        return $this->hasMany(LaporanStatusLog::class)->latest('created_at')->latest('id');
+        return $this->hasMany(LaporanStatusLog::class)->terbaru();
     }
 
     public function isPending(): bool
@@ -153,6 +153,23 @@ class Laporan extends Model
         }
 
         return $query;
+    }
+
+    /** Laporan yang boleh tampil di peta dan beranda: sudah diverifikasi dan berada di Kabupaten Bandung. */
+    public function scopeTayangPublik(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_PUBLIK)
+            ->whereIn('wilayah', KabupatenBandung::kecamatan());
+    }
+
+    /** Cari teks yang sama pada beberapa kolom sekaligus. */
+    public function scopeCariTeks(Builder $query, string $teks, array $kolom): Builder
+    {
+        return $query->where(function (Builder $sub) use ($teks, $kolom) {
+            foreach ($kolom as $nama) {
+                $sub->orWhere($nama, 'like', "%{$teks}%");
+            }
+        });
     }
 
     public function isDiproses(): bool

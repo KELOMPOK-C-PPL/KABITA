@@ -43,6 +43,11 @@
 {{-- Charts: Pie / Doughnut & Tren 6 Bulan --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
     <input type="hidden" id="laporan-charts" data-kategori="{{ $perKategori->values()->toJson() }}" data-tren="{{ $perBulan->values()->toJson() }}">
+    <script>
+        // Data JSON mentah dipakai agar format bulan tetap konsisten saat halaman diperbarui live.
+        const dashboardKategoriData = @json($perKategori->values());
+        const dashboardTrenData = @json($perBulan->values());
+    </script>
     {{-- Pie / Doughnut Chart --}}
     <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col">
         <div class="flex items-start justify-between gap-2 mb-4">
@@ -233,6 +238,10 @@ function tampilkanGrafik() {
             }
         });
 
+        const escapeHtml = (teks) => String(teks).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
+
         const breakdownEl = document.getElementById('kategori-breakdown');
         if (breakdownEl) {
             breakdownEl.innerHTML = kategoriData.map((d, idx) => {
@@ -242,7 +251,7 @@ function tampilkanGrafik() {
                     <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
-                            <span class="font-medium text-slate-700 truncate">${String(d.label).replace(/[&<>]/g, c => '&#' + c.charCodeAt(0) + ';')}</span>
+                            <span class="font-medium text-slate-700 truncate">${escapeHtml(d.label)}</span>
                         </div>
                         <div class="flex items-center gap-2 flex-shrink-0">
                             <span class="font-bold text-slate-900">${val}</span>

@@ -29,7 +29,7 @@
                 <div class="flex flex-wrap items-start justify-between gap-4 mb-6">
                     <div>
                         <div class="flex flex-wrap items-center gap-2 mb-2.5">
-                            @if($laporan->kode_tiket)
+                            @if($laporan->kode_tiket && auth()->check() && (auth()->id() === $laporan->user_id || auth()->user()->isAdminOrDinas()))
                                 <span class="text-xs font-mono font-semibold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 border border-slate-200">
                                     {{ $laporan->kode_tiket }}
                                 </span>
@@ -63,7 +63,7 @@
                     </div>
                 </div>
 
-                <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-6">{{ $laporan->deskripsi }}</p>
+                <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-6 whitespace-pre-line break-words">{{ $laporan->deskripsi }}</p>
 
                 @if($laporan->tindak_lanjut)
                     <div class="bg-[#EBF3FF]/70 border border-blue-200 rounded-2xl p-5 mb-8">
@@ -123,11 +123,11 @@
                     @forelse($laporan->komentars as $komentar)
                         <div class="flex gap-3">
                             <div class="w-8 h-8 rounded-full bg-[#0052CC] flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                                {{ strtoupper(substr($komentar->user?->name ?? 'W', 0, 1)) }}
+                                {{ mb_strtoupper(mb_substr($komentar->user?->name ?? 'W', 0, 1)) }}
                             </div>
                             <div class="flex-1 bg-slate-50 border border-slate-100 rounded-xl p-3.5">
                                 <p class="text-sm font-semibold text-slate-900">{{ $komentar->user?->name ?? 'Warga' }}</p>
-                                <p class="text-sm text-slate-600 mt-1">{{ $komentar->isi }}</p>
+                                <p class="text-sm text-slate-600 mt-1 whitespace-pre-line break-words">{{ $komentar->isi }}</p>
                                 <p class="text-xs text-slate-400 mt-1">{{ $komentar->created_at?->diffForHumans() }}</p>
                             </div>
                         </div>
@@ -145,7 +145,7 @@
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         </div>
                         <div class="flex-1 flex gap-2">
-                            <input type="text" name="isi" placeholder="Tulis komentar Anda..." required minlength="3"
+                            <input type="text" name="isi" placeholder="Tulis komentar Anda..." required minlength="3" maxlength="1000" value="{{ old('isi') }}"
                                    class="flex-1 px-4 py-2.5 rounded-xl bg-slate-100 border border-transparent text-sm text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#0052CC]/25 focus:border-[#0052CC] transition-all">
                             <button type="submit"
                                     class="px-5 py-2.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white text-sm font-semibold transition-colors whitespace-nowrap">
@@ -186,9 +186,11 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution:
 kabupatenMap.ready.then(function() {
     if (kabupatenMap.isAllowed(reportPoint)) {
         map.setView(reportPoint, 16);
+        const label = document.createElement('span');
+        label.textContent = @json($laporan->kategori?->nama_kategori ?? 'Lokasi Laporan');
         L.circleMarker(reportPoint, {
-            radius: 12, fillColor: '{{ $laporan->kategori?->warna ?? "#0052CC" }}', color: 'white', weight: 3, fillOpacity: 0.9
-        }).addTo(map).bindPopup('{{ $laporan->kategori?->nama_kategori ?? "Lokasi Laporan" }}').openPopup();
+            radius: 12, fillColor: @json($laporan->kategori?->warna ?? '#0052CC'), color: 'white', weight: 3, fillOpacity: 0.9
+        }).addTo(map).bindPopup(label).openPopup();
     } else if (kabupatenMap.boundaryLayer) {
         map.fitBounds(kabupatenMap.boundaryLayer.getBounds(), { padding: [16, 16] });
     }
