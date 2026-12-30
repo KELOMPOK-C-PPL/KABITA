@@ -6,7 +6,7 @@
 @section('content')
 {{-- Baris Metrik --}}
 @if(isset($metrik))
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
+<div data-live-laporan class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 mb-6">
     <x-metric-card label="Total Laporan" :value="$metrik['total']" accent="border-l-[#0052CC]" />
     <x-metric-card label="Menunggu" :value="$metrik['pending']" accent="border-l-amber-500" />
     <x-metric-card label="Terverifikasi" :value="$metrik['diverifikasi']" accent="border-l-blue-500" />
@@ -93,6 +93,7 @@
     </form>
 </div>
 
+<div data-live-laporan class="contents">
 <p class="mb-3 px-1 text-xs text-slate-500">
     {{ $laporans->total() }} laporan ditemukan{{ request('q') ? ' untuk "' . request('q') . '"' : '' }}
 </p>
@@ -199,5 +200,6 @@
     <div class="p-4 border-t border-slate-100">
         {{ $laporans->links() }}
     </div>
+</div>
 </div>
 @endsection

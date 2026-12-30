@@ -1,3 +1,6 @@
+@if(request()->header('X-Laporan-Live') === '1')
+    @yield('content')
+@else
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -410,6 +413,8 @@ document.addEventListener('keydown', function(e) {
 });
 </script>
 
+<script src="{{ asset('js/laporan-live.js') }}"></script>
 @stack('scripts')
 </body>
 </html>
+@endif

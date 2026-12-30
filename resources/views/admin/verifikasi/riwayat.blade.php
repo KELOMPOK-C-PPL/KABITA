@@ -4,7 +4,7 @@
 @section('page-title', 'Riwayat Perubahan Laporan')
 
 @section('content')
-<div class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+<div data-live-laporan class="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
     <div class="px-6 py-4 border-b border-gray-100">
         <h2 class="font-bold text-gray-800">Aktivitas Perubahan Status</h2>
         <p class="text-xs text-gray-500 mt-1">Setiap perubahan status yang Anda lakukan pada laporan.</p>

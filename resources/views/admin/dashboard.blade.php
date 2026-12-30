@@ -8,6 +8,7 @@
 @endpush
 
 @section('content')
+<div data-live-laporan class="contents">
 @if(auth()->user()->isDinas())
     <div class="mb-6 p-5 sm:p-6 rounded-2xl bg-[#0052CC] text-white shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="flex items-start sm:items-center gap-3.5">
@@ -41,6 +42,12 @@
 
 {{-- Charts: Pie / Doughnut & Tren 6 Bulan --}}
 <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+    <input type="hidden" id="laporan-charts" data-kategori="{{ $perKategori->values()->toJson() }}" data-tren="{{ $perBulan->values()->toJson() }}">
+    <script>
+        // Data JSON mentah dipakai agar format bulan tetap konsisten saat halaman diperbarui live.
+        const dashboardKategoriData = @json($perKategori->values());
+        const dashboardTrenData = @json($perBulan->values());
+    </script>
     {{-- Pie / Doughnut Chart --}}
     <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6 flex flex-col">
         <div class="flex items-start justify-between gap-2 mb-4">
@@ -61,7 +68,7 @@
             <div class="relative h-56 sm:h-60 w-full">
                 <canvas id="chart-kategori"></canvas>
             </div>
-            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-3 max-h-48 overflow-y-auto pr-1"></div>
+            <div id="kategori-breakdown" class="mt-4 pt-4 border-t border-slate-100 space-y-2 max-h-44 overflow-y-auto pr-1"></div>
         @endif
     </div>
 
@@ -77,7 +84,7 @@
             </span>
         </div>
 
-        @if($perBulan->sum('total') === 0)
+        @if($perBulan->isEmpty())
             <div class="flex-1 flex items-center justify-center py-12 text-center text-sm text-slate-400">
                 Belum ada tren laporan dalam 6 bulan terakhir.
             </div>
@@ -88,9 +95,10 @@
         @endif
     </div>
 </div>
+</div>
 
 {{-- Recent Reports --}}
-<div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+<div data-live-laporan class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
     <div class="px-5 sm:px-6 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
         <div>
             <h3 class="text-base font-bold text-slate-900">Laporan Masuk Terbaru</h3>
@@ -185,84 +193,62 @@
 
 @push('scripts')
 <script>
-const kategoriData = @json($perKategori);
-const trenData = @json($perBulan);
+function tampilkanGrafik() {
+    const charts = document.getElementById('laporan-charts');
+    const kategoriData = JSON.parse(charts.dataset.kategori);
+    const trenData = JSON.parse(charts.dataset.tren);
 
-const fallbackPalette = ['#0052CC', '#F59E0B', '#10B981', '#0EA5E9', '#EF4444', '#6366F1', '#14B8A6', '#64748B'];
+    const fallbackPalette = ['#0052CC', '#F59E0B', '#10B981', '#0EA5E9', '#EF4444', '#6366F1', '#14B8A6', '#64748B'];
 
-if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
-    const totalSemua = kategoriData.reduce((sum, item) => sum + Number(item.total || 0), 0);
-    const colors = kategoriData.map((d, idx) => {
-        const w = (d.warna || '').trim();
-        return (!w || w.toUpperCase() === '#6C3DE6') ? fallbackPalette[idx % fallbackPalette.length] : w;
-    });
+    if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
+        const totalSemua = kategoriData.reduce((sum, item) => sum + Number(item.total || 0), 0);
+        const colors = kategoriData.map((d, idx) => {
+            const w = (d.warna || '').trim();
+            return (!w || w.toUpperCase() === '#6C3DE6') ? fallbackPalette[idx % fallbackPalette.length] : w;
+        });
 
-    // Angka total di tengah donat agar jumlah laporan langsung terbaca
-    const teksTengah = {
-        id: 'teksTengah',
-        afterDraw(chart) {
-            const { ctx, chartArea } = chart;
-            const x = (chartArea.left + chartArea.right) / 2;
-            const y = (chartArea.top + chartArea.bottom) / 2;
-            ctx.save();
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = '#0F172A';
-            ctx.font = '700 30px "DM Sans", sans-serif';
-            ctx.fillText(String(totalSemua), x, y - 9);
-            ctx.fillStyle = '#64748B';
-            ctx.font = '500 12px "DM Sans", sans-serif';
-            ctx.fillText('Total Laporan', x, y + 17);
-            ctx.restore();
-        }
-    };
-
-    new Chart(document.getElementById('chart-kategori'), {
-        type: 'doughnut',
-        data: {
-            labels: kategoriData.map(d => d.label),
-            datasets: [{
-                data: kategoriData.map(d => d.total),
-                backgroundColor: colors,
-                borderWidth: 0,
-                spacing: 3,
-                borderRadius: 6,
-                hoverOffset: 6,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            cutout: '72%',
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: function(ctx) {
-                            const val = Number(ctx.raw || 0);
-                            const pct = totalSemua > 0 ? ((val / totalSemua) * 100).toFixed(1) : 0;
-                            return ` ${ctx.label}: ${val} laporan (${pct}%)`;
+        new Chart(document.getElementById('chart-kategori'), {
+            type: 'doughnut',
+            data: {
+                labels: kategoriData.map(d => d.label),
+                datasets: [{
+                    data: kategoriData.map(d => d.total),
+                    backgroundColor: colors,
+                    borderWidth: 2,
+                    borderColor: '#FFFFFF',
+                    hoverOffset: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: function(ctx) {
+                                const val = Number(ctx.raw || 0);
+                                const pct = totalSemua > 0 ? ((val / totalSemua) * 100).toFixed(1) : 0;
+                                return ` ${ctx.label}: ${val} laporan (${pct}%)`;
+                            }
                         }
                     }
                 }
             }
-        },
-        plugins: [teksTengah]
-    });
+        });
 
-    // Nama kategori adalah teks isian, jadi wajib di-escape sebelum masuk ke innerHTML
-    const escapeHtml = (teks) => String(teks).replace(/[&<>"']/g, (c) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
+        const escapeHtml = (teks) => String(teks).replace(/[&<>"']/g, (c) => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[c]));
 
-    const breakdownEl = document.getElementById('kategori-breakdown');
-    if (breakdownEl) {
-        breakdownEl.innerHTML = kategoriData.map((d, idx) => {
-            const val = Number(d.total || 0);
-            const pct = totalSemua > 0 ? Math.round((val / totalSemua) * 100) : 0;
-            return `
-                <div class="text-xs">
-                    <div class="flex items-center justify-between gap-2">
+        const breakdownEl = document.getElementById('kategori-breakdown');
+        if (breakdownEl) {
+            breakdownEl.innerHTML = kategoriData.map((d, idx) => {
+                const val = Number(d.total || 0);
+                const pct = totalSemua > 0 ? Math.round((val / totalSemua) * 100) : 0;
+                return `
+                    <div class="flex items-center justify-between gap-2 text-xs">
                         <div class="flex items-center gap-2 min-w-0">
                             <span class="w-2.5 h-2.5 rounded-full flex-shrink-0" style="background:${colors[idx]}"></span>
                             <span class="font-medium text-slate-700 truncate">${escapeHtml(d.label)}</span>
@@ -272,86 +258,67 @@ if (kategoriData.length > 0 && document.getElementById('chart-kategori')) {
                             <span class="text-[11px] text-slate-400 w-9 text-right">${pct}%</span>
                         </div>
                     </div>
-                    <div class="mt-1.5 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                        <div class="h-full rounded-full" style="width:${pct}%;background:${colors[idx]}"></div>
-                    </div>
-                </div>
-            `;
-        }).join('');
-    }
-}
-
-if (trenData.length > 0 && document.getElementById('chart-tren')) {
-    const namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-    const formatBulan = (ym) => {
-        const parts = String(ym).split('-');
-        if (parts.length !== 2) return ym;
-        const m = parseInt(parts[1], 10);
-        return (namaBulan[m - 1] || parts[1]) + ' ' + parts[0];
-    };
-
-    const totalTren = trenData.map(d => Number(d.total || 0));
-    const warnaBatang = totalTren.map((_, idx) => idx === totalTren.length - 1 ? '#0052CC' : '#BFD4F7');
-
-    // Angka jumlah laporan di atas setiap batang
-    const labelAngka = {
-        id: 'labelAngka',
-        afterDatasetsDraw(chart) {
-            const { ctx } = chart;
-            ctx.save();
-            ctx.font = '600 12px "DM Sans", sans-serif';
-            ctx.fillStyle = '#0F172A';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'bottom';
-            chart.getDatasetMeta(0).data.forEach((batang, idx) => {
-                ctx.fillText(String(totalTren[idx]), batang.x, batang.y - 6);
-            });
-            ctx.restore();
+                `;
+            }).join('');
         }
-    };
+    }
 
-    new Chart(document.getElementById('chart-tren'), {
-        type: 'bar',
-        data: {
-            labels: trenData.map(d => formatBulan(d.bulan)),
-            datasets: [{
-                label: 'Jumlah Laporan',
-                data: totalTren,
-                backgroundColor: warnaBatang,
-                borderRadius: 8,
-                borderSkipped: false,
-                maxBarThickness: 56,
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            layout: { padding: { top: 18 } },
-            scales: {
-                y: {
-                    beginAtZero: true,
-                    grace: '10%',
-                    border: { display: false },
-                    ticks: { stepSize: 1, precision: 0, color: '#64748B', font: { family: 'DM Sans', size: 11 } },
-                    grid: { color: 'rgba(148, 163, 184, 0.18)' }
-                },
-                x: {
-                    border: { display: false },
-                    ticks: { color: '#475569', font: { family: 'DM Sans', size: 12, weight: '500' } },
-                    grid: { display: false }
-                }
+    if (trenData.length > 0 && document.getElementById('chart-tren')) {
+        const namaBulan = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+        const formatBulan = (ym) => {
+            const parts = String(ym).split('-');
+            if (parts.length !== 2) return ym;
+            const m = parseInt(parts[1], 10);
+            return (namaBulan[m - 1] || parts[1]) + ' ' + parts[0];
+        };
+
+        new Chart(document.getElementById('chart-tren'), {
+            type: 'line',
+            data: {
+                labels: trenData.map(d => formatBulan(d.bulan)),
+                datasets: [{
+                    label: 'Jumlah Laporan',
+                    data: trenData.map(d => d.total),
+                    borderColor: '#0052CC',
+                    backgroundColor: 'rgba(0, 82, 204, 0.10)',
+                    borderWidth: 2.5,
+                    tension: 0.35,
+                    fill: true,
+                    pointBackgroundColor: '#0052CC',
+                    pointBorderColor: '#FFFFFF',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7,
+                }]
             },
-            plugins: {
-                legend: { display: false },
-                tooltip: {
-                    callbacks: {
-                        label: (ctx) => ` ${ctx.raw} laporan masuk`
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { stepSize: 1, precision: 0, color: '#64748B', font: { family: 'DM Sans', size: 11 } },
+                        grid: { color: 'rgba(148, 163, 184, 0.15)' }
+                    },
+                    x: {
+                        ticks: { color: '#64748B', font: { family: 'DM Sans', size: 11 } },
+                        grid: { display: false }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.raw} laporan masuk`
+                        }
                     }
                 }
             }
-        },
-        plugins: [labelAngka]
-    });
+        });
+    }
 }
+const stats = document.getElementById('laporan-charts').closest('[data-live-laporan]');
+stats.addEventListener('laporan:updated', tampilkanGrafik);
+tampilkanGrafik();
 </script>
 @endpush

@@ -22,7 +22,7 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {{-- Kolom Kiri: Detail Laporan --}}
-        <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div data-live-laporan class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
             @if($laporan->foto)
                 <div class="bg-slate-900 border-b border-slate-100 flex items-center justify-center max-h-[380px] overflow-hidden">
                     <img src="{{ asset('storage/' . $laporan->foto) }}" alt="Foto Laporan" class="w-full max-h-[380px] object-contain"
@@ -124,6 +124,7 @@
 
         {{-- Kolom Kanan: Panel Aksi Verifikasi & Update Status --}}
         <div class="lg:col-span-5 space-y-6">
+            <div data-live-laporan class="contents">
             <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-5 sm:p-6">
                 <h3 class="text-base font-bold text-slate-900 mb-1">Panel Penanganan Laporan</h3>
                 <p class="text-xs text-slate-500 mb-5">Perbarui status penanganan laporan. Jika status ditolak, alasan penolakan wajib diisi.</p>
@@ -213,8 +214,11 @@
                 @endif
             </div>
 
+            </div>
+            <div data-live-laporan class="contents">
             {{-- Timeline Riwayat Perubahan Status (SCRUM-46) --}}
             <x-timeline-status :logs="$laporan->statusLogs" />
+            </div>
         </div>
     </div>
 

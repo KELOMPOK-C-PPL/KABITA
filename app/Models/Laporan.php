@@ -39,10 +39,15 @@ class Laporan extends Model
     public const FOTO_MIMES = ['jpeg', 'png', 'jpg', 'webp'];
     public const FOTO_MAX_KB = 5120;
 
-    public static function fotoValidationRule(): string
+    public static function fotoValidationRule(bool $required = false): string
     {
-        return 'nullable|file|image|mimes:' . implode(',', self::FOTO_MIMES)
+        return ($required ? 'required' : 'nullable') . '|file|image|mimes:' . implode(',', self::FOTO_MIMES)
             . '|max:' . self::FOTO_MAX_KB;
+    }
+
+    public static function requiredFotoValidationRule(): string
+    {
+        return self::fotoValidationRule(true);
     }
 
     public static function fotoValidationMessages(): array
@@ -126,10 +131,21 @@ class Laporan extends Model
         return $this->status === self::STATUS_DIVERIFIKASI;
     }
 
-    /**
-     * Batasi laporan sesuai instansi petugas dinas.
-     * Admin atau akun tanpa instansi tidak dibatasi.
-     */
+    public function scopeUntukPeta(Builder $query): Builder
+    {
+        return $query->whereIn('status', self::STATUS_PUBLIK)
+            ->where(function (Builder $area) {
+                $area->whereIn('wilayah', KabupatenBandung::kecamatan())
+                    // Lapor Cepat menyimpan nama kabupaten jika kecamatan kosong.
+                    ->orWhere(function (Builder $cepat) {
+                        $cepat->where('wilayah', 'Kabupaten Bandung')
+                            ->whereBetween('latitude', [KabupatenBandung::MIN_LATITUDE, KabupatenBandung::MAX_LATITUDE])
+                            ->whereBetween('longitude', [KabupatenBandung::MIN_LONGITUDE, KabupatenBandung::MAX_LONGITUDE]);
+                    });
+            });
+    }
+
+    /** Batasi laporan sesuai instansi petugas dinas. */
     public function scopeUntukInstansi(Builder $query, ?User $user): Builder
     {
         if ($user && $user->isDinas() && $user->instansi) {
