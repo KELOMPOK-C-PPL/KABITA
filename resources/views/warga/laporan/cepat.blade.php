@@ -153,7 +153,7 @@
                     </label>
                     <label class="flex items-center justify-center gap-1.5 p-2.5 rounded-xl border border-gray-200 cursor-pointer hover:bg-gray-50 text-xs font-semibold text-gray-700 has-[:checked]:border-rose-500 has-[:checked]:bg-rose-50 has-[:checked]:text-rose-700">
                         <input type="radio" name="tingkat_keparahan" value="tinggi" class="sr-only">
-                        <span>🔴 Mendesak</span>
+                        <span>🔴 Tinggi</span>
                     </label>
                 </div>
             </div>

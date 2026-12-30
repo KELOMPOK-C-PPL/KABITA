@@ -248,7 +248,7 @@ Hapus gradien ungu dan `#6C3DE6`:
      4. **Wilayah (Kecamatan/Desa) & Alamat Detail**: `<x-form-select>` Kecamatan + `<x-form-input>` patokan alamat.
      5. **Titik Lokasi (Peta Leaflet + Tombol Deteksi GPS)**: Tinggi peta `h-[220px] sm:h-[260px] rounded-2xl`. Tombol GPS `bg-[#EBF3FF] text-[#0052CC]`.
      6. **Upload Foto Bukti**: Dropzone `border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50`, preview gambar langsung setelah dipilih.
-     7. **Tingkat Keparahan**: 3 pill radio button (`Rendah`, `Sedang`, `Mendesak`) tanpa emoji.
+     7. **Tingkat Keparahan**: 3 pill radio button (`Rendah`, `Sedang`, `Tinggi`) tanpa emoji.
      8. **Identitas Pelapor (Opsional)**: Section terpisah dengan divider halus (`Nama Pelapor`, `No. HP / Email`) agar petugas dapat menghubungi pelapor tamu jika diperlukan.
      9. **Tombol Submit**: `w-full py-3.5 rounded-xl bg-[#0052CC] hover:bg-[#003E99] text-white font-semibold`.
 2. **Halaman Konfirmasi & Kode Tiket (`/lapor/konfirmasi/{kode}` — `guest/laporan/konfirmasi.blade.php`):**
