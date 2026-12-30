@@ -39,10 +39,15 @@ class Laporan extends Model
     public const FOTO_MIMES = ['jpeg', 'png', 'jpg', 'webp'];
     public const FOTO_MAX_KB = 5120;
 
-    public static function fotoValidationRule(): string
+    public static function fotoValidationRule(bool $required = false): string
     {
-        return 'nullable|file|image|mimes:' . implode(',', self::FOTO_MIMES)
+        return ($required ? 'required' : 'nullable') . '|file|image|mimes:' . implode(',', self::FOTO_MIMES)
             . '|max:' . self::FOTO_MAX_KB;
+    }
+
+    public static function requiredFotoValidationRule(): string
+    {
+        return self::fotoValidationRule(true);
     }
 
     public static function fotoValidationMessages(): array

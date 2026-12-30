@@ -4,13 +4,11 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Laporan;
-use App\Models\LaporanStatusLog;
-use App\Models\Notifikasi;
-use App\Models\Verifikasi;
+use App\Services\LaporanFotoService;
+use App\Services\LaporanStatusService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 
 class VerifikasiController extends Controller
 {
@@ -18,6 +16,12 @@ class VerifikasiController extends Controller
     private const ROUTE_PERMOHONAN_HAPUS = 'admin.permohonan-hapus';
     private const MSG_SUDAH_DIPROSES = 'Laporan ini sudah diproses.';
     private const MSG_TIDAK_MENGHAPUS = 'Laporan ini tidak sedang dalam permohonan penghapusan.';
+
+    public function __construct(
+        private readonly LaporanFotoService $fotoService,
+        private readonly LaporanStatusService $statusService,
+    ) {
+    }
 
     private function authorizeDinasScope(Laporan $laporan): void
     {
@@ -37,58 +41,6 @@ class VerifikasiController extends Controller
         }
     }
 
-    private function recordStatusLog(Laporan $laporan, ?string $statusDari, string $statusKe, ?string $catatan = null): void
-    {
-        LaporanStatusLog::create([
-            'laporan_id'  => $laporan->id,
-            'changed_by'  => Auth::id(),
-            'status_dari' => $statusDari,
-            'status_ke'   => $statusKe,
-            'catatan'     => $catatan,
-        ]);
-    }
-
-    private function syncVerifikasi(Laporan $laporan, string $status, ?string $alasanPenolakan = null): void
-    {
-        Verifikasi::updateOrCreate(
-            ['laporan_id' => $laporan->id],
-            [
-                Verifikasi::administratorColumn() => Auth::id(),
-                'status'             => $status,
-                'alasan_penolakan'   => $alasanPenolakan,
-                'tanggal_verifikasi' => now(),
-            ]
-        );
-    }
-
-    private function formatLaporanLabel(Laporan $laporan, string $fallbackPrefix = 'Masalah #'): string
-    {
-        return 'Laporan "' . ($laporan->judul ?? $fallbackPrefix . $laporan->id) . '"';
-    }
-
-    private function notifyReporter(Laporan $laporan, string $judul, string $pesan): void
-    {
-        if (! $laporan->user_id) {
-            return;
-        }
-
-        Notifikasi::create([
-            'user_id'    => $laporan->user_id,
-            'laporan_id' => $laporan->id,
-            'judul'      => $judul,
-            'pesan'      => $pesan,
-        ]);
-    }
-
-    private function deleteLaporanFiles(Laporan $laporan): void
-    {
-        foreach ([$laporan->foto, $laporan->foto_penyelesaian] as $file) {
-            if ($file) {
-                Storage::disk(Laporan::FOTO_DISK)->delete($file);
-            }
-        }
-    }
-
     public function approve(Request $request, Laporan $laporan): RedirectResponse
     {
         $this->authorizeDinasScope($laporan);
@@ -97,24 +49,8 @@ class VerifikasiController extends Controller
             return back()->with('error', self::MSG_SUDAH_DIPROSES);
         }
 
-        $statusLama = $laporan->status;
         $tindakLanjut = $request->tindak_lanjut ?? 'Laporan telah diverifikasi oleh administrator dan diteruskan ke dinas terkait.';
-
-        $this->syncVerifikasi($laporan, Laporan::STATUS_DIVERIFIKASI);
-
-        $laporan->update([
-            'status'          => Laporan::STATUS_DIVERIFIKASI,
-            'tindak_lanjut'   => $tindakLanjut,
-            'tanggal_selesai' => null,
-        ]);
-
-        $this->recordStatusLog($laporan, $statusLama, Laporan::STATUS_DIVERIFIKASI, $tindakLanjut);
-
-        $this->notifyReporter(
-            $laporan,
-            'Laporan Berhasil Diverifikasi',
-            $this->formatLaporanLabel($laporan) . ' telah disetujui dan dipublikasikan.'
-        );
+        $this->statusService->approve($laporan, $tindakLanjut);
 
         return redirect()->route(self::ROUTE_ANTRIAN)
             ->with('success', 'Laporan berhasil diverifikasi dan dipublikasikan.');
@@ -135,24 +71,8 @@ class VerifikasiController extends Controller
             return back()->with('error', self::MSG_SUDAH_DIPROSES);
         }
 
-        $statusLama = $laporan->status;
         $alasan = $validated['tindak_lanjut'];
-
-        $this->syncVerifikasi($laporan, Laporan::STATUS_DITOLAK, $alasan);
-
-        $laporan->update([
-            'status'          => Laporan::STATUS_DITOLAK,
-            'tindak_lanjut'   => $alasan,
-            'tanggal_selesai' => null,
-        ]);
-
-        $this->recordStatusLog($laporan, $statusLama, Laporan::STATUS_DITOLAK, $alasan);
-
-        $this->notifyReporter(
-            $laporan,
-            'Laporan Ditolak',
-            $this->formatLaporanLabel($laporan) . ' ditolak dengan alasan: ' . $alasan
-        );
+        $this->statusService->reject($laporan, $alasan);
 
         return redirect()->route(self::ROUTE_ANTRIAN)
             ->with('success', 'Laporan telah ditolak.');
@@ -175,51 +95,9 @@ class VerifikasiController extends Controller
             'foto_penyelesaian.max'     => 'Ukuran foto bukti penyelesaian maksimal 5MB.',
         ]);
 
-        $statusLama = $laporan->status;
         $status = $validated['status'];
         $tindakLanjut = $validated['tindak_lanjut'] ?? null;
-        $tanggalSelesai = $status === Laporan::STATUS_SELESAI
-            ? (($laporan->isSelesai() ? $laporan->tanggal_selesai : null) ?? now())
-            : null;
-
-        $fotoPenyelesaian = $laporan->foto_penyelesaian;
-        if ($request->hasFile('foto_penyelesaian')) {
-            if ($laporan->foto_penyelesaian) {
-                Storage::disk(Laporan::FOTO_DISK)->delete($laporan->foto_penyelesaian);
-            }
-            $fotoPenyelesaian = $request->file('foto_penyelesaian')->store(Laporan::FOTO_PENYELESAIAN_DIR, Laporan::FOTO_DISK);
-        }
-
-        $laporan->update([
-            'status'            => $status,
-            'tindak_lanjut'     => $tindakLanjut,
-            'tanggal_selesai'   => $tanggalSelesai,
-            'foto_penyelesaian' => $fotoPenyelesaian,
-        ]);
-
-        $isDitolak = $status === Laporan::STATUS_DITOLAK;
-        $this->syncVerifikasi(
-            $laporan,
-            $isDitolak ? Laporan::STATUS_DITOLAK : Laporan::STATUS_DIVERIFIKASI,
-            $isDitolak ? $tindakLanjut : null
-        );
-
-        $this->recordStatusLog($laporan, $statusLama, $status, $tindakLanjut);
-
-        $statusLabels = [
-            Laporan::STATUS_DIVERIFIKASI => 'Terverifikasi',
-            Laporan::STATUS_DIPROSES     => 'Sedang Diproses / Ditindaklanjuti',
-            Laporan::STATUS_SELESAI      => 'Selesai Ditangani',
-            Laporan::STATUS_DITOLAK      => 'Ditolak',
-            Laporan::STATUS_PENDING      => 'Menunggu Verifikasi',
-        ];
-        $statusLabel = $statusLabels[$status] ?? $status;
-
-        $this->notifyReporter(
-            $laporan,
-            'Status Laporan: ' . $statusLabel,
-            $this->formatLaporanLabel($laporan, 'Laporan #') . ' statusnya kini ' . $statusLabel . ($tindakLanjut ? '. Catatan: ' . $tindakLanjut : '')
-        );
+        $this->statusService->update($laporan, $status, $tindakLanjut, $request->file('foto_penyelesaian'));
 
         $pesanSukses = 'Status dan tindak lanjut laporan #' . $laporan->id . ' berhasil diperbarui!';
         if ($request->filled('redirect_to')) {
@@ -237,7 +115,7 @@ class VerifikasiController extends Controller
             return back()->with('error', self::MSG_TIDAK_MENGHAPUS);
         }
 
-        $this->deleteLaporanFiles($laporan);
+        $this->fotoService->deleteLaporanFiles($laporan);
         $laporan->delete();
 
         return redirect()->route(self::ROUTE_PERMOHONAN_HAPUS)
