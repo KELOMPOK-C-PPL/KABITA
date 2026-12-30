@@ -13,6 +13,20 @@ final class LaporanSubmissionService
     ) {
     }
 
+    public function reportAttributes(array $validated): array
+    {
+        return [
+            'kategori_id'       => $validated['kategori_id'],
+            'judul'             => $validated['judul'],
+            'latitude'          => $validated['latitude'],
+            'longitude'         => $validated['longitude'],
+            'wilayah'           => $validated['wilayah'],
+            'alamat_detail'     => $validated['alamat_detail'] ?? null,
+            'deskripsi'         => $validated['deskripsi'],
+            'tingkat_keparahan' => $validated['tingkat_keparahan'] ?? 'sedang',
+        ];
+    }
+
     public function create(array $attributes, ?UploadedFile $foto = null): Laporan
     {
         $attributes['kode_tiket'] ??= Laporan::generateKodeTiket();

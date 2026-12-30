@@ -39,6 +39,22 @@ class Laporan extends Model
     public const FOTO_MIMES = ['jpeg', 'png', 'jpg', 'webp'];
     public const FOTO_MAX_KB = 5120;
 
+    private const STATUS_BADGE_COLORS = [
+        self::STATUS_PENDING      => 'yellow',
+        self::STATUS_DIVERIFIKASI => 'blue',
+        self::STATUS_DIPROSES     => 'purple',
+        self::STATUS_SELESAI      => 'green',
+        self::STATUS_DITOLAK      => 'red',
+    ];
+
+    private const STATUS_LABELS = [
+        self::STATUS_PENDING      => 'Menunggu Verifikasi',
+        self::STATUS_DIVERIFIKASI => 'Terverifikasi',
+        self::STATUS_DIPROSES     => 'Sedang Ditindaklanjuti',
+        self::STATUS_SELESAI      => 'Selesai Ditangani',
+        self::STATUS_DITOLAK      => 'Ditolak',
+    ];
+
     public static function fotoValidationRule(bool $required = false): string
     {
         return ($required ? 'required' : 'nullable') . '|file|image|mimes:' . implode(',', self::FOTO_MIMES)
@@ -58,6 +74,21 @@ class Laporan extends Model
             'foto.mimes' => 'Format dokumentasi harus JPG, JPEG, PNG, atau WebP.',
             'foto.max'   => 'Ukuran dokumentasi maksimal 5 MB.',
         ];
+    }
+
+    public static function reportValidationMessages(): array
+    {
+        return [
+            'judul.required'       => 'Judul laporan wajib diisi.',
+            'judul.min'            => 'Judul laporan minimal 5 karakter.',
+            'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
+            'deskripsi.required'   => 'Deskripsi kejadian wajib diisi.',
+            'deskripsi.min'        => 'Deskripsi kejadian minimal 10 karakter.',
+            'wilayah.required'     => 'Wilayah kecamatan wajib dipilih.',
+            'latitude.required'    => 'Titik lokasi pada peta belum ditentukan.',
+            'longitude.required'   => 'Titik lokasi pada peta belum ditentukan.',
+            'foto.required'        => 'Foto bukti wajib diunggah.',
+        ] + self::fotoValidationMessages();
     }
 
     protected $fillable = [
@@ -138,9 +169,8 @@ class Laporan extends Model
                 $area->whereIn('wilayah', KabupatenBandung::kecamatan())
                     // Lapor Cepat menyimpan nama kabupaten jika kecamatan kosong.
                     ->orWhere(function (Builder $cepat) {
-                        $cepat->where('wilayah', 'Kabupaten Bandung')
-                            ->whereBetween('latitude', [KabupatenBandung::MIN_LATITUDE, KabupatenBandung::MAX_LATITUDE])
-                            ->whereBetween('longitude', [KabupatenBandung::MIN_LONGITUDE, KabupatenBandung::MAX_LONGITUDE]);
+                        $cepat->where('wilayah', 'Kabupaten Bandung');
+                        KabupatenBandung::constrainQueryToServiceBounds($cepat);
                     });
             });
     }
@@ -217,26 +247,12 @@ class Laporan extends Model
 
     public function getBadgeColorAttribute(): string
     {
-        return match($this->status) {
-            self::STATUS_PENDING => 'yellow',
-            self::STATUS_DIVERIFIKASI => 'blue',
-            self::STATUS_DIPROSES => 'purple',
-            self::STATUS_SELESAI => 'green',
-            self::STATUS_DITOLAK => 'red',
-            default => 'gray',
-        };
+        return self::STATUS_BADGE_COLORS[$this->status] ?? 'gray';
     }
 
     public function getStatusLabelAttribute(): string
     {
-        return match($this->status) {
-            self::STATUS_PENDING => 'Menunggu Verifikasi',
-            self::STATUS_DIVERIFIKASI => 'Terverifikasi',
-            self::STATUS_DIPROSES => 'Sedang Ditindaklanjuti',
-            self::STATUS_SELESAI => 'Selesai Ditangani',
-            self::STATUS_DITOLAK => 'Ditolak',
-            default => ucfirst($this->status),
-        };
+        return self::STATUS_LABELS[$this->status] ?? ucfirst($this->status);
     }
 
     public function getKeparahanColorAttribute(): string

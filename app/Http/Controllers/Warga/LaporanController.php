@@ -27,19 +27,35 @@ class LaporanController extends Controller
     ) {
     }
 
-    private function standardLaporanRules(): array
+    private function sharedLaporanRules(): array
     {
         return [
-            'judul'             => 'required|string|min:5|max:255',
             'kategori_id'       => 'required|exists:kategoris,id',
             'latitude'          => self::RULE_NUMERIC,
             'longitude'         => self::RULE_NUMERIC,
-            'wilayah'           => 'required|string',
             'alamat_detail'     => 'nullable|string|max:255',
-            'deskripsi'         => 'required|string|min:15|max:2000',
             'foto'              => Laporan::fotoValidationRule(),
-            'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
         ];
+    }
+
+    private function standardLaporanRules(): array
+    {
+        return array_merge($this->sharedLaporanRules(), [
+            'judul'             => 'required|string|min:5|max:255',
+            'wilayah'           => 'required|string',
+            'deskripsi'         => 'required|string|min:15|max:2000',
+            'tingkat_keparahan' => 'required|in:rendah,sedang,tinggi',
+        ]);
+    }
+
+    private function cepatLaporanRules(): array
+    {
+        return array_merge($this->sharedLaporanRules(), [
+            'judul'             => 'nullable|string|max:255',
+            'wilayah'           => 'nullable|string',
+            'deskripsi'         => 'required|string|min:5|max:1000',
+            'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
+        ]);
     }
 
     public function index(Request $request)
@@ -75,16 +91,7 @@ class LaporanController extends Controller
 
     public function storeCepat(Request $request)
     {
-        $validated = $request->validate([
-            'kategori_id'       => 'required|exists:kategoris,id',
-            'latitude'          => self::RULE_NUMERIC,
-            'longitude'         => self::RULE_NUMERIC,
-            'wilayah'           => 'nullable|string',
-            'alamat_detail'     => 'nullable|string|max:255',
-            'deskripsi'         => 'required|string|min:5|max:1000',
-            'foto'              => Laporan::fotoValidationRule(),
-            'tingkat_keparahan' => 'nullable|in:rendah,sedang,tinggi',
-        ], [
+        $validated = $request->validate($this->cepatLaporanRules(), [
             'kategori_id.required' => 'Silakan pilih salah satu kategori permasalahan.',
             'deskripsi.required'   => 'Keterangan singkat kejadian wajib diisi.',
             'latitude.required'    => 'Titik lokasi belum ditentukan.',
@@ -99,19 +106,12 @@ class LaporanController extends Controller
 
         $kategori = Kategori::findOrFail($validated['kategori_id']);
         $wilayah = $validated['wilayah'] ?? 'Kabupaten Bandung';
-        $judul = $request->filled('judul') ? $request->judul : ($kategori->nama_kategori . ' di ' . $wilayah);
+        $validated['wilayah'] = $wilayah;
+        $validated['judul'] = $validated['judul'] ?? ($kategori->nama_kategori . ' di ' . $wilayah);
 
-        $this->submissionService->create([
-            'user_id'           => Auth::id(),
-            'kategori_id'       => $kategori->id,
-            'judul'             => $judul,
-            'latitude'          => $validated['latitude'],
-            'longitude'         => $validated['longitude'],
-            'wilayah'           => $wilayah,
-            'alamat_detail'     => $validated['alamat_detail'] ?? null,
-            'deskripsi'         => $validated['deskripsi'],
-            'tingkat_keparahan' => $validated['tingkat_keparahan'] ?? 'sedang',
-        ], $request->file('foto'));
+        $attributes = $this->submissionService->reportAttributes($validated);
+        $attributes['user_id'] = Auth::id();
+        $this->submissionService->create($attributes, $request->file('foto'));
 
         return redirect()->route(self::ROUTE_INDEX)
             ->with('success', '⚡ Laporan Cepat Anda berhasil dikirim dan otomatis masuk dalam antrean verifikasi!');
@@ -154,29 +154,19 @@ class LaporanController extends Controller
         $rules = $this->standardLaporanRules();
         $rules['foto'] = Laporan::requiredFotoValidationRule();
 
-        $validated = $request->validate($rules, [
-            'judul.required'       => 'Judul laporan wajib diisi.',
-            'kategori_id.required' => 'Kategori permasalahan wajib dipilih.',
-            'deskripsi.required'   => 'Deskripsi kejadian wajib diisi minimal 15 karakter.',
-            'foto.required'        => 'Foto bukti wajib diunggah.',
-        ] + Laporan::fotoValidationMessages());
+        $messages = Laporan::reportValidationMessages();
+        $messages['kategori_id.required'] = 'Kategori permasalahan wajib dipilih.';
+        $messages['deskripsi.required'] = 'Deskripsi kejadian wajib diisi minimal 15 karakter.';
+        $validated = $request->validate($rules, $messages);
         $this->wilayahService->ensurePoint(
             $validated['wilayah'],
             (float) $validated['latitude'],
             (float) $validated['longitude']
         );
 
-        $laporan = $this->submissionService->create([
-            'user_id'           => Auth::id(),
-            'kategori_id'       => $validated['kategori_id'],
-            'judul'             => $validated['judul'],
-            'latitude'          => $validated['latitude'],
-            'longitude'         => $validated['longitude'],
-            'wilayah'           => $validated['wilayah'],
-            'alamat_detail'     => $validated['alamat_detail'] ?? null,
-            'deskripsi'         => $validated['deskripsi'],
-            'tingkat_keparahan' => $validated['tingkat_keparahan'],
-        ], $request->file('foto'));
+        $attributes = $this->submissionService->reportAttributes($validated);
+        $attributes['user_id'] = Auth::id();
+        $laporan = $this->submissionService->create($attributes, $request->file('foto'));
 
         return redirect()->route(self::ROUTE_INDEX)
             ->with('success', 'Laporan berhasil dikirim dan kini masuk dalam antrean verifikasi.');
@@ -211,17 +201,9 @@ class LaporanController extends Controller
             (float) $validated['longitude']
         );
 
-        $laporan->update([
-            'judul'             => $validated['judul'],
-            'kategori_id'       => $validated['kategori_id'],
-            'latitude'          => $validated['latitude'],
-            'longitude'         => $validated['longitude'],
-            'wilayah'           => $validated['wilayah'],
-            'alamat_detail'     => $validated['alamat_detail'] ?? null,
-            'deskripsi'         => $validated['deskripsi'],
-            'foto'              => $this->fotoService->upload($request->file('foto'), $laporan->foto),
-            'tingkat_keparahan' => $validated['tingkat_keparahan'],
-        ]);
+        $attributes = $this->submissionService->reportAttributes($validated);
+        $attributes['foto'] = $this->fotoService->upload($request->file('foto'), $laporan->foto);
+        $laporan->update($attributes);
 
         return redirect()->route('warga.laporan.show', $laporan)
             ->with('success', 'Laporan berhasil diperbarui.');
